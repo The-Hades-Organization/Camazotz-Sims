@@ -1,0 +1,7 @@
+# Segredo do simulador de referência: fica só na máquina (ver README de cada pacote da câmera).
+onvif-password.txt
+# Relatórios das rodadas: citam nomes de comandos do protocolo de origem; ficam só na máquina.
+report.md
+# Saídas de execução local.
+sim-session.jsonl
+*.log

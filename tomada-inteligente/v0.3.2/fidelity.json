@@ -1,0 +1,617 @@
+{
+  "mode": "simulator",
+  "exchanges": 64,
+  "unpaired": 0,
+  "unclassified": 0,
+  "total": {
+    "n0": {
+      "applicable": 64,
+      "passed": 54,
+      "percent": 84.375
+    },
+    "n1": {
+      "applicable": 64,
+      "passed": 54,
+      "percent": 84.375
+    },
+    "n2": {
+      "applicable": 64,
+      "passed": 64,
+      "percent": 100.0
+    },
+    "n3": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    },
+    "n4": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    }
+  },
+  "by_type": [
+    {
+      "message_type": "to_device.op_0x80",
+      "levels": {
+        "n0": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0x90",
+      "levels": {
+        "n0": {
+          "applicable": 40,
+          "passed": 31,
+          "percent": 77.5
+        },
+        "n1": {
+          "applicable": 40,
+          "passed": 31,
+          "percent": 77.5
+        },
+        "n2": {
+          "applicable": 40,
+          "passed": 40,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xa0",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xc0",
+      "levels": {
+        "n0": {
+          "applicable": 4,
+          "passed": 3,
+          "percent": 75.0
+        },
+        "n1": {
+          "applicable": 4,
+          "passed": 3,
+          "percent": 75.0
+        },
+        "n2": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    }
+  ],
+  "fallbacks": [
+    {
+      "message_type": "to_device.op_0x90",
+      "reason": "plan_did_not_reproduce",
+      "count": 40
+    },
+    {
+      "message_type": "to_device.op_0xc0",
+      "reason": "plan_did_not_reproduce",
+      "count": 4
+    }
+  ],
+  "request_keyed": {
+    "seed": 42,
+    "total": {
+      "applicable": 64,
+      "passed": 50,
+      "percent": 78.125
+    },
+    "by_type": [
+      {
+        "message_type": "to_device.op_0x80",
+        "score": {
+          "applicable": 18,
+          "passed": 14,
+          "percent": 77.77777777777777
+        }
+      },
+      {
+        "message_type": "to_device.op_0x90",
+        "score": {
+          "applicable": 40,
+          "passed": 31,
+          "percent": 77.5
+        }
+      },
+      {
+        "message_type": "to_device.op_0xa0",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.op_0xc0",
+        "score": {
+          "applicable": 4,
+          "passed": 3,
+          "percent": 75.0
+        }
+      }
+    ]
+  },
+  "divergences": [
+    {
+      "exchange": 4,
+      "message_type": "from_device.op_0x90",
+      "field": "field_08",
+      "kind": "value",
+      "reference": "dc88",
+      "candidate": "dd89",
+      "detail": null
+    },
+    {
+      "exchange": 4,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..265]",
+      "kind": "value",
+      "reference": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b29ebcd3bde296ff92f7d5efdff3d1b0d3a7ceb8dd82ef80e481a399bbc8abc3a6c2b7dbbe9cb092f491f084f183e6c4fe",
+      "candidate": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b39fbdd2bce397fe93f6d4eedef2d0b1d2a6cfb9dc83ee81e580a298bac9aac2a7c3b6dabf9db193f590f185f082e7c5ff",
+      "detail": null
+    },
+    {
+      "exchange": 4,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..598]",
+      "kind": "value",
+      "reference": "c18cb6f3bdf8daf6d4a1d1b5d4a0c9a7c0e2d8e8c4e694e794fddfe5c8fecbe7c5a9cca8f798fe98ba80b09cbedfb3dabbc8ead0f282ee9bfcd1a3c6a082ae8ce88dfb92f194ddb99ba183b68fbdf8c1f9ccf9cc8eb881b5f1c083c1f6c3f7b4f2b0f6b080c4f3b5f1c786b285bcf9ca8fbc8fad81a3cbbcf591b389ab99db99aa9cafeadcefdeeed7e2d791a3e6a393a7e6a795ad9ba394d7e3d291d5f7dbf996f39ed7b391ab89c88bc88bba88cefdcb8fccffcefecaf2caf2b084c2f2b183c786befcb989bffcdef2d0bcdda9c0b4c1a5c0e2d8fad7e3d2fccdfdccfcdef2d0bcdda9c0b4c1a5c09ff6d4eec3f7c6f7c7f6c6eac8a4cba5c2abdfaaceab89b391a096a18fb683b587a589abc7a8c6a1c8bcc9adc897fedce6d7e1d6efdaecdef2d0bddcbf9da785b080bad9eed4b6d0eadbedd7e587bd8abf9db193f684f6a9caa5c1a486bc8cf18cf1",
+      "candidate": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0a2c7a183af8de98cfa93f095dcb89aa082b78ebcf9c0f8cdf8cd8fb980b4f0c182c0f7c2f6b5f3b1f7b181c5f2b4f0c687b384bdf8cb8ebd8eac80a2cabdf490b288aa98da98ab9daeebddeedfefd6e3d690a2e7a292a6e7a694ac9aa295d6e2d390d4f6daf897f29fd6b290aa88c98ac98abb89cffcca8ecdfecfffcbf3cbf3b185c3f3b082c687bffdb888befddff3d1bddca8c1b5c0a4c1e3d9fbd6e2d3fdccfccdfddff3d1bddca8c1b5c0a4c19ef7d5efc2f6c7f6c6f7c7ebc9a5caa4c3aadeabcfaa88b290a197a08eb782b486a488aac6a9c7a0c9bdc8acc996ffdde7d6e0d7eedbeddff3d1bcddbe9ca684b181bbd8efd5b7d1ebdaecd6e486bc8bbe9cb092f785f7a8cba4c0a587bd8df08df0",
+      "detail": null
+    },
+    {
+      "exchange": 31,
+      "message_type": "from_device.op_0x90",
+      "field": "field_08",
+      "kind": "value",
+      "reference": "8db7",
+      "candidate": "dd89",
+      "detail": null
+    },
+    {
+      "exchange": 31,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..265]",
+      "kind": "value",
+      "reference": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983a1d9fbd7f59af4abdfb6dbbe9ca696ba98f99aee87f194cba6c9adc8ead0f281e28aef8bfe92f7d5f9dbbdd8b9cdb8caaf",
+      "candidate": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b39fbdd2bce397fe93f6d4eedef2d0b1d2a6cfb9dc83ee81e580a298bac9aac2a7c3b6dabf9db193f590f185f082e7c5ff",
+      "detail": null
+    },
+    {
+      "exchange": 31,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..598]",
+      "kind": "value",
+      "reference": "95c188c5ffbaf4b193bf9de898fc9de980ee89ab91a18dafddaeddb496ac81b782ae8ce085e1bed1b7d1f3c9f9d5f796fa93f281a399bbcba7d2b598fad8f4d6b2d7a1c8abce87e3c1fbd9ecd5e7a29ba396a396d4e2dbefab9ad99bac99adeea8eaaceada9ea9efab9ddce8dfe6a390d5e6d5f7dbf991e6afcbe9d3f1c381c3f0c6f5b086b584b48db88dcbf9bcf9c9fdbcfdcff7c1f9ce8db988cb8fad81a3cca9c48de9cbf1d392d192d1e0d294a791d596a594a490a890a8eade98a8ebd99ddce4a6e3d3e5a684a88ae687f39aee9bff9ab882a08db988a697a796a684a88ae687f39aee9bff9ac5ac8eb499ad9cad9dac9cb092fe91ff98f185f094f1d3e9cbfaccfbd5ecd9efddffd3f19df29cfb92e693f792cda486bc8dbb8cb580b684a88ae786e5c7fddfeadae083b48eec8ab081b78dbfdde7d0e5c7ebc9acdeacf390ff9bfedce6d6abd6ab",
+      "candidate": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0a2c7a183af8de98cfa93f095dcb89aa082b78ebcf9c0f8cdf8cd8fb980b4f0c182c0f7c2f6b5f3b1f7b181c5f2b4f0c687b384bdf8cb8ebd8eac80a2cabdf490b288aa98da98ab9daeebddeedfefd6e3d690a2e7a292a6e7a694ac9aa295d6e2d390d4f6daf897f29fd6b290aa88c98ac98abb89cffcca8ecdfecfffcbf3cbf3b185c3f3b082c687bffdb888befddff3d1bddca8c1b5c0a4c1e3d9fbd6e2d3fdccfccdfddff3d1bddca8c1b5c0a4c19ef7d5efc2f6c7f6c6f7c7ebc9a5caa4c3aadeabcfaa88b290a197a08eb782b486a488aac6a9c7a0c9bdc8acc996ffdde7d6e0d7eedbeddff3d1bcddbe9ca684b181bbd8efd5b7d1ebdaecd6e486bc8bbe9cb092f785f7a8cba4c0a587bd8df08df0",
+      "detail": null
+    },
+    {
+      "exchange": 33,
+      "message_type": "from_device.op_0x90",
+      "field": "field_08",
+      "kind": "value",
+      "reference": "8db7",
+      "candidate": "dd89",
+      "detail": null
+    },
+    {
+      "exchange": 33,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..265]",
+      "kind": "value",
+      "reference": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983a1d9fbd7f59af4abdfb6dbbe9ca696ba98f99aee87f194cba6c9adc8ead0f281e28aef8bfe92f7d5f9dbbdd8b9cdb8caaf",
+      "candidate": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b39fbdd2bce397fe93f6d4eedef2d0b1d2a6cfb9dc83ee81e580a298bac9aac2a7c3b6dabf9db193f590f185f082e7c5ff",
+      "detail": null
+    },
+    {
+      "exchange": 33,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..598]",
+      "kind": "value",
+      "reference": "95c188c5ffbaf4b193bf9de898fc9de980ee89ab91a18dafddaeddb496ac81b782ae8ce085e1bed1b7d1f3c9f9d5f796fa93f281a399bbcba7d2b598fad8f4d6b2d7a1c8abce87e3c1fbd9ecd5e7a29ba396a396d4e2dbefab9ad99bac99adeea8eaaceada9ea9efab9ddce8dfe6a390d5e6d5f7dbf991e6afcbe9d3f1c381c3f0c6f5b086b584b48db88dcbf9bcf9c9fdbcfdcff7c1f9ce8db988cb8fad81a3cca9c48de9cbf1d392d192d1e0d294a791d596a594a490a890a8eade98a8ebd99ddce4a6e3d3e5a684a88ae687f39aee9bff9ab882a08db988a697a796a684a88ae687f39aee9bff9ac5ac8eb499ad9cad9dac9cb092fe91ff98f185f094f1d3e9cbfaccfbd5ecd9efddffd3f19df29cfb92e693f792cda486bc8dbb8cb580b684a88ae786e5c7fddfeadae083b48eec8ab081b78dbfdde7d0e5c7ebc9acdeacf390ff9bfedce6d6abd6ab",
+      "candidate": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0a2c7a183af8de98cfa93f095dcb89aa082b78ebcf9c0f8cdf8cd8fb980b4f0c182c0f7c2f6b5f3b1f7b181c5f2b4f0c687b384bdf8cb8ebd8eac80a2cabdf490b288aa98da98ab9daeebddeedfefd6e3d690a2e7a292a6e7a694ac9aa295d6e2d390d4f6daf897f29fd6b290aa88c98ac98abb89cffcca8ecdfecfffcbf3cbf3b185c3f3b082c687bffdb888befddff3d1bddca8c1b5c0a4c1e3d9fbd6e2d3fdccfccdfddff3d1bddca8c1b5c0a4c19ef7d5efc2f6c7f6c6f7c7ebc9a5caa4c3aadeabcfaa88b290a197a08eb782b486a488aac6a9c7a0c9bdc8acc996ffdde7d6e0d7eedbeddff3d1bcddbe9ca684b181bbd8efd5b7d1ebdaecd6e486bc8bbe9cb092f785f7a8cba4c0a587bd8df08df0",
+      "detail": null
+    },
+    {
+      "exchange": 36,
+      "message_type": "from_device.op_0x90",
+      "field": "field_08",
+      "kind": "value",
+      "reference": "dc88",
+      "candidate": "dd89",
+      "detail": null
+    },
+    {
+      "exchange": 36,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..265]",
+      "kind": "value",
+      "reference": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b29ebcd3bde296ff92f7d5efdff3d1b0d3a7ceb8dd82ef80e481a399bbc8abc3a6c2b7dbbe9cb092f491f084f183e6c4fe",
+      "candidate": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b39fbdd2bce397fe93f6d4eedef2d0b1d2a6cfb9dc83ee81e580a298bac9aac2a7c3b6dabf9db193f590f185f082e7c5ff",
+      "detail": null
+    },
+    {
+      "exchange": 36,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..596]",
+      "kind": "value",
+      "reference": "c18cb6f3bdf8daf6d4a1d1b5d4a0c9a7c0e2d8e8c4e694e794fddfe5c8fecbe7c5a9cca8f798fe98ba80b09cbedfb3dabbc8ead0f282ee9bfcd1b391bd9ffb9ee881e287ceaa88b290a59caeebd2eadfeadf9dab92a6e2d390d2e5d0e4a7e1a3e5a393d7e0a6e2d495a196afead99caf9cbe92b0d8afe682a09ab88ac88ab98fbcf9cffccdfdc4f1c482b0f5b080b4f5b486be88b087c4f0c182c6e4c8ea85e08dc4a082b89adb98db98a99bddeed89cdfecddedd9e1d9e1a397d1e1a290d495adefaa9aacefcde1c3afcebad3a7d2b6d3f1cbe9c4f0c1efdeeedfefcde1c3afcebad3a7d2b6d38ce5c7fdd0e4d5e4d4e5d5f9dbb7d8b6d1b8ccb9ddb89aa082b385b29ca590a694b69ab8d4bbd5b2dbafdabedb84edcff5c4f2c5fcc9ffcde1c3aecfac8eb496a393a9cafdc7a5c3f9c8fec4f694ae99ac8ea280e597e5bad9b6d2b795af9fe29fe2",
+      "candidate": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0a2c7a183af8de98cfa93f095dcb89aa082b78ebcf9c0f8cdf8cd8fb980b4f0c182c0f7c2f6b5f3b1f7b181c5f2b4f0c687b384bdf8cb8ebd8eac80a2cabdf490b288aa98da98ab9daeebddeedfefd6e3d690a2e7a292a6e7a694ac9aa295d6e2d390d4f6daf897f29fd6b290aa88c98ac98abb89cffcca8ecdfecfffcbf3cbf3b185c3f3b082c687bffdb888befddff3d1bddca8c1b5c0a4c1e3d9fbd6e2d3fdccfccdfddff3d1bddca8c1b5c0a4c19ef7d5efc2f6c7f6c6f7c7ebc9a5caa4c3aadeabcfaa88b290a197a08eb782b486a488aac6a9c7a0c9bdc8acc996ffdde7d6e0d7eedbeddff3d1bcddbe9ca684b181bbd8efd5b7d1ebdaecd6e486bc8bbe9cb092f785f7a8cba4c0a587bd8df0",
+      "detail": null
+    },
+    {
+      "exchange": 38,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..596]",
+      "kind": "value",
+      "reference": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0b290bc9efa9fe980e386cfab89b391a49dafead3ebdeebde9caa93a7e3d291d3e4d1e5a6e0a2e4a292d6e1a7e3d594a097aeebd89dae9dbf93b1d9aee783a19bb98bc98bb88ebdf8cefdccfcc5f0c583b1f4b181b5f4b587bf89b186c5f1c083c7e5c9eb84e18cc5a183b99bda99da99a89adcefd99ddeeddcecd8e0d8e0a296d0e0a391d594aceeab9badeecce0c2aecfbbd2a6d3b7d2f0cae8c5f1c0eedfefdeeecce0c2aecfbbd2a6d3b7d28de4c6fcd1e5d4e5d5e4d4f8dab6d9b7d0b9cdb8dcb99ba183b284b39da491a795b79bb9d5bad4b3daaedbbfda85eccef4c5f3c4fdc8fecce0c2afcead8fb597a292a8cbfcc6a4c2f8c9ffc5f795af98ad8fa381e496e4bbd8b7d3b694ae9ee39ee3",
+      "candidate": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0a2c7a183af8de98cfa93f095dcb89aa082b78ebcf9c0f8cdf8cd8fb980b4f0c182c0f7c2f6b5f3b1f7b181c5f2b4f0c687b384bdf8cb8ebd8eac80a2cabdf490b288aa98da98ab9daeebddeedfefd6e3d690a2e7a292a6e7a694ac9aa295d6e2d390d4f6daf897f29fd6b290aa88c98ac98abb89cffcca8ecdfecfffcbf3cbf3b185c3f3b082c687bffdb888befddff3d1bddca8c1b5c0a4c1e3d9fbd6e2d3fdccfccdfddff3d1bddca8c1b5c0a4c19ef7d5efc2f6c7f6c6f7c7ebc9a5caa4c3aadeabcfaa88b290a197a08eb782b486a488aac6a9c7a0c9bdc8acc996ffdde7d6e0d7eedbeddff3d1bcddbe9ca684b181bbd8efd5b7d1ebdaecd6e486bc8bbe9cb092f785f7a8cba4c0a587bd8df0",
+      "detail": null
+    },
+    {
+      "exchange": 52,
+      "message_type": "from_device.op_0x90",
+      "field": "field_07",
+      "kind": "value",
+      "reference": "ceaac5b2dcfec4bf9dfc98fca3d1a4c8ad8fb5ceec85e1c3f9dbe9",
+      "candidate": "ceaac5b2dcfec4bf9dfc98fca3d1a4c8ad8fb5ceec85e1c3f9db9d",
+      "detail": null
+    },
+    {
+      "exchange": 52,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..86]",
+      "kind": "value",
+      "reference": "da9eaf99a9ecaa9daf9ca4e7d5ecd99cdfead8efaa9da8ead99caf9fae9edaf8d4f693e193ccafc0a4c1e3d9e994e994",
+      "candidate": "af97d1e0d3e0a198da9cdde8ab92a592ab99db9aa391a294a1e5a6e4d096a082ae8ce99be9b6d5badebb99a393ee93ee",
+      "detail": null
+    },
+    {
+      "exchange": 54,
+      "message_type": "from_device.op_0x90",
+      "field": "field_08",
+      "kind": "value",
+      "reference": "dc88",
+      "candidate": "dd89",
+      "detail": null
+    },
+    {
+      "exchange": 54,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..265]",
+      "kind": "value",
+      "reference": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b29ebcd3bde296ff92f7d5efdff3d1b0d3a7ceb8dd82ef80e481a399bbc8abc3a6c2b7dbbe9cb092f491f084f183e6c4fe",
+      "candidate": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b39fbdd2bce397fe93f6d4eedef2d0b1d2a6cfb9dc83ee81e580a298bac9aac2a7c3b6dabf9db193f590f185f082e7c5ff",
+      "detail": null
+    },
+    {
+      "exchange": 54,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..596]",
+      "kind": "value",
+      "reference": "c18cb6f3bdf8daf6d4a1d1b5d4a0c9a7c0e2d8e8c4e694e794fddfe5c8fecbe7c5a9cca8f798fe98ba80b09cbedfb3dabbc8ead0f282ee9bfcd1b391bd9ffb9ee881e287ceaa88b290a59caeebd2eadfeadf9dab92a6e2d390d2e5d0e4a7e1a3e5a393d7e0a6e2d495a196afead99caf9cbe92b0d8afe682a09ab88ac88ab98fbcf9cffccdfdc4f1c482b0f5b080b4f5b486be88b087c4f0c182c6e4c8ea85e08dc4a082b89adb98db98a99bddeed89cdfecddedd9e1d9e1a397d1e1a290d495adefaa9aacefcde1c3afcebad3a7d2b6d3f1cbe9c4f0c1efdeeedfefcde1c3afcebad3a7d2b6d38ce5c7fdd0e4d5e4d4e5d5f9dbb7d8b6d1b8ccb9ddb89aa082b385b29ca590a694b69ab8d4bbd5b2dbafdabedb84edcff5c4f2c5fcc9ffcde1c3aecfac8eb496a393a9cafdc7a5c3f9c8fec4f694ae99ac8ea280e597e5bad9b6d2b795af9fe29fe2",
+      "candidate": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0a2c7a183af8de98cfa93f095dcb89aa082b78ebcf9c0f8cdf8cd8fb980b4f0c182c0f7c2f6b5f3b1f7b181c5f2b4f0c687b384bdf8cb8ebd8eac80a2cabdf490b288aa98da98ab9daeebddeedfefd6e3d690a2e7a292a6e7a694ac9aa295d6e2d390d4f6daf897f29fd6b290aa88c98ac98abb89cffcca8ecdfecfffcbf3cbf3b185c3f3b082c687bffdb888befddff3d1bddca8c1b5c0a4c1e3d9fbd6e2d3fdccfccdfddff3d1bddca8c1b5c0a4c19ef7d5efc2f6c7f6c6f7c7ebc9a5caa4c3aadeabcfaa88b290a197a08eb782b486a488aac6a9c7a0c9bdc8acc996ffdde7d6e0d7eedbeddff3d1bcddbe9ca684b181bbd8efd5b7d1ebdaecd6e486bc8bbe9cb092f785f7a8cba4c0a587bd8df0",
+      "detail": null
+    },
+    {
+      "exchange": 57,
+      "message_type": "from_device.op_0x90",
+      "field": "field_08",
+      "kind": "value",
+      "reference": "8db7",
+      "candidate": "dd89",
+      "detail": null
+    },
+    {
+      "exchange": 57,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..265]",
+      "kind": "value",
+      "reference": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983a1d9fbd7f59af4abdfb6dbbe9ca696ba98f99aee87f194cba6c9adc8ead0f281e28aef8bfe92f7d5f9dbbdd8b9cdb8caaf",
+      "candidate": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b39fbdd2bce397fe93f6d4eedef2d0b1d2a6cfb9dc83ee81e580a298bac9aac2a7c3b6dabf9db193f590f185f082e7c5ff",
+      "detail": null
+    },
+    {
+      "exchange": 57,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..598]",
+      "kind": "value",
+      "reference": "95c188c5ffbaf4b193bf9de898fc9de980ee89ab91a18dafddaeddb496ac81b782ae8ce085e1bed1b7d1f3c9f9d5f796fa93f281a399bbcba7d2b598fad8f4d6b2d7a1c8abce87e3c1fbd9ecd5e7a29ba396a396d4e2dbefab9ad99bac99adeea8eaaceada9ea9efab9ddce8dfe6a390d5e6d5f7dbf991e6afcbe9d3f1c381c3f0c6f5b086b584b48db88dcbf9bcf9c9fdbcfdcff7c1f9ce8db988cb8fad81a3cca9c48de9cbf1d392d192d1e0d294a791d596a594a490a890a8eade98a8ebd99ddce4a6e3d3e5a684a88ae687f39aee9bff9ab882a08db988a697a796a684a88ae687f39aee9bff9ac5ac8eb499ad9cad9dac9cb092fe91ff98f185f094f1d3e9cbfaccfbd5ecd9efddffd3f19df29cfb92e693f792cda486bc8dbb8cb580b684a88ae786e5c7fddfeadae083b48eec8ab081b78dbfdde7d0e5c7ebc9acdeacf390ff9bfedce6d6abd6ab",
+      "candidate": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0a2c7a183af8de98cfa93f095dcb89aa082b78ebcf9c0f8cdf8cd8fb980b4f0c182c0f7c2f6b5f3b1f7b181c5f2b4f0c687b384bdf8cb8ebd8eac80a2cabdf490b288aa98da98ab9daeebddeedfefd6e3d690a2e7a292a6e7a694ac9aa295d6e2d390d4f6daf897f29fd6b290aa88c98ac98abb89cffcca8ecdfecfffcbf3cbf3b185c3f3b082c687bffdb888befddff3d1bddca8c1b5c0a4c1e3d9fbd6e2d3fdccfccdfddff3d1bddca8c1b5c0a4c19ef7d5efc2f6c7f6c6f7c7ebc9a5caa4c3aadeabcfaa88b290a197a08eb782b486a488aac6a9c7a0c9bdc8acc996ffdde7d6e0d7eedbeddff3d1bcddbe9ca684b181bbd8efd5b7d1ebdaecd6e486bc8bbe9cb092f785f7a8cba4c0a587bd8df08df0",
+      "detail": null
+    },
+    {
+      "exchange": 61,
+      "message_type": "from_device.op_0xc0",
+      "field": "bytes[84..102]",
+      "kind": "value",
+      "reference": "e794f192b08abf93b1d4a6d48be887e386a4",
+      "candidate": "e794f192b08abe92b0d5a7d58ae986e287a5",
+      "detail": null
+    },
+    {
+      "exchange": 63,
+      "message_type": "from_device.op_0x90",
+      "field": "field_08",
+      "kind": "value",
+      "reference": "8db7",
+      "candidate": "dd89",
+      "detail": null
+    },
+    {
+      "exchange": 63,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..265]",
+      "kind": "value",
+      "reference": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983a1d9fbd7f59af4abdfb6dbbe9ca696ba98f99aee87f194cba6c9adc8ead0f281e28aef8bfe92f7d5f9dbbdd8b9cdb8caaf",
+      "candidate": "8ba998b686a890b0f287ee82e6c6f7c2f3c2f3c0e0b2d7bb95a793a590a88aa684ec9bc4b2d7a587bd9fae80b092be9ce891e184a69cbef7b8ecc291dc9dcf9bcb87d295c691d88ccf87a589abc6a9cda8c4e6dcfeb6e5d4e5d5fda8fbd2f0dcfe9aff89d6b8d9b4d1f3c9ebbcd5f8bed7f7a4c9a8daae8edeb2c7a080d7becaa282c7a9ccbed9a080cda2cca5d1becca5cbac8ea280e98ae58bd4bcddaec6e4defcdef2d0a2c7abcab3ec9feb8afe9bb983b39fbdd2bce397fe93f6d4eedef2d0b1d2a6cfb9dc83ee81e580a298bac9aac2a7c3b6dabf9db193f590f185f082e7c5ff",
+      "detail": null
+    },
+    {
+      "exchange": 63,
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..598]",
+      "kind": "value",
+      "reference": "95c188c5ffbaf4b193bf9de898fc9de980ee89ab91a18dafddaeddb496ac81b782ae8ce085e1bed1b7d1f3c9f9d5f796fa93f281a399bbcba7d2b598fad8f4d6b2d7a1c8abce87e3c1fbd9ecd5e7a29ba396a396d4e2dbefab9ad99bac99adeea8eaaceada9ea9efab9ddce8dfe6a390d5e6d5f7dbf991e6afcbe9d3f1c381c3f0c6f5b086b584b48db88dcbf9bcf9c9fdbcfdcff7c1f9ce8db988cb8fad81a3cca9c48de9cbf1d392d192d1e0d294a791d596a594a490a890a8eade98a8ebd99ddce4a6e3d3e5a684a88ae687f39aee9bff9ab882a08db988a697a796a684a88ae687f39aee9bff9ac5ac8eb499ad9cad9dac9cb092fe91ff98f185f094f1d3e9cbfaccfbd5ecd9efddffd3f19df29cfb92e693f792cda486bc8dbb8cb580b684a88ae786e5c7fddfeadae083b48eec8ab081b78dbfdde7d0e5c7ebc9acdeacf390ff9bfedce6d6abd6ab",
+      "candidate": "c08db7f2bcf9dbf7d5a0d0b4d5a1c8a6c1e3d9e9c5e795e695fcdee4c9ffcae6c4a8cda9f699ff99bb81b19dbfdeb2dbbac9ebd1f383ef9afdd0a2c7a183af8de98cfa93f095dcb89aa082b78ebcf9c0f8cdf8cd8fb980b4f0c182c0f7c2f6b5f3b1f7b181c5f2b4f0c687b384bdf8cb8ebd8eac80a2cabdf490b288aa98da98ab9daeebddeedfefd6e3d690a2e7a292a6e7a694ac9aa295d6e2d390d4f6daf897f29fd6b290aa88c98ac98abb89cffcca8ecdfecfffcbf3cbf3b185c3f3b082c687bffdb888befddff3d1bddca8c1b5c0a4c1e3d9fbd6e2d3fdccfccdfddff3d1bddca8c1b5c0a4c19ef7d5efc2f6c7f6c6f7c7ebc9a5caa4c3aadeabcfaa88b290a197a08eb782b486a488aac6a9c7a0c9bdc8acc996ffdde7d6e0d7eedbeddff3d1bcddbe9ca684b181bbd8efd5b7d1ebdaecd6e486bc8bbe9cb092f785f7a8cba4c0a587bd8df08df0",
+      "detail": null
+    }
+  ],
+  "warnings": [
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "field_07",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..265]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..598]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..49]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..45]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..47]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "field_05",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "bytes[45..71]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "bytes[45..84]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "bytes[45..260]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "bytes[45..47]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "bytes[45..52]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..62]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..54]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..86]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "bytes[45..112]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "bytes[45..1511]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x80",
+      "field": "bytes[45..544]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "field_06",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "field_09",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "field_12",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "field_15",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "field_18",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "field_21",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "field_24",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "field_26",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "bytes[23..26]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "bytes[34..36]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "bytes[47..64]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "bytes[69..76]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "bytes[84..102]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0xc0",
+      "field": "bytes[132..136]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..80]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[38..40]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x90",
+      "field": "bytes[267..596]",
+      "note": "bytes outside every field compared by equality"
+    }
+  ],
+  "notes": [
+    "N4 not measured: the recording has no unprompted device messages",
+    "N3 not measured: the specification has no write-to-read links"
+  ]
+}

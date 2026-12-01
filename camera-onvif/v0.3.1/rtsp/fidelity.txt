@@ -1,0 +1,101 @@
+# Fidelity report
+
+114 exchange(s), simulator against the recording.
+
+## By level
+
+| Level | Check | Passed | Share |
+|---|---|---|---|
+| N0 | response identical to the recorded one | 76/114 | 66.7% |
+| N1 | response equivalent field by field (dynamic fields checked by their rule) | 76/114 | 66.7% |
+| N2 | request accepted by the state machine | 112/114 | 98.2% |
+| N3 | read returns what was written | - | not measured (the specification has no write-to-read links) |
+| N4 | spontaneous messages at the recorded rhythm | 0/1822 | 0.0% |
+
+## By message type
+
+| Type | N0 | N1 | N2 | N3 | N4 |
+|---|---|---|---|---|---|
+| from_device.op_0x24 | - | - | - | - | 0.0% (0/1822) |
+| to_device.key_1 | 80.6% (29/36) | 80.6% (29/36) | 100.0% (36/36) | - | - |
+| to_device.key_2 | 35.7% (5/14) | 35.7% (5/14) | 100.0% (14/14) | - | - |
+| to_device.key_3 | 70.0% (7/10) | 70.0% (7/10) | 100.0% (10/10) | - | - |
+| to_device.key_4 | 100.0% (8/8) | 100.0% (8/8) | 75.0% (6/8) | - | - |
+| to_device.key_5 | 100.0% (6/6) | 100.0% (6/6) | 100.0% (6/6) | - | - |
+| to_device.key_6 | 33.3% (2/6) | 33.3% (2/6) | 100.0% (6/6) | - | - |
+| to_device.key_RTP/AVP/TCP;unicast;interleaved=0-1 | 50.0% (4/8) | 50.0% (4/8) | 100.0% (8/8) | - | - |
+| to_device.key_application/sdp | 50.0% (9/18) | 50.0% (9/18) | 100.0% (18/18) | - | - |
+| to_device.key_npt=0.000- | 75.0% (6/8) | 75.0% (6/8) | 100.0% (8/8) | - | - |
+
+## Response for the right request (`request_keyed`)
+
+Recorded requests replayed in shuffled order (seed 42): share of responses with the body and shape recorded for that same request.
+
+| Type | Right response |
+|---|---|
+| (total) | 69.1% (76/110) |
+| to_device.key_1 | 80.6% (29/36) |
+| to_device.key_2 | 35.7% (5/14) |
+| to_device.key_3 | 70.0% (7/10) |
+| to_device.key_4 | 100.0% (8/8) |
+| to_device.key_5 | 100.0% (6/6) |
+| to_device.key_6 | 100.0% (2/2) |
+| to_device.key_RTP/AVP/TCP;unicast;interleaved=0-1 | 50.0% (4/8) |
+| to_device.key_application/sdp | 50.0% (9/18) |
+| to_device.key_npt=0.000- | 75.0% (6/8) |
+
+## State deviations (2)
+
+- #68 `to_device.key_4` in state `s7`: unexpected_type
+- #79 `to_device.key_4` in state `s7`: unexpected_type
+
+## Field divergences (10 of 47 shown)
+
+- #3 `from_device.op_0x52`.`bytes[47..156]` (Value)
+- #9 `from_device.op_0x52`.`bytes[47..163]` (Value)
+- #12 `from_device.op_0x52`.`bytes[47..163]` (Value)
+- #16 `from_device.op_0x52`.`bytes[47..163]` (Value)
+- #20 `from_device.op_0x52`.`bytes[47..163]` (Value)
+- #23 `from_device.op_0x52`.`bytes[47..156]` (Value)
+- #39 `from_device.op_0x52`.`bytes[47..156]` (Value)
+- #43 `?`.`<response>` (Missing): candidate answered where the reference did not
+- #44 `from_device.op_0x52`.`<length>` (Length)
+- #44 `from_device.op_0x52`.`field_02` (Value)
+
+## Spontaneous messages (N4)
+
+| Type | Recorded | Simulated | Recorded ms | Simulated ms | Within tolerance |
+|---|---|---|---|---|---|
+| from_device.op_0x24 | 1822 | 0 | 32 | - | no |
+
+## Fallbacks to replay
+
+- `to_device.key_1`: plan_did_not_reproduce (36x)
+- `to_device.key_2`: plan_did_not_reproduce (14x)
+- `to_device.key_3`: plan_did_not_reproduce (8x)
+- `to_device.key_4`: plan_did_not_reproduce (8x)
+- `to_device.key_5`: plan_did_not_reproduce (6x)
+- `to_device.key_6`: plan_did_not_reproduce (6x)
+- `to_device.key_RTP/AVP/TCP;unicast;interleaved=0-1`: plan_did_not_reproduce (8x)
+- `to_device.key_application/sdp`: plan_did_not_reproduce (18x)
+- `to_device.key_npt=0.000-`: plan_did_not_reproduce (6x)
+
+Warning: `from_device.op_0x52`.`bytes[47..128]`: bytes outside every field compared by equality
+
+Warning: `from_device.op_0x52`.`bytes[47..398]`: bytes outside every field compared by equality
+
+Warning: `from_device.op_0x52`.`bytes[47..156]`: bytes outside every field compared by equality
+
+Warning: `from_device.op_0x52`.`bytes[47..56]`: bytes outside every field compared by equality
+
+Warning: `from_device.op_0x52`.`bytes[47..163]`: bytes outside every field compared by equality
+
+Warning: `from_device.op_0x52`.`bytes[47..181]`: bytes outside every field compared by equality
+
+Warning: `from_device.op_0x52`.`bytes[47..132]`: bytes outside every field compared by equality
+
+Warning: `from_device.op_0x52`.`bytes[47..101]`: bytes outside every field compared by equality
+
+Warning: `from_device.op_0x52`.`bytes[47..182]`: bytes outside every field compared by equality
+
+Note: N3 not measured: the specification has no write-to-read links

@@ -1,0 +1,1864 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "name": "target-06-pmv",
+    "transport": "udp",
+    "device_role": "server"
+  },
+  "messages": [
+    {
+      "id": "to_device.t01",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 48
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 510,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 1.0,
+          "evidence": [
+            0,
+            64,
+            119,
+            207,
+            286,
+            370,
+            444,
+            513
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.t02",
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 49,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 1.0,
+          "evidence": [
+            3,
+            136,
+            213,
+            291,
+            324,
+            403,
+            542,
+            578
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.t03",
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 52,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.9999847412109375,
+          "evidence": [
+            157,
+            182,
+            229,
+            259,
+            414,
+            437,
+            495,
+            525
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.t01",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 48
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "responds_to": "to_device.t01",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 549,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 1.0,
+          "evidence": [
+            603,
+            674,
+            769,
+            849,
+            912,
+            996,
+            1077,
+            1164
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.t02",
+      "direction": "device_to_client",
+      "role": "response",
+      "responds_to": "to_device.t01",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 134,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 1.0,
+          "evidence": [
+            604,
+            682,
+            758,
+            828,
+            857,
+            1022,
+            1085,
+            1111
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.t03",
+      "direction": "device_to_client",
+      "role": "response",
+      "responds_to": "to_device.t01",
+      "responds_to_also": [
+        "to_device.t03"
+      ],
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 52,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 1.0,
+          "evidence": [
+            612,
+            709,
+            764,
+            839,
+            926,
+            995,
+            1053,
+            1133
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.t04",
+      "direction": "device_to_client",
+      "role": "response",
+      "responds_to": "to_device.t01",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 108,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.9751968383789062,
+          "evidence": [
+            619,
+            631,
+            633,
+            664,
+            744,
+            805,
+            930,
+            1001
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.t05",
+      "direction": "device_to_client",
+      "role": "response",
+      "responds_to": "to_device.t01",
+      "initiative": {
+        "basis": "unsolicited_repeated",
+        "evidence": [
+          985,
+          988,
+          989,
+          990,
+          991
+        ]
+      },
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1335,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.9007874131202698,
+          "evidence": [
+            711,
+            715,
+            717,
+            988,
+            990
+          ]
+        }
+      ]
+    }
+  ],
+  "states": {
+    "initial": "s0",
+    "k": 2,
+    "sessions": 1,
+    "confidence": 0.21,
+    "states": [
+      {
+        "id": "s0",
+        "tags": [
+          "loop",
+          "end"
+        ],
+        "ends": 1
+      },
+      {
+        "id": "s1",
+        "tags": [
+          "loop"
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.t01",
+        "direction": "client_to_device",
+        "count": 439,
+        "evidence": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.t02",
+        "direction": "client_to_device",
+        "count": 116,
+        "evidence": [
+          3,
+          4,
+          10,
+          11,
+          14,
+          15,
+          17,
+          19
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.t03",
+        "direction": "client_to_device",
+        "count": 48,
+        "evidence": [
+          157,
+          158,
+          159,
+          160,
+          161,
+          163,
+          182,
+          185
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s0",
+        "message_type": "from_device.t01",
+        "direction": "device_to_client",
+        "count": 291,
+        "evidence": [
+          603,
+          605,
+          606,
+          607,
+          608,
+          609,
+          610,
+          611
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s0",
+        "message_type": "from_device.t02",
+        "direction": "device_to_client",
+        "count": 92,
+        "evidence": [
+          604,
+          635,
+          658,
+          659,
+          660,
+          661,
+          662,
+          663
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s0",
+        "message_type": "from_device.t03",
+        "direction": "device_to_client",
+        "count": 194,
+        "evidence": [
+          612,
+          615,
+          616,
+          621,
+          623,
+          624,
+          625,
+          626
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s0",
+        "message_type": "from_device.t04",
+        "direction": "device_to_client",
+        "count": 16,
+        "evidence": [
+          619,
+          630,
+          631,
+          632,
+          633,
+          634,
+          664,
+          684
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s0",
+        "message_type": "from_device.t05",
+        "direction": "device_to_client",
+        "count": 10,
+        "evidence": [
+          711,
+          714,
+          715,
+          716,
+          717,
+          985,
+          988,
+          989
+        ],
+        "tags": [
+          "loop"
+        ]
+      }
+    ],
+    "notes": [
+      "a single session: the automaton generalises only from the repetition inside it"
+    ]
+  },
+  "structures": [
+    {
+      "message": "to_device.t01",
+      "field": 0,
+      "kind": "tlv",
+      "tag": {
+        "form": "fixed",
+        "width": 1
+      },
+      "length": {
+        "form": "short_long"
+      },
+      "max_depth": 5,
+      "nodes": [
+        {
+          "path": "/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/02",
+          "class": "constant",
+          "value": "01",
+          "length_range": {
+            "min": 1,
+            "max": 1
+          },
+          "confidence": 1.0,
+          "evidence": [
+            0,
+            64,
+            119,
+            207,
+            286,
+            370,
+            444,
+            513
+          ]
+        },
+        {
+          "path": "/30/04",
+          "class": "constant",
+          "value": "7075626c6963",
+          "length_range": {
+            "min": 6,
+            "max": 6
+          },
+          "confidence": 1.0,
+          "evidence": [
+            0,
+            64,
+            119,
+            207,
+            286,
+            370,
+            444,
+            513
+          ]
+        },
+        {
+          "path": "/30/a0",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a0/02",
+          "occurs": "many",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 4
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a0/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a0/30/30",
+          "constructed": true,
+          "occurs": "many"
+        },
+        {
+          "path": "/30/a0/30/30[]/05",
+          "class": "constant",
+          "value": "",
+          "length_range": {
+            "min": 0,
+            "max": 0
+          },
+          "confidence": 1.0,
+          "evidence": [
+            0,
+            67,
+            113,
+            206,
+            287,
+            370,
+            442,
+            521
+          ]
+        },
+        {
+          "path": "/30/a0/30/30[]/06",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 13,
+            "max": 17
+          },
+          "confidence": 1.0,
+          "evidence": [
+            0,
+            67,
+            113,
+            206,
+            287,
+            370,
+            442,
+            521
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.t02",
+      "field": 0,
+      "kind": "tlv",
+      "tag": {
+        "form": "fixed",
+        "width": 1
+      },
+      "length": {
+        "form": "short_long"
+      },
+      "max_depth": 5,
+      "nodes": [
+        {
+          "path": "/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/02",
+          "class": "constant",
+          "value": "01",
+          "length_range": {
+            "min": 1,
+            "max": 1
+          },
+          "confidence": 1.0,
+          "evidence": [
+            3,
+            136,
+            213,
+            291,
+            324,
+            403,
+            542,
+            578
+          ]
+        },
+        {
+          "path": "/30/04",
+          "class": "constant",
+          "value": "7075626c6963",
+          "length_range": {
+            "min": 6,
+            "max": 6
+          },
+          "confidence": 1.0,
+          "evidence": [
+            3,
+            136,
+            213,
+            291,
+            324,
+            403,
+            542,
+            578
+          ]
+        },
+        {
+          "path": "/30/a5",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a5/02",
+          "occurs": "many",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 4
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a5/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a5/30/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a5/30/30/05",
+          "class": "constant",
+          "value": "",
+          "length_range": {
+            "min": 0,
+            "max": 0
+          },
+          "confidence": 1.0,
+          "evidence": [
+            3,
+            136,
+            213,
+            291,
+            324,
+            403,
+            542,
+            578
+          ]
+        },
+        {
+          "path": "/30/a5/30/30/06",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 12,
+            "max": 16
+          },
+          "confidence": 1.0,
+          "evidence": [
+            3,
+            136,
+            213,
+            291,
+            324,
+            403,
+            542,
+            578
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.t03",
+      "field": 0,
+      "kind": "tlv",
+      "tag": {
+        "form": "fixed",
+        "width": 1
+      },
+      "length": {
+        "form": "short_long"
+      },
+      "max_depth": 5,
+      "nodes": [
+        {
+          "path": "/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/02",
+          "class": "constant",
+          "value": "01",
+          "length_range": {
+            "min": 1,
+            "max": 1
+          },
+          "confidence": 0.9999847412109375,
+          "evidence": [
+            157,
+            182,
+            229,
+            259,
+            414,
+            437,
+            495,
+            525
+          ]
+        },
+        {
+          "path": "/30/04",
+          "class": "constant",
+          "value": "7075626c6963",
+          "length_range": {
+            "min": 6,
+            "max": 6
+          },
+          "confidence": 0.9999847412109375,
+          "evidence": [
+            157,
+            182,
+            229,
+            259,
+            414,
+            437,
+            495,
+            525
+          ]
+        },
+        {
+          "path": "/30/a3",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a3/02",
+          "occurs": "many",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 4
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a3/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a3/30/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a3/30/30/02",
+          "occurs": "optional",
+          "class": "enumeration",
+          "values": [
+            "0096",
+            "02",
+            "03",
+            "04",
+            "06",
+            "07",
+            "32",
+            "50"
+          ],
+          "length_range": {
+            "min": 1,
+            "max": 2
+          },
+          "confidence": 0.9990234375,
+          "evidence": [
+            157,
+            189,
+            233,
+            296,
+            417,
+            445,
+            525,
+            579
+          ]
+        },
+        {
+          "path": "/30/a3/30/30/04",
+          "occurs": "optional",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 6,
+            "max": 12
+          },
+          "confidence": 0.984375,
+          "evidence": [
+            158,
+            185,
+            230,
+            415,
+            439,
+            497
+          ]
+        },
+        {
+          "path": "/30/a3/30/30/06",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 13,
+            "max": 16
+          },
+          "confidence": 0.9999847412109375,
+          "evidence": [
+            157,
+            182,
+            229,
+            259,
+            414,
+            437,
+            495,
+            525
+          ]
+        }
+      ]
+    },
+    {
+      "message": "from_device.t01",
+      "field": 0,
+      "kind": "tlv",
+      "tag": {
+        "form": "fixed",
+        "width": 1
+      },
+      "length": {
+        "form": "short_long"
+      },
+      "max_depth": 5,
+      "nodes": [
+        {
+          "path": "/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/02",
+          "class": "constant",
+          "value": "01",
+          "length_range": {
+            "min": 1,
+            "max": 1
+          },
+          "confidence": 1.0,
+          "evidence": [
+            603,
+            674,
+            769,
+            849,
+            912,
+            996,
+            1077,
+            1164
+          ]
+        },
+        {
+          "path": "/30/04",
+          "class": "constant",
+          "value": "7075626c6963",
+          "length_range": {
+            "min": 6,
+            "max": 6
+          },
+          "confidence": 1.0,
+          "evidence": [
+            603,
+            674,
+            769,
+            849,
+            912,
+            996,
+            1077,
+            1164
+          ]
+        },
+        {
+          "path": "/30/a2",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a2/02",
+          "occurs": "many",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 4
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a2/30/30",
+          "constructed": true,
+          "occurs": "many"
+        },
+        {
+          "path": "/30/a2/30/30[]/02",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 4
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30/30[]/04",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 0,
+            "max": 97
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30/30[]/06",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 13,
+            "max": 17
+          },
+          "confidence": 1.0,
+          "evidence": [
+            603,
+            672,
+            767,
+            849,
+            908,
+            968,
+            1075,
+            1161
+          ]
+        },
+        {
+          "path": "/30/a2/30/30[]/80",
+          "occurs": "optional",
+          "class": "constant",
+          "value": "",
+          "length_range": {
+            "min": 0,
+            "max": 0
+          },
+          "confidence": 1.0,
+          "evidence": [
+            610,
+            649,
+            652,
+            655,
+            666,
+            671,
+            674,
+            677
+          ]
+        }
+      ]
+    },
+    {
+      "message": "from_device.t02",
+      "field": 0,
+      "kind": "tlv",
+      "tag": {
+        "form": "fixed",
+        "width": 1
+      },
+      "length": {
+        "form": "short_long"
+      },
+      "max_depth": 5,
+      "nodes": [
+        {
+          "path": "/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/02",
+          "class": "constant",
+          "value": "01",
+          "length_range": {
+            "min": 1,
+            "max": 1
+          },
+          "confidence": 1.0,
+          "evidence": [
+            604,
+            682,
+            758,
+            828,
+            857,
+            1022,
+            1085,
+            1111
+          ]
+        },
+        {
+          "path": "/30/04",
+          "class": "constant",
+          "value": "7075626c6963",
+          "length_range": {
+            "min": 6,
+            "max": 6
+          },
+          "confidence": 1.0,
+          "evidence": [
+            604,
+            682,
+            758,
+            828,
+            857,
+            1022,
+            1085,
+            1111
+          ]
+        },
+        {
+          "path": "/30/a2",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a2/02",
+          "occurs": "many",
+          "class": "echo",
+          "request_path": "/30/a0/02",
+          "length_range": {
+            "min": 1,
+            "max": 4
+          },
+          "confidence": 1.0,
+          "evidence": [
+            658,
+            685,
+            772,
+            830,
+            971,
+            1037,
+            1089,
+            1124
+          ]
+        },
+        {
+          "path": "/30/a2/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a2/30/30",
+          "constructed": true,
+          "occurs": "many"
+        },
+        {
+          "path": "/30/a2/30/30[]/02",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 3
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30/30[]/04",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 0,
+            "max": 128
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30/30[]/06",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 13,
+            "max": 16
+          },
+          "confidence": 1.0,
+          "evidence": [
+            604,
+            683,
+            758,
+            827,
+            855,
+            1010,
+            1050,
+            1095
+          ]
+        }
+      ]
+    },
+    {
+      "message": "from_device.t03",
+      "field": 0,
+      "kind": "tlv",
+      "tag": {
+        "form": "fixed",
+        "width": 1
+      },
+      "length": {
+        "form": "short_long"
+      },
+      "max_depth": 5,
+      "nodes": [
+        {
+          "path": "/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/02",
+          "class": "constant",
+          "value": "01",
+          "length_range": {
+            "min": 1,
+            "max": 1
+          },
+          "confidence": 1.0,
+          "evidence": [
+            612,
+            709,
+            764,
+            839,
+            926,
+            995,
+            1053,
+            1133
+          ]
+        },
+        {
+          "path": "/30/04",
+          "class": "constant",
+          "value": "7075626c6963",
+          "length_range": {
+            "min": 6,
+            "max": 6
+          },
+          "confidence": 1.0,
+          "evidence": [
+            612,
+            709,
+            764,
+            839,
+            926,
+            995,
+            1053,
+            1133
+          ]
+        },
+        {
+          "path": "/30/a2",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a2/02",
+          "occurs": "many",
+          "class": "echo",
+          "request_path": "/30/*/02",
+          "length_range": {
+            "min": 1,
+            "max": 4
+          },
+          "confidence": 0.9999847412109375,
+          "evidence": [
+            612,
+            644,
+            736,
+            818,
+            918,
+            979,
+            1026,
+            1112
+          ]
+        },
+        {
+          "path": "/30/a2/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a2/30/30",
+          "constructed": true,
+          "occurs": "many"
+        },
+        {
+          "path": "/30/a2/30/30[]/02",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 3
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30/30[]/04",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 0,
+            "max": 12
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30/30[]/06",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 12,
+            "max": 16
+          },
+          "confidence": 1.0,
+          "evidence": [
+            612,
+            639,
+            736,
+            813,
+            901,
+            978,
+            1044,
+            1112
+          ]
+        },
+        {
+          "path": "/30/a2/30/30[]/80",
+          "occurs": "optional",
+          "class": "constant",
+          "value": "",
+          "length_range": {
+            "min": 0,
+            "max": 0
+          },
+          "confidence": 0.9007874131202698,
+          "evidence": [
+            624,
+            738,
+            742,
+            995,
+            999
+          ]
+        },
+        {
+          "path": "/30/a2/30/30[]/82",
+          "occurs": "optional",
+          "class": "constant",
+          "value": "",
+          "length_range": {
+            "min": 0,
+            "max": 0
+          },
+          "confidence": 0.3700394630432129,
+          "evidence": [
+            743,
+            1000
+          ]
+        }
+      ]
+    },
+    {
+      "message": "from_device.t04",
+      "field": 0,
+      "kind": "tlv",
+      "tag": {
+        "form": "fixed",
+        "width": 1
+      },
+      "length": {
+        "form": "short_long"
+      },
+      "max_depth": 5,
+      "nodes": [
+        {
+          "path": "/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/02",
+          "class": "constant",
+          "value": "01",
+          "length_range": {
+            "min": 1,
+            "max": 1
+          },
+          "confidence": 0.9751968383789062,
+          "evidence": [
+            619,
+            631,
+            633,
+            664,
+            744,
+            805,
+            930,
+            1001
+          ]
+        },
+        {
+          "path": "/30/04",
+          "class": "constant",
+          "value": "7075626c6963",
+          "length_range": {
+            "min": 6,
+            "max": 6
+          },
+          "confidence": 0.9751968383789062,
+          "evidence": [
+            619,
+            631,
+            633,
+            664,
+            744,
+            805,
+            930,
+            1001
+          ]
+        },
+        {
+          "path": "/30/a2",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a2/02",
+          "occurs": "many",
+          "class": "echo",
+          "request_path": "/30/a0/02",
+          "length_range": {
+            "min": 1,
+            "max": 4
+          },
+          "confidence": 0.9751968383789062,
+          "evidence": [
+            619,
+            631,
+            633,
+            664,
+            744,
+            805,
+            930,
+            1001
+          ]
+        },
+        {
+          "path": "/30/a2/30",
+          "constructed": true,
+          "occurs": "one"
+        },
+        {
+          "path": "/30/a2/30/30",
+          "constructed": true,
+          "occurs": "many"
+        },
+        {
+          "path": "/30/a2/30/30[]/02",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 2
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30/30[]/04",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 0,
+            "max": 72
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/30/a2/30/30[]/06",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 13,
+            "max": 16
+          },
+          "confidence": 0.9999980926513672,
+          "evidence": [
+            619,
+            632,
+            634,
+            744,
+            805,
+            930,
+            1001,
+            1078
+          ]
+        }
+      ]
+    },
+    {
+      "message": "from_device.t05",
+      "field": 0,
+      "kind": "tlv",
+      "tag": {
+        "form": "fixed",
+        "width": 1
+      },
+      "length": {
+        "form": "fixed",
+        "width": 1
+      },
+      "max_depth": 2,
+      "nodes": [
+        {
+          "path": "/01",
+          "occurs": "optional",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 4,
+            "max": 137
+          },
+          "confidence": 0.6031497716903687,
+          "evidence": [
+            716,
+            717,
+            990,
+            991
+          ]
+        },
+        {
+          "path": "/02",
+          "occurs": "many",
+          "class": "unknown",
+          "length_range": {
+            "min": 1,
+            "max": 6
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/04",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 5,
+            "max": 5
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/05",
+          "occurs": "optional",
+          "class": "unknown",
+          "length_range": {
+            "min": 4,
+            "max": 4
+          },
+          "confidence": 0.0
+        },
+        {
+          "path": "/06",
+          "occurs": "optional",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 1,
+            "max": 16
+          },
+          "confidence": 0.6850197315216064,
+          "evidence": [
+            714,
+            716,
+            717,
+            988,
+            990
+          ]
+        },
+        {
+          "path": "/0d",
+          "constructed": true,
+          "occurs": "optional"
+        },
+        {
+          "path": "/0d/01",
+          "class": "constant",
+          "value": "",
+          "length_range": {
+            "min": 0,
+            "max": 0
+          },
+          "confidence": 0.5,
+          "evidence": [
+            716,
+            717,
+            990
+          ]
+        },
+        {
+          "path": "/10",
+          "occurs": "optional",
+          "class": "constant",
+          "value": "060104018936040206030302010205020100301506102b0601040189360402060303020102060201003015",
+          "length_range": {
+            "min": 43,
+            "max": 43
+          },
+          "confidence": 0.3700394630432129,
+          "evidence": [
+            714,
+            988
+          ]
+        },
+        {
+          "path": "/2b",
+          "constructed": true,
+          "occurs": "optional"
+        },
+        {
+          "path": "/2b/01",
+          "class": "constant",
+          "value": "01893604",
+          "length_range": {
+            "min": 4,
+            "max": 4
+          },
+          "confidence": 0.3700394630432129,
+          "evidence": [
+            715,
+            989
+          ]
+        },
+        {
+          "path": "/30",
+          "occurs": "many",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 21,
+            "max": 130
+          },
+          "confidence": 1.0,
+          "evidence": [
+            711,
+            714,
+            715,
+            716,
+            985,
+            988,
+            989,
+            990
+          ]
+        },
+        {
+          "path": "/89",
+          "occurs": "optional",
+          "class": "identifier",
+          "encoding": "base128",
+          "length_range": {
+            "min": 54,
+            "max": 54
+          },
+          "confidence": 0.5,
+          "evidence": [
+            716,
+            717,
+            990
+          ]
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "types": [
+      {
+        "message": "to_device.t01",
+        "interval": {
+          "samples": 438,
+          "mean_ms": 108.529,
+          "stddev_ms": 706.034,
+          "min_ms": 0.301,
+          "max_ms": 8003.0
+        }
+      },
+      {
+        "message": "to_device.t02",
+        "interval": {
+          "samples": 115,
+          "mean_ms": 413.308,
+          "stddev_ms": 1998.309,
+          "min_ms": 0.356,
+          "max_ms": 14478.657
+        }
+      },
+      {
+        "message": "to_device.t03",
+        "interval": {
+          "samples": 47,
+          "mean_ms": 464.188,
+          "stddev_ms": 3030.243,
+          "min_ms": 0.351,
+          "max_ms": 21015.598
+        }
+      },
+      {
+        "message": "from_device.t01",
+        "interval": {
+          "samples": 290,
+          "mean_ms": 163.914,
+          "stddev_ms": 1267.065,
+          "min_ms": 0.34,
+          "max_ms": 14478.226
+        },
+        "response_time": {
+          "samples": 5,
+          "mean_ms": 2.052,
+          "stddev_ms": 2.047,
+          "min_ms": 0.445,
+          "max_ms": 5.823
+        }
+      },
+      {
+        "message": "from_device.t02",
+        "interval": {
+          "samples": 91,
+          "mean_ms": 519.822,
+          "stddev_ms": 3116.664,
+          "min_ms": 0.365,
+          "max_ms": 25205.467
+        },
+        "response_time": {
+          "samples": 89,
+          "mean_ms": 0.317,
+          "stddev_ms": 0.149,
+          "min_ms": 0.158,
+          "max_ms": 0.757
+        }
+      },
+      {
+        "message": "from_device.t03",
+        "interval": {
+          "samples": 193,
+          "mean_ms": 246.147,
+          "stddev_ms": 1112.444,
+          "min_ms": 0.269,
+          "max_ms": 8003.478
+        },
+        "response_time": {
+          "samples": 192,
+          "mean_ms": 0.31,
+          "stddev_ms": 0.346,
+          "min_ms": 0.097,
+          "max_ms": 3.556
+        }
+      },
+      {
+        "message": "from_device.t04",
+        "interval": {
+          "samples": 15,
+          "mean_ms": 3147.265,
+          "stddev_ms": 6569.175,
+          "min_ms": 1.627,
+          "max_ms": 25107.122
+        },
+        "response_time": {
+          "samples": 16,
+          "mean_ms": 0.316,
+          "stddev_ms": 0.168,
+          "min_ms": 0.13,
+          "max_ms": 0.775
+        }
+      },
+      {
+        "message": "from_device.t05",
+        "interval": {
+          "samples": 9,
+          "mean_ms": 4593.935,
+          "stddev_ms": 12974.305,
+          "min_ms": 1.38,
+          "max_ms": 41290.805
+        }
+      }
+    ]
+  },
+  "actions": [
+    {
+      "message": "to_device.t01",
+      "actions": [
+        "read-table/climate-ctrl-status-table",
+        "read-table/error-status",
+        "read-table/event-class-table",
+        "read-table/event-log-config-table",
+        "read-table/general-status",
+        "read-table/illumination",
+        "read-table/lamp-status-table",
+        "read-table/light-sensor-status-table",
+        "read-table/power-status",
+        "read-table/schedule-config",
+        "read-table/temperature-sensor-status-table",
+        "read-table/temperature-status",
+        "read-table/time-management-config",
+        "write-send/send-slot-6",
+        "write-send/send-volatile-high",
+        "write-dispatch/dispatch-one",
+        "write-control/control-local",
+        "write-control/control-central",
+        "write-illumination/manual",
+        "write-illumination/level",
+        "write-illumination/photocell",
+        "write-general/speed",
+        "write-readback/sign-control",
+        "expected-errors/bad-control-mode",
+        "write-send/send-slot-7"
+      ]
+    },
+    {
+      "message": "to_device.t02",
+      "actions": [
+        "read-table/drum-status-table",
+        "read-table/event-log-table",
+        "read-table/humidity-sensor-status-table",
+        "read-table/lamp-status-table",
+        "read-table/pixel-failure-table",
+        "read-table/pixel-status-table",
+        "read-table/temperature-sensor-status-table",
+        "write-send/send-slot-6",
+        "write-send/send-volatile-high",
+        "write-dispatch/dispatch-one",
+        "write-control/control-central",
+        "write-illumination/manual",
+        "write-illumination/level",
+        "write-general/speed",
+        "write-readback/sign-control",
+        "expected-errors/bad-control-mode",
+        "write-illumination/photocell"
+      ]
+    },
+    {
+      "message": "to_device.t03",
+      "actions": [
+        "write-send/send-slot-6",
+        "write-send/send-volatile-high",
+        "write-dispatch/dispatch-one",
+        "write-control/control-local",
+        "write-control/control-central",
+        "write-illumination/manual",
+        "write-illumination/level",
+        "write-illumination/photocell",
+        "write-general/speed",
+        "write-send/send-slot-7"
+      ]
+    },
+    {
+      "message": "from_device.t01",
+      "actions": [
+        "read-table/drum-status-table",
+        "read-table/error-status",
+        "read-table/humidity-sensor-status-table",
+        "read-table/illumination",
+        "read-table/lamp-status-table",
+        "read-table/pixel-failure-table",
+        "read-table/pixel-status-table",
+        "read-table/temperature-sensor-status-table",
+        "read-table/time-management-config",
+        "write-send/send-slot-6",
+        "write-send/send-volatile-high",
+        "write-dispatch/dispatch-one",
+        "write-control/control-local",
+        "write-control/control-central",
+        "write-illumination/manual",
+        "write-illumination/level",
+        "write-general/speed",
+        "write-readback/sign-control",
+        "write-readback/message-table",
+        "expected-errors/bad-control-mode",
+        "write-send/send-slot-7",
+        "write-illumination/photocell"
+      ]
+    },
+    {
+      "message": "from_device.t02",
+      "actions": [
+        "read-table/power-status",
+        "read-table/temperature-status",
+        "write-send/send-slot-6",
+        "write-send/send-volatile-high",
+        "write-dispatch/dispatch-one",
+        "write-control/control-local",
+        "expected-errors/bad-control-mode",
+        "write-send/send-slot-7"
+      ]
+    },
+    {
+      "message": "from_device.t03",
+      "actions": [
+        "read-table/climate-ctrl-status-table",
+        "read-table/event-class-table",
+        "read-table/event-log-config-table",
+        "read-table/event-log-table",
+        "read-table/lamp-status-table",
+        "read-table/light-sensor-status-table",
+        "read-table/schedule-config",
+        "read-table/temperature-sensor-status-table",
+        "write-send/send-slot-6",
+        "write-send/send-volatile-high",
+        "write-dispatch/dispatch-one",
+        "write-control/control-local",
+        "write-control/control-central",
+        "write-illumination/manual",
+        "write-illumination/level",
+        "write-illumination/photocell",
+        "write-general/speed",
+        "write-readback/sign-control",
+        "expected-errors/bad-control-mode",
+        "write-send/send-slot-7"
+      ]
+    },
+    {
+      "message": "from_device.t04",
+      "actions": [
+        "read-table/general-status",
+        "write-send/send-volatile-high",
+        "expected-errors/bad-control-mode",
+        "write-dispatch/dispatch-one"
+      ]
+    },
+    {
+      "message": "from_device.t05",
+      "actions": [
+        "expected-errors/bad-control-mode"
+      ]
+    }
+  ],
+  "tlv_keys": [
+    {
+      "message": "to_device.t01",
+      "path": "/30/a0"
+    },
+    {
+      "message": "to_device.t02",
+      "path": "/30/a5"
+    },
+    {
+      "message": "to_device.t03",
+      "path": "/30/a3"
+    }
+  ]
+}

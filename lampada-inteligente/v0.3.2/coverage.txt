@@ -1,0 +1,25 @@
+Explained 42 of 145 message(s) (29.0%)
+  from_device.key_id: 1
+  to_device.key_set_power: 6
+  to_device.key_set_bright: 6
+  to_device.key_set_ct_abx: 4
+  to_device.key_set_rgb: 4
+  to_device.key_set_hsv: 2
+  to_device.key_set_name: 4
+  to_device.key_toggle: 2
+  to_device.key_start_cf: 2
+  from_device.key_method: 4
+  to_device.key_stop_cf: 2
+  to_device.key_no_such_method: 2
+  to_device.key_get_prop: 3
+Unexplained (10 of 103 shown):
+  #0 ClientToDevice 133 byte(s) 7b226964223a302c226d6574686f64223a226765745f70726f70222c22706172: to_device.key_get_prop: fields outside the rules (field_00, field_01, field_04, field_06)
+  #1 ClientToDevice 50 byte(s) 207b226964223a312c226d6574686f64223a226765745f70726f70222c227061: to_device.key_get_prop: fields outside the rules (field_04, field_06)
+  #3 DeviceToClient 27 byte(s) 7b226964223a312c22726573756c74223a5b226f6666225d7d0d0a: from_device.key_id: fields outside the rules (field_02, field_03, field_04)
+  #4 ClientToDevice 56 byte(s) 207b226964223a322c226d6574686f64223a226765745f70726f70222c227061: to_device.key_get_prop: fields outside the rules (field_04, field_06)
+  #5 ClientToDevice 60 byte(s) 207b226964223a332c226d6574686f64223a226765745f70726f70222c227061: to_device.key_get_prop: fields outside the rules (field_04, field_06)
+  #6 DeviceToClient 34 byte(s) 7b226964223a322c22726573756c74223a5b22313030222c2234303030225d7d: from_device.key_id: fields outside the rules (field_02, field_03, field_04)
+  #7 DeviceToClient 43 byte(s) 7b226964223a332c22726573756c74223a5b223136373131363830222c223130: from_device.key_id: fields outside the rules (field_02, field_03, field_04)
+  #10 DeviceToClient 26 byte(s) 7b226964223a342c22726573756c74223a5b226f6b225d7d0d0a: from_device.key_id: fields outside the rules (field_02, field_03, field_04)
+  #11 DeviceToClient 44 byte(s) 7b226d6574686f64223a2270726f7073222c22706172616d73223a7b22706f77: from_device.key_method: fields outside the rules (field_02, field_03, field_04)
+  #12 DeviceToClient 44 byte(s) 7b226d6574686f64223a2270726f7073222c22706172616d73223a7b22706f77: from_device.key_method: fields outside the rules (field_02, field_03, field_04)

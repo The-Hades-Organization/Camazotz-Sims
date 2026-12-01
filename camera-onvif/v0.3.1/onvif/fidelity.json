@@ -1,0 +1,1076 @@
+{
+  "mode": "simulator",
+  "exchanges": 84,
+  "unpaired": 0,
+  "unclassified": 0,
+  "total": {
+    "n0": {
+      "applicable": 84,
+      "passed": 42,
+      "percent": 50.0
+    },
+    "n1": {
+      "applicable": 84,
+      "passed": 42,
+      "percent": 50.0
+    },
+    "n2": {
+      "applicable": 84,
+      "passed": 42,
+      "percent": 50.0
+    },
+    "n3": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    },
+    "n4": {
+      "applicable": 3678,
+      "passed": 36,
+      "percent": 0.9787928221859706
+    }
+  },
+  "by_type": [
+    {
+      "message_type": "from_device.op_0x00",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 102,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "message_type": "from_device.op_0x20",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 3100,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "message_type": "from_device.op_0x30",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 206,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "message_type": "from_device.op_0x40",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 234,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "message_type": "from_device.op_0x50",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        }
+      }
+    },
+    {
+      "message_type": "from_device.op_0x60",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/device_service",
+      "levels": {
+        "n0": {
+          "applicable": 42,
+          "passed": 42,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 42,
+          "passed": 42,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 42,
+          "passed": 22,
+          "percent": 52.38095238095238
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/imaging_service",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/media_service",
+      "levels": {
+        "n0": {
+          "applicable": 34,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 34,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 34,
+          "passed": 12,
+          "percent": 35.294117647058826
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/ptz_service",
+      "levels": {
+        "n0": {
+          "applicable": 6,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 6,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    }
+  ],
+  "state_deviations": [
+    {
+      "exchange": 1,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 2,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 3,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 4,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 5,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 6,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 7,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 8,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 9,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 11,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 13,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 16,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 19,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 22,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 25,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 28,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 31,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 34,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 38,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 41,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 42,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 43,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 44,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 46,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 49,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 52,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 55,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 58,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 61,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 64,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 65,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 66,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 69,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 70,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 71,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 73,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 74,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 77,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 78,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 79,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 80,
+      "message_type": "to_device.key_/onvif/device_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 81,
+      "message_type": "to_device.key_/onvif/media_service",
+      "state": "s1",
+      "kind": "unexpected_type"
+    }
+  ],
+  "rhythm": [
+    {
+      "message_type": "from_device.op_0x00",
+      "recorded_count": 102,
+      "simulated_count": 0,
+      "recorded_ms": 1.7914908217821786,
+      "simulated_ms": null,
+      "within_tolerance": false
+    },
+    {
+      "message_type": "from_device.op_0x20",
+      "recorded_count": 3100,
+      "simulated_count": 0,
+      "recorded_ms": 0.05838676121329462,
+      "simulated_ms": null,
+      "within_tolerance": false
+    },
+    {
+      "message_type": "from_device.op_0x30",
+      "recorded_count": 206,
+      "simulated_count": 0,
+      "recorded_ms": 0.8826369414634148,
+      "simulated_ms": null,
+      "within_tolerance": false
+    },
+    {
+      "message_type": "from_device.op_0x40",
+      "recorded_count": 234,
+      "simulated_count": 0,
+      "recorded_ms": 0.7765689828326181,
+      "simulated_ms": null,
+      "within_tolerance": false
+    },
+    {
+      "message_type": "from_device.op_0x50",
+      "recorded_count": 18,
+      "simulated_count": 18,
+      "recorded_ms": 10.314340352941176,
+      "simulated_ms": 10.319174117647059,
+      "within_tolerance": true
+    },
+    {
+      "message_type": "from_device.op_0x60",
+      "recorded_count": 18,
+      "simulated_count": 18,
+      "recorded_ms": 10.314340352941176,
+      "simulated_ms": 10.319174117647059,
+      "within_tolerance": true
+    }
+  ],
+  "request_keyed": {
+    "seed": 42,
+    "total": {
+      "applicable": 84,
+      "passed": 42,
+      "percent": 50.0
+    },
+    "by_type": [
+      {
+        "message_type": "to_device.key_/onvif/device_service",
+        "score": {
+          "applicable": 42,
+          "passed": 42,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/imaging_service",
+        "score": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/media_service",
+        "score": {
+          "applicable": 34,
+          "passed": 0,
+          "percent": 0.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/ptz_service",
+        "score": {
+          "applicable": 6,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    ]
+  },
+  "divergences": [
+    {
+      "exchange": 9,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 11,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 13,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 14,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 16,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 17,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 19,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 20,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 22,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 23,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 25,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 26,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 28,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 29,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 31,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 32,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 34,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 35,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 36,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "436f6e74656e742d547970653a206170706c69636174696f6e2f736f61702b786d6c3b20636861727365743d7574662d380d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 38,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 39,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 44,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 46,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 47,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 49,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 50,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 52,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 53,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 55,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 56,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 58,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 59,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 61,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 62,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 66,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 67,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 71,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 74,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 75,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 81,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 82,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "485454502f312e3120323030204f4b0d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    },
+    {
+      "exchange": 83,
+      "message_type": "from_device.op_0x40",
+      "field": "<message>",
+      "kind": "type",
+      "reference": "436f6e74656e742d547970653a206170706c69636174696f6e2f736f61702b786d6c3b20636861727365743d7574662d380d0a",
+      "candidate": "0d0a",
+      "detail": "reference matches from_device.op_0x40, candidate matches from_device.op_0x00"
+    }
+  ],
+  "warnings": [
+    {
+      "message_type": "from_device.op_0x40",
+      "field": "bytes[15..17]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.op_0x40",
+      "field": "bytes[15..26]",
+      "note": "bytes outside every field compared by equality"
+    }
+  ],
+  "notes": [
+    "N3 not measured: the specification has no write-to-read links"
+  ]
+}

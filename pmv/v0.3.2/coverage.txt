@@ -1,0 +1,14 @@
+Explained 699 of 1250 message(s) (55.9%)
+  to_device.t01: 288
+  from_device.t01: 411
+Unexplained (10 of 551 shown):
+  #4 ClientToDevice 49 byte(s) 302f02010104067075626c6963a522020405755f020201000201143014301206: to_device.t01: fields outside the rules (field_00)
+  #6 ClientToDevice 50 byte(s) 303002010104067075626c6963a523020403ebcc620201000201143015301306: to_device.t01: fields outside the rules (field_00)
+  #18 ClientToDevice 51 byte(s) 303102010104067075626c6963a024020400f05ddf0201000201003016301406: to_device.t01: fields outside the rules (field_00)
+  #19 DeviceToClient 52 byte(s) 303202010104067075626c6963a225020400f05ddf0201000201003017301506: from_device.t01: fields outside the rules (field_00)
+  #20 ClientToDevice 48 byte(s) 302e02010104067075626c6963a5210204008187d70201000201143013301106: to_device.t01: fields outside the rules (field_00)
+  #22 ClientToDevice 50 byte(s) 303002010104067075626c6963a5230203222ed4020100020114301630140610: to_device.t01: fields outside the rules (field_00)
+  #24 ClientToDevice 51 byte(s) 303102010104067075626c6963a02402040380ec9b0201000201003016301406: to_device.t01: fields outside the rules (field_00)
+  #25 DeviceToClient 52 byte(s) 303202010104067075626c6963a22502040380ec9b0201000201003017301506: from_device.t01: fields outside the rules (field_00)
+  #26 ClientToDevice 92 byte(s) 305a02010104067075626c6963a04d0204025d57d4020100020100303f301306: to_device.t01: fields outside the rules (field_00)
+  #27 DeviceToClient 95 byte(s) 305d02010104067075626c6963a2500204025d57d40201000201003042301406: from_device.t01: fields outside the rules (field_00)

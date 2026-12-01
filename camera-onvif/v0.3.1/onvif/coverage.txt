@@ -1,0 +1,22 @@
+Explained 400 of 3846 message(s) (10.4%)
+  to_device.key_/onvif/device_service: 40
+  from_device.op_0x40: 84
+  from_device.op_0x00: 102
+  from_device.op_0x30: 84
+  from_device.op_0x20: 32
+  to_device.key_/onvif/media_service: 18
+  from_device.op_0x50: 18
+  from_device.op_0x60: 18
+  to_device.key_/onvif/ptz_service: 2
+  to_device.key_/onvif/imaging_service: 2
+Unexplained (10 of 3446 shown):
+  #1 DeviceToClient 17 byte(s) 485454502f312e3120323030204f4b0d0a: from_device.op_0x40: fields outside the rules (field_02)
+  #3 DeviceToClient 37 byte(s) 446174653a205475652c2030312044656320323032362030313a31353a333820: from_device.op_0x40: fields outside the rules (field_02)
+  #4 DeviceToClient 22 byte(s) 436f6e74656e742d4c656e6774683a20313336380d0a: from_device.op_0x40: fields outside the rules (field_02)
+  #6 DeviceToClient 39 byte(s) 3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d225554: from_device.op_0x30: fields outside the rules (field_02)
+  #8 DeviceToClient 57 byte(s) 20203c426f647920786d6c6e733d22687474703a2f2f7777772e77332e6f7267: from_device.op_0x20: fields outside the rules (field_02)
+  #9 DeviceToClient 77 byte(s) 202020203c4765744361706162696c6974696573526573706f6e736520786d6c: from_device.op_0x20: fields outside the rules (field_02)
+  #10 DeviceToClient 21 byte(s) 2020202020203c4361706162696c69746965733e0a: from_device.op_0x20: fields outside the rules (field_02)
+  #11 DeviceToClient 17 byte(s) 20202020202020203c4465766963653e0a: from_device.op_0x20: fields outside the rules (field_02)
+  #12 DeviceToClient 69 byte(s) 202020202020202020203c58416464723e687474703a2f2f3132372e302e302e: from_device.op_0x20: fields outside the rules (field_02)
+  #13 DeviceToClient 107 byte(s) 202020202020202020203c4e6574776f726b20495046696c7465723d2266616c: from_device.op_0x20: fields outside the rules (field_02)

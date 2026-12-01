@@ -1,0 +1,27 @@
+Explained 6996 of 7140 message(s) (98.0%)
+  to_device.op_0xff: 24
+  to_device.op_0xf9: 6
+  from_device.op_0xf0: 2
+  to_device.op_0xf4: 32
+  from_device.op_0xe0: 6896
+  to_device.op_0x91: 8
+  to_device.op_0xf5: 4
+  to_device.op_0xe9: 6
+  to_device.op_0xd0: 4
+  from_device.op_0x90: 2
+  to_device.op_0xc0: 4
+  to_device.op_0xf0: 2
+  to_device.op_0xf1: 2
+  to_device.op_0xdf: 2
+  to_device.op_0x80: 2
+Unexplained (10 of 144 shown):
+  #0 DeviceToClient 3 byte(s) f90205: from_device.op_0xf0: fields outside the rules (field_02)
+  #1 DeviceToClient 43 byte(s) f07902055300740061006e0064006100720064004600690072006d0061007400: from_device.op_0xf0: fields outside the rules (field_02)
+  #4 DeviceToClient 3 byte(s) f90205: from_device.op_0xf0: fields outside the rules (field_02)
+  #5 ClientToDevice 3 byte(s) f079f7: to_device.op_0xf0: fields outside the rules (field_02)
+  #6 DeviceToClient 43 byte(s) f07902055300740061006e0064006100720064004600690072006d0061007400: from_device.op_0xf0: fields outside the rules (field_02)
+  #7 ClientToDevice 3 byte(s) f06bf7: to_device.op_0xf0: fields outside the rules (field_02)
+  #9 ClientToDevice 3 byte(s) f069f7: to_device.op_0xf0: fields outside the rules (field_02)
+  #10 DeviceToClient 23 byte(s) f06a7f7f7f7f7f7f7f7f7f7f7f7f7f7f000102030405f7: from_device.op_0xf0: fields outside the rules (field_02)
+  #12 ClientToDevice 4 byte(s) f06d02f7: to_device.op_0xf0: fields outside the rules (field_02)
+  #13 DeviceToClient 6 byte(s) f06e020100f7: from_device.op_0xf0: fields outside the rules (field_02)

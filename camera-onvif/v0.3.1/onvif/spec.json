@@ -1,0 +1,2781 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "name": "target-02",
+    "transport": "tcp",
+    "device_role": "server",
+    "port": 22581
+  },
+  "messages": [
+    {
+      "id": "to_device.key_/onvif/device_service",
+      "type_key": {
+        "index": 1,
+        "separator": 32,
+        "value": "/onvif/device_service"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 34,
+          "endianness": "big",
+          "class": "constant",
+          "value": "504f5354202f6f6e7669662f6465766963655f7365727669636520485454502f312e",
+          "confidence": 0.7199560403823853,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 34,
+          "width": 2,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 36,
+          "width": 35,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a486f73743a203132372e302e302e313a32323538310d0a557365722d4167656e743a",
+          "confidence": 0.7199560403823853,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_03",
+          "offset": 71,
+          "width": 1,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_04",
+          "offset": 88,
+          "width": 1,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            80,
+            112
+          ],
+          "confidence": 0.7999511957168579,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_05",
+          "offset": 89,
+          "width": 6,
+          "endianness": "big",
+          "class": "constant",
+          "value": "7974686f6e2d",
+          "confidence": 0.7199560403823853,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_06",
+          "offset": 95,
+          "width": 16,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.44797268509864807,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_07",
+          "offset": 111,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "74",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_08",
+          "offset": 112,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "2d",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_09",
+          "offset": 113,
+          "width": 1,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            69,
+            101
+          ],
+          "confidence": 0.7999511957168579,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_10",
+          "offset": 114,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "6e",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_11",
+          "offset": 115,
+          "width": 6,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.44797268509864807,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_12",
+          "offset": 121,
+          "width": 2,
+          "endianness": "big",
+          "class": "constant",
+          "value": "3a20",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_13",
+          "offset": 123,
+          "width": 2,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_14",
+          "offset": 129,
+          "width": 4,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5599658489227295,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_15",
+          "offset": 133,
+          "width": 2,
+          "endianness": "big",
+          "class": "constant",
+          "value": "6174",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_16",
+          "offset": 135,
+          "width": 4,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5599658489227295,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_17",
+          "offset": 139,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "73",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_18",
+          "offset": 140,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "74",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_19",
+          "offset": 146,
+          "width": 2,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            25445,
+            28513
+          ],
+          "confidence": 0.5599658489227295,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_20",
+          "offset": 148,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "70",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_21",
+          "offset": 149,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "74",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_22",
+          "offset": 151,
+          "width": 4,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5599658489227295,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_23",
+          "offset": 155,
+          "width": 14,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0d0a436f6e6e656374696f6e3a20",
+          "confidence": 0.7199560403823853,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_24",
+          "offset": 169,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "6b",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_25",
+          "offset": 174,
+          "width": 1,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            97,
+            99
+          ],
+          "confidence": 0.7999511957168579,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_26",
+          "offset": 175,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "6c",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_27",
+          "offset": 176,
+          "width": 2,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            26998,
+            28531
+          ],
+          "confidence": 0.5599658489227295,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_28",
+          "offset": 178,
+          "width": 3,
+          "endianness": "big",
+          "class": "constant",
+          "value": "650d0a",
+          "confidence": 0.7199560403823853,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_29",
+          "offset": 181,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "53",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_30",
+          "offset": 185,
+          "width": 7,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.44797268509864807,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_31",
+          "offset": 192,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_32",
+          "offset": 193,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "22",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_33",
+          "offset": 194,
+          "width": 10,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.44797268509864807,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_34",
+          "offset": 204,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "2e",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_35",
+          "offset": 205,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "6f",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_36",
+          "offset": 206,
+          "width": 9,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.44797268509864807,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_37",
+          "offset": 215,
+          "width": 2,
+          "endianness": "big",
+          "class": "constant",
+          "value": "7665",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_38",
+          "offset": 217,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "72",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_39",
+          "offset": 219,
+          "width": 3,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.44797268509864807,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_40",
+          "offset": 222,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "65",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_41",
+          "offset": 223,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "76",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            141,
+            467,
+            1277,
+            1943,
+            2605,
+            3158,
+            3531
+          ]
+        },
+        {
+          "name": "field_42",
+          "offset": 224,
+          "width": 5,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.44797268509864807,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_43",
+          "offset": 229,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "73",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_44",
+          "offset": 230,
+          "width": 5,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.44797268509864807,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_45",
+          "offset": 235,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "74",
+          "confidence": 0.8999450206756592,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_46",
+          "offset": 236,
+          "width": 5,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_47",
+          "offset": 245,
+          "width": 8,
+          "endianness": "little",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.7999511957168579,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        },
+        {
+          "name": "field_48",
+          "offset": 253,
+          "width": 2,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5999634265899658,
+          "evidence": [
+            0,
+            185,
+            791,
+            1772,
+            2169,
+            2960,
+            3369
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_/onvif/media_service",
+      "type_key": {
+        "index": 1,
+        "separator": 32,
+        "value": "/onvif/media_service"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 230,
+          "endianness": "big",
+          "class": "constant",
+          "value": "504f5354202f6f6e7669662f6d656469615f7365727669636520485454502f312e310d0a486f73743a203132372e302e302e313a32323538310d0a557365722d4167656e743a205a6565702f342e332e3320287777772e707974686f6e2d7a6565702e6f7267290d0a4163636570742d456e636f64696e673a20677a69702c206465666c6174652c207a7374640d0a4163636570743a202a2f2a0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a534f4150416374696f6e3a2022687474703a2f2f7777772e6f6e7669662e6f72672f76657231302f6d656469612f7773646c",
+          "confidence": 0.7197209596633911,
+          "evidence": [
+            290,
+            661,
+            1146,
+            1637,
+            2200,
+            2636,
+            3237
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 230,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "2f",
+          "confidence": 0.5997675061225891,
+          "evidence": [
+            290,
+            661,
+            985,
+            1309,
+            2039,
+            2475,
+            2799,
+            3401
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 231,
+          "width": 3,
+          "endianness": "big",
+          "class": "constant",
+          "value": "476574",
+          "confidence": 0.7197209596633911,
+          "evidence": [
+            290,
+            661,
+            1146,
+            1637,
+            2200,
+            2636,
+            3237
+          ]
+        },
+        {
+          "name": "field_03",
+          "offset": 234,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.5997675061225891,
+          "evidence": [
+            290,
+            434,
+            498,
+            499,
+            660,
+            661,
+            822,
+            823
+          ]
+        },
+        {
+          "name": "field_04",
+          "offset": 235,
+          "width": 7,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.4478263854980469,
+          "evidence": [
+            290,
+            661,
+            1146,
+            1637,
+            2200,
+            2636,
+            3237
+          ]
+        },
+        {
+          "name": "field_05",
+          "offset": 242,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "22",
+          "confidence": 0.5997675061225891,
+          "evidence": [
+            290,
+            661,
+            1146,
+            1637,
+            2200,
+            2636,
+            3237
+          ]
+        },
+        {
+          "name": "field_06",
+          "offset": 243,
+          "width": 9,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0d0a436f6e74656e74",
+          "confidence": 0.7197209596633911,
+          "evidence": [
+            290,
+            661,
+            1146,
+            1637,
+            2200,
+            2636,
+            3237
+          ]
+        },
+        {
+          "name": "field_07",
+          "offset": 252,
+          "width": 1,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5997675061225891,
+          "evidence": [
+            290,
+            661,
+            1146,
+            1637,
+            2200,
+            2636,
+            3237
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_/onvif/ptz_service",
+      "type_key": {
+        "index": 1,
+        "separator": 32,
+        "value": "/onvif/ptz_service"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 227,
+          "endianness": "big",
+          "class": "constant",
+          "value": "504f5354202f6f6e7669662f70747a5f7365727669636520485454502f312e310d0a486f73743a203132372e302e302e313a32323538310d0a557365722d4167656e743a205a6565702f342e332e3320287777772e707974686f6e2d7a6565702e6f7267290d0a4163636570742d456e636f64696e673a20677a69702c206465666c6174652c207a7374640d0a4163636570743a202a2f2a0d0a436f6e6e656374696f6e3a206b6565702d616c6976650d0a534f4150416374696f6e3a2022687474703a2f2f7777772e6f6e7669662e6f72672f76657232302f70747a2f7773646c2f",
+          "confidence": 0.5399999618530273,
+          "evidence": [
+            1583,
+            1750,
+            1751,
+            3135,
+            3824,
+            3825
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 227,
+          "width": 4,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.45000001788139343,
+          "evidence": [
+            1583,
+            1750,
+            1751,
+            3135,
+            3824,
+            3825
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 231,
+          "width": 15,
+          "endianness": "big",
+          "class": "constant",
+          "value": "220d0a436f6e74656e742d54797065",
+          "confidence": 0.5399999618530273,
+          "evidence": [
+            1583,
+            1750,
+            1751,
+            3135,
+            3824,
+            3825
+          ]
+        },
+        {
+          "name": "field_03",
+          "offset": 246,
+          "width": 1,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.45000001788139343,
+          "evidence": [
+            1583,
+            1750,
+            1751,
+            3135,
+            3824,
+            3825
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_/onvif/imaging_service",
+      "type_key": {
+        "index": 1,
+        "separator": 32,
+        "value": "/onvif/imaging_service"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 4,
+          "endianness": "big",
+          "class": "constant",
+          "value": "504f5354",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 4,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 5,
+          "width": 22,
+          "endianness": "big",
+          "class": "constant",
+          "value": "2f6f6e7669662f696d6167696e675f73657276696365",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_03",
+          "offset": 27,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_04",
+          "offset": 28,
+          "width": 15,
+          "endianness": "big",
+          "class": "constant",
+          "value": "485454502f312e310d0a486f73743a",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_05",
+          "offset": 43,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_06",
+          "offset": 44,
+          "width": 28,
+          "endianness": "big",
+          "class": "constant",
+          "value": "3132372e302e302e313a32323538310d0a557365722d4167656e743a",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_07",
+          "offset": 72,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_08",
+          "offset": 73,
+          "width": 10,
+          "endianness": "big",
+          "class": "constant",
+          "value": "5a6565702f342e332e33",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_09",
+          "offset": 83,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_10",
+          "offset": 84,
+          "width": 39,
+          "endianness": "big",
+          "class": "constant",
+          "value": "287777772e707974686f6e2d7a6565702e6f7267290d0a4163636570742d456e636f64696e673a",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_11",
+          "offset": 123,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_12",
+          "offset": 124,
+          "width": 5,
+          "endianness": "big",
+          "class": "constant",
+          "value": "677a69702c",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_13",
+          "offset": 129,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_14",
+          "offset": 130,
+          "width": 8,
+          "endianness": "big",
+          "class": "constant",
+          "value": "6465666c6174652c",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_15",
+          "offset": 138,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_16",
+          "offset": 139,
+          "width": 13,
+          "endianness": "big",
+          "class": "constant",
+          "value": "7a7374640d0a4163636570743a",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_17",
+          "offset": 152,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_18",
+          "offset": 153,
+          "width": 16,
+          "endianness": "big",
+          "class": "constant",
+          "value": "2a2f2a0d0a436f6e6e656374696f6e3a",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_19",
+          "offset": 169,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_20",
+          "offset": 170,
+          "width": 23,
+          "endianness": "big",
+          "class": "constant",
+          "value": "6b6565702d616c6976650d0a534f4150416374696f6e3a",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_21",
+          "offset": 193,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_22",
+          "offset": 194,
+          "width": 75,
+          "endianness": "big",
+          "class": "constant",
+          "value": "22687474703a2f2f7777772e6f6e7669662e6f72672f76657232302f696d6167696e672f7773646c2f476574496d6167696e6753657474696e6773220d0a436f6e74656e742d547970653a",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_23",
+          "offset": 269,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_24",
+          "offset": 270,
+          "width": 21,
+          "endianness": "big",
+          "class": "constant",
+          "value": "6170706c69636174696f6e2f736f61702b786d6c3b",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_25",
+          "offset": 291,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_26",
+          "offset": 292,
+          "width": 14,
+          "endianness": "big",
+          "class": "constant",
+          "value": "636861727365743d7574662d383b",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_27",
+          "offset": 306,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_28",
+          "offset": 307,
+          "width": 84,
+          "endianness": "big",
+          "class": "constant",
+          "value": "616374696f6e3d22687474703a2f2f7777772e6f6e7669662e6f72672f76657232302f696d6167696e672f7773646c2f476574496d6167696e6753657474696e6773220d0a436f6e74656e742d4c656e6774683a",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_29",
+          "offset": 391,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_30",
+          "offset": 392,
+          "width": 13,
+          "endianness": "big",
+          "class": "constant",
+          "value": "313033340d0a0d0a3c3f786d6c",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_31",
+          "offset": 405,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_32",
+          "offset": 406,
+          "width": 13,
+          "endianness": "big",
+          "class": "constant",
+          "value": "76657273696f6e3d27312e3027",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_33",
+          "offset": 419,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_34",
+          "offset": 420,
+          "width": 37,
+          "endianness": "big",
+          "class": "constant",
+          "value": "656e636f64696e673d277574662d38273f3e0a3c736f61702d656e763a456e76656c6f7065",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_35",
+          "offset": 457,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_36",
+          "offset": 458,
+          "width": 88,
+          "endianness": "big",
+          "class": "constant",
+          "value": "786d6c6e733a736f61702d656e763d22687474703a2f2f7777772e77332e6f72672f323030332f30352f736f61702d656e76656c6f7065223e3c736f61702d656e763a4865616465723e3c777373653a5365637572697479",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_37",
+          "offset": 546,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_38",
+          "offset": 547,
+          "width": 165,
+          "endianness": "big",
+          "class": "constant",
+          "value": "786d6c6e733a777373653d22687474703a2f2f646f63732e6f617369732d6f70656e2e6f72672f7773732f323030342f30312f6f617369732d3230303430312d7773732d777373656375726974792d7365636578742d312e302e787364223e3c777373653a557365726e616d65546f6b656e3e3c777373653a557365726e616d653e61646d696e3c2f777373653a557365726e616d653e3c777373653a50617373776f7264",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_39",
+          "offset": 712,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_40",
+          "offset": 713,
+          "width": 160,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_41",
+          "offset": 873,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_42",
+          "offset": 874,
+          "width": 159,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_43",
+          "offset": 1033,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_44",
+          "offset": 1034,
+          "width": 227,
+          "endianness": "big",
+          "class": "constant",
+          "value": "786d6c6e733a7773753d22687474703a2f2f646f63732e6f617369732d6f70656e2e6f72672f7773732f323030342f30312f6f617369732d3230303430312d7773732d777373656375726974792d7574696c6974792d312e302e787364223e323032362d31322d30315430313a31353a34302b30303a30303c2f7773753a437265617465643e3c2f777373653a557365726e616d65546f6b656e3e3c2f777373653a53656375726974793e3c2f736f61702d656e763a4865616465723e3c736f61702d656e763a426f64793e3c6e73303a476574496d6167696e6753657474696e6773",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_45",
+          "offset": 1261,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1836,
+            2233
+          ]
+        },
+        {
+          "name": "field_46",
+          "offset": 1262,
+          "width": 172,
+          "endianness": "big",
+          "class": "constant",
+          "value": "786d6c6e733a6e73303d22687474703a2f2f7777772e6f6e7669662e6f72672f76657232302f696d6167696e672f7773646c223e3c6e73303a566964656f536f75726365546f6b656e3e766964656f5f736f757263655f303c2f6e73303a566964656f536f75726365546f6b656e3e3c2f6e73303a476574496d6167696e6753657474696e67733e3c2f736f61702d656e763a426f64793e3c2f736f61702d656e763a456e76656c6f70653e",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            1836,
+            2233
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0x40",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 64
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "responds_to": "to_device.key_/onvif/device_service",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            67,
+            68,
+            72
+          ],
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            1,
+            405,
+            954,
+            1584,
+            1925,
+            2315,
+            2931,
+            3373
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 14,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.6000000238418579,
+          "evidence": [
+            1,
+            405,
+            954,
+            1584,
+            1925,
+            2315,
+            2931,
+            3373
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 49,
+          "width": 2,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0d0a",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            1,
+            405,
+            954,
+            1584,
+            1925,
+            2315,
+            2931,
+            3373
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0x00",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 0
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0d",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            5,
+            472,
+            990,
+            1582,
+            1948,
+            2448,
+            2965,
+            3513
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            5,
+            472,
+            990,
+            1582,
+            1948,
+            2448,
+            2965,
+            3513
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0x30",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 48
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            48,
+            60
+          ],
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            6,
+            473,
+            992,
+            1580,
+            1931,
+            2432,
+            2936,
+            3409
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.6000000238418579,
+          "evidence": [
+            6,
+            473,
+            992,
+            1580,
+            1931,
+            2432,
+            2936,
+            3409
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 58,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            6,
+            473,
+            992,
+            1580,
+            1931,
+            2432,
+            2936,
+            3409
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0x20",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 32
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            8,
+            96,
+            176,
+            256,
+            337,
+            412,
+            492,
+            566
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 7,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.6000000238418579,
+          "evidence": [
+            8,
+            96,
+            176,
+            256,
+            337,
+            412,
+            492,
+            566
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 192,
+          "width": 2,
+          "endianness": "big",
+          "class": "constant",
+          "value": "3e0a",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            8,
+            96,
+            176,
+            256,
+            337,
+            412,
+            492,
+            566
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0x50",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 80
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "initiative": {
+        "basis": "unsolicited_repeated",
+        "evidence": [
+          294,
+          503,
+          665,
+          827,
+          989,
+          1151,
+          1313,
+          1474,
+          1641,
+          2043,
+          2317,
+          2479,
+          2641,
+          2803,
+          3026,
+          3241,
+          3405,
+          3715
+        ]
+      },
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "54",
+          "confidence": 0.8859374523162842,
+          "evidence": [
+            294,
+            827,
+            1313,
+            2043,
+            2641,
+            3241
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 27,
+          "endianness": "big",
+          "class": "constant",
+          "value": "72616e736665722d456e636f64696e673a206368756e6b65640d0a",
+          "confidence": 0.7087499499320984,
+          "evidence": [
+            294,
+            827,
+            1313,
+            2043,
+            2641,
+            3241
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0x60",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 96
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "initiative": {
+        "basis": "unsolicited_repeated",
+        "evidence": [
+          296,
+          505,
+          667,
+          829,
+          991,
+          1153,
+          1315,
+          1476,
+          1643,
+          2045,
+          2319,
+          2481,
+          2643,
+          2805,
+          3028,
+          3243,
+          3407,
+          3717
+        ]
+      },
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "66",
+          "confidence": 0.8859374523162842,
+          "evidence": [
+            296,
+            829,
+            1315,
+            2045,
+            2643,
+            3243
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 4,
+          "endianness": "big",
+          "class": "constant",
+          "value": "63370d0a",
+          "confidence": 0.8859374523162842,
+          "evidence": [
+            296,
+            829,
+            1315,
+            2045,
+            2643,
+            3243
+          ]
+        }
+      ]
+    }
+  ],
+  "states": {
+    "initial": "s0",
+    "k": 2,
+    "sessions": 70,
+    "confidence": 1.0,
+    "states": [
+      {
+        "id": "s0"
+      },
+      {
+        "id": "s1",
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "id": "s2",
+        "tags": [
+          "loop",
+          "end"
+        ],
+        "ends": 64
+      },
+      {
+        "id": "s3",
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "id": "s4",
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "id": "s5",
+        "tags": [
+          "loop",
+          "end"
+        ],
+        "ends": 6
+      },
+      {
+        "id": "s6",
+        "tags": [
+          "loop"
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.key_/onvif/device_service",
+        "direction": "client_to_device",
+        "count": 42,
+        "evidence": [
+          0,
+          31,
+          48,
+          79
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.key_/onvif/media_service",
+        "direction": "client_to_device",
+        "count": 22,
+        "evidence": [
+          290,
+          434,
+          498,
+          660
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.key_/onvif/ptz_service",
+        "direction": "client_to_device",
+        "count": 4,
+        "evidence": [
+          1583,
+          1750,
+          3135,
+          3824
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.key_/onvif/imaging_service",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          1836,
+          2233
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "from_device.op_0x40",
+        "direction": "device_to_client",
+        "count": 318,
+        "evidence": [
+          1,
+          32,
+          49,
+          80,
+          2,
+          33,
+          50,
+          81
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s2",
+        "message_type": "from_device.op_0x00",
+        "direction": "device_to_client",
+        "count": 66,
+        "evidence": [
+          5,
+          36,
+          53,
+          84,
+          439,
+          1808,
+          1979,
+          2205
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s3",
+        "message_type": "from_device.op_0x50",
+        "direction": "device_to_client",
+        "count": 18,
+        "evidence": [
+          294,
+          503,
+          665,
+          827
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s2",
+        "to": "s4",
+        "message_type": "from_device.op_0x30",
+        "direction": "device_to_client",
+        "count": 104,
+        "evidence": [
+          6,
+          37,
+          54,
+          85,
+          297,
+          506,
+          668,
+          830
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s2",
+        "to": "s2",
+        "message_type": "from_device.op_0x20",
+        "direction": "device_to_client",
+        "count": 3100,
+        "evidence": [
+          8,
+          39,
+          56,
+          87,
+          9,
+          40,
+          57,
+          88
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s2",
+        "to": "s5",
+        "message_type": "from_device.op_0x00",
+        "direction": "device_to_client",
+        "count": 18,
+        "evidence": [
+          402,
+          611,
+          773,
+          935
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s3",
+        "to": "s6",
+        "message_type": "from_device.op_0x00",
+        "direction": "device_to_client",
+        "count": 18,
+        "evidence": [
+          295,
+          504,
+          666,
+          828
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s4",
+        "to": "s2",
+        "message_type": "from_device.op_0x30",
+        "direction": "device_to_client",
+        "count": 102,
+        "evidence": [
+          7,
+          38,
+          55,
+          86,
+          298,
+          507,
+          669,
+          831
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s4",
+        "to": "s1",
+        "message_type": "to_device.key_/onvif/ptz_service",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          1751,
+          3825
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s5",
+        "to": "s1",
+        "message_type": "to_device.key_/onvif/media_service",
+        "direction": "client_to_device",
+        "count": 12,
+        "evidence": [
+          499,
+          661,
+          823,
+          985
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s6",
+        "to": "s2",
+        "message_type": "from_device.op_0x60",
+        "direction": "device_to_client",
+        "count": 18,
+        "evidence": [
+          296,
+          505,
+          667,
+          829
+        ],
+        "tags": [
+          "loop"
+        ]
+      }
+    ]
+  },
+  "sensitive": [
+    {
+      "message": "to_device.key_/onvif/device_service",
+      "field": "field_02",
+      "kind": "ip"
+    },
+    {
+      "message": "to_device.key_/onvif/media_service",
+      "field": "field_00",
+      "kind": "ip"
+    },
+    {
+      "message": "to_device.key_/onvif/ptz_service",
+      "field": "field_00",
+      "kind": "ip"
+    },
+    {
+      "message": "to_device.key_/onvif/imaging_service",
+      "field": "field_06",
+      "kind": "ip"
+    },
+    {
+      "message": "to_device.key_/onvif/imaging_service",
+      "field": "field_39",
+      "kind": "credential"
+    }
+  ],
+  "timing": {
+    "types": [
+      {
+        "message": "to_device.key_/onvif/media_service",
+        "interval": {
+          "samples": 12,
+          "mean_ms": 2.757,
+          "stddev_ms": 0.096,
+          "min_ms": 2.572,
+          "max_ms": 2.888
+        }
+      },
+      {
+        "message": "to_device.key_/onvif/ptz_service",
+        "interval": {
+          "samples": 2,
+          "mean_ms": 1.365,
+          "stddev_ms": 0.078,
+          "min_ms": 1.287,
+          "max_ms": 1.444
+        }
+      },
+      {
+        "message": "from_device.op_0x40",
+        "interval": {
+          "samples": 248,
+          "mean_ms": 0.634,
+          "stddev_ms": 4.724,
+          "min_ms": 0.0,
+          "max_ms": 43.497
+        },
+        "response_time": {
+          "samples": 42,
+          "mean_ms": 0.355,
+          "stddev_ms": 0.115,
+          "min_ms": 0.164,
+          "max_ms": 0.941
+        }
+      },
+      {
+        "message": "from_device.op_0x00",
+        "interval": {
+          "samples": 32,
+          "mean_ms": 4.916,
+          "stddev_ms": 12.318,
+          "min_ms": 0.0,
+          "max_ms": 43.475
+        }
+      },
+      {
+        "message": "from_device.op_0x30",
+        "interval": {
+          "samples": 136,
+          "mean_ms": 1.157,
+          "stddev_ms": 6.329,
+          "min_ms": 0.0,
+          "max_ms": 43.475
+        }
+      },
+      {
+        "message": "from_device.op_0x20",
+        "interval": {
+          "samples": 3030,
+          "mean_ms": 0.052,
+          "stddev_ms": 1.362,
+          "min_ms": 0.0,
+          "max_ms": 43.475
+        }
+      }
+    ],
+    "reconnect_delay": {
+      "samples": 69,
+      "mean_ms": 55.377,
+      "stddev_ms": 40.914,
+      "min_ms": 3.736,
+      "max_ms": 293.259
+    }
+  },
+  "actions": [
+    {
+      "message": "to_device.key_/onvif/device_service",
+      "actions": [
+        "get-device-information",
+        "get-capabilities",
+        "get-services",
+        "get-system-date-and-time",
+        "get-profiles",
+        "get-video-sources",
+        "get-stream-uri-p1",
+        "get-snapshot-uri-p1",
+        "get-stream-uri-p2",
+        "get-snapshot-uri-p2",
+        "get-stream-uri-p3",
+        "get-snapshot-uri-p3",
+        "ptz-get-status",
+        "ptz-move-stop",
+        "imaging-get-settings",
+        "auth-wrong-password",
+        "unknown-method"
+      ]
+    },
+    {
+      "message": "to_device.key_/onvif/media_service",
+      "actions": [
+        "get-profiles",
+        "get-video-sources",
+        "get-stream-uri-p1",
+        "get-snapshot-uri-p1",
+        "get-stream-uri-p2",
+        "get-snapshot-uri-p2",
+        "get-stream-uri-p3",
+        "get-snapshot-uri-p3",
+        "ptz-get-status",
+        "ptz-move-stop",
+        "imaging-get-settings"
+      ]
+    },
+    {
+      "message": "to_device.key_/onvif/ptz_service",
+      "actions": [
+        "ptz-get-status",
+        "ptz-move-stop"
+      ]
+    },
+    {
+      "message": "to_device.key_/onvif/imaging_service",
+      "actions": [
+        "imaging-get-settings"
+      ]
+    },
+    {
+      "message": "from_device.op_0x40",
+      "actions": [
+        "get-device-information",
+        "get-capabilities",
+        "get-services",
+        "get-system-date-and-time",
+        "get-profiles",
+        "get-video-sources",
+        "get-stream-uri-p1",
+        "get-snapshot-uri-p1",
+        "get-stream-uri-p2",
+        "get-snapshot-uri-p2",
+        "get-stream-uri-p3",
+        "get-snapshot-uri-p3",
+        "ptz-get-status",
+        "ptz-move-stop",
+        "imaging-get-settings",
+        "auth-wrong-password",
+        "unknown-method"
+      ]
+    },
+    {
+      "message": "from_device.op_0x00",
+      "actions": [
+        "get-device-information",
+        "get-capabilities",
+        "get-services",
+        "get-system-date-and-time",
+        "get-profiles",
+        "get-video-sources",
+        "get-stream-uri-p1",
+        "get-snapshot-uri-p1",
+        "get-stream-uri-p2",
+        "get-snapshot-uri-p2",
+        "get-stream-uri-p3",
+        "get-snapshot-uri-p3",
+        "ptz-get-status",
+        "ptz-move-stop",
+        "imaging-get-settings",
+        "auth-wrong-password",
+        "unknown-method"
+      ]
+    },
+    {
+      "message": "from_device.op_0x30",
+      "actions": [
+        "get-device-information",
+        "get-capabilities",
+        "get-services",
+        "get-system-date-and-time",
+        "get-profiles",
+        "get-video-sources",
+        "get-stream-uri-p1",
+        "get-snapshot-uri-p1",
+        "get-stream-uri-p2",
+        "get-snapshot-uri-p2",
+        "get-stream-uri-p3",
+        "get-snapshot-uri-p3",
+        "ptz-get-status",
+        "ptz-move-stop",
+        "imaging-get-settings",
+        "auth-wrong-password",
+        "unknown-method"
+      ]
+    },
+    {
+      "message": "from_device.op_0x20",
+      "actions": [
+        "get-device-information",
+        "get-capabilities",
+        "get-services",
+        "get-system-date-and-time",
+        "get-profiles",
+        "get-video-sources",
+        "get-stream-uri-p1",
+        "get-snapshot-uri-p1",
+        "get-stream-uri-p2",
+        "get-snapshot-uri-p2",
+        "get-stream-uri-p3",
+        "get-snapshot-uri-p3",
+        "ptz-get-status",
+        "ptz-move-stop",
+        "imaging-get-settings",
+        "auth-wrong-password",
+        "unknown-method"
+      ]
+    },
+    {
+      "message": "from_device.op_0x50",
+      "actions": [
+        "get-profiles",
+        "get-stream-uri-p1",
+        "get-snapshot-uri-p1",
+        "get-stream-uri-p2",
+        "get-snapshot-uri-p2",
+        "get-stream-uri-p3",
+        "get-snapshot-uri-p3",
+        "ptz-get-status",
+        "ptz-move-stop"
+      ]
+    },
+    {
+      "message": "from_device.op_0x60",
+      "actions": [
+        "get-profiles",
+        "get-stream-uri-p1",
+        "get-snapshot-uri-p1",
+        "get-stream-uri-p2",
+        "get-snapshot-uri-p2",
+        "get-stream-uri-p3",
+        "get-snapshot-uri-p3",
+        "ptz-get-status",
+        "ptz-move-stop"
+      ]
+    }
+  ],
+  "framing": {
+    "to_device": {
+      "kind": "header_block",
+      "length_header": "Content-Length"
+    }
+  }
+}

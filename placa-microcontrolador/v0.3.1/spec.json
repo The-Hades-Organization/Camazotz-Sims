@@ -1,0 +1,1474 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "name": "unnamed",
+    "transport": "tcp",
+    "device_role": "server"
+  },
+  "messages": [
+    {
+      "id": "to_device.op_0xff",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 255
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "ff",
+          "confidence": 0.896484375,
+          "evidence": [
+            6964,
+            6992,
+            7022,
+            7038,
+            7052,
+            7086,
+            7102,
+            7121
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xf9",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 249
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "f9",
+          "confidence": 0.6749999523162842,
+          "evidence": [
+            6965,
+            7043,
+            7051,
+            7107,
+            7122,
+            7139
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xf0",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 240
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "f0",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            6966,
+            6983,
+            7010,
+            7032,
+            7059,
+            7082,
+            7113,
+            7129
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.6000000238418579,
+          "evidence": [
+            6966,
+            6967,
+            6968,
+            6970,
+            6971,
+            6972,
+            6973,
+            6974
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 122,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "f7",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            6966,
+            6983,
+            7010,
+            7032,
+            7059,
+            7082,
+            7113,
+            7129
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xf4",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 244
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "f4",
+          "confidence": 0.8994463086128235,
+          "evidence": [
+            6976,
+            6984,
+            6993,
+            7019,
+            7057,
+            7074,
+            7083,
+            7103
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 2,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.559655487537384,
+          "evidence": [
+            6976,
+            6978,
+            6980,
+            6982,
+            6984,
+            6987,
+            6989,
+            6991
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0x91",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 145
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "91",
+          "confidence": 0.7582588791847229,
+          "evidence": [
+            6994,
+            6996,
+            7003,
+            7040,
+            7058,
+            7060,
+            7067,
+            7104
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.6740078926086426,
+          "evidence": [
+            6994,
+            6996,
+            7003,
+            7040,
+            7058,
+            7060,
+            7067,
+            7104
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 2,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "00",
+          "confidence": 0.7582588791847229,
+          "evidence": [
+            6994,
+            6996,
+            7003,
+            7040,
+            7058,
+            7060,
+            7067,
+            7104
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xf5",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 245
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "f5",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            6998,
+            7000,
+            7062,
+            7064
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0d",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            6998,
+            7000,
+            7062,
+            7064
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 2,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.48251983523368835,
+          "evidence": [
+            6998,
+            7000,
+            7062,
+            7064
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xe9",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 233
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "e9",
+          "confidence": 0.6749999523162842,
+          "evidence": [
+            7007,
+            7009,
+            7011,
+            7110,
+            7112,
+            7114
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 2,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.42000001668930054,
+          "evidence": [
+            7007,
+            7009,
+            7011,
+            7110,
+            7112,
+            7114
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xd0",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 208
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "d0",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            7020,
+            7021,
+            7092,
+            7093
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.48251983523368835,
+          "evidence": [
+            7020,
+            7021,
+            7092,
+            7093
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xc0",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 192
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "c0",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            7024,
+            7028,
+            7096,
+            7100
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.48251983523368835,
+          "evidence": [
+            7024,
+            7028,
+            7096,
+            7100
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xf1",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 241
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "f1",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            7045,
+            7133
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0xdf",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 223
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "df",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            7049,
+            7137
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "01",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            7049,
+            7137
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.op_0x80",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "value": 128
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "80",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            7050,
+            7138
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0xf0",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 240
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "responds_to": "to_device.op_0xf0",
+      "initiative": {
+        "basis": "unsolicited_repeated",
+        "evidence": [
+          0,
+          1,
+          5,
+          12,
+          14,
+          197,
+          742,
+          1104,
+          1286,
+          1465,
+          1468,
+          1472,
+          1473,
+          3404,
+          3406,
+          3407,
+          3410,
+          3413,
+          3415,
+          3416,
+          3417,
+          3610,
+          4173,
+          4552,
+          4741,
+          4929,
+          6947,
+          6948,
+          6952,
+          6953,
+          6955,
+          6956,
+          6957,
+          6959,
+          6960,
+          6961,
+          6962
+        ]
+      },
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            240,
+            249
+          ],
+          "confidence": 0.899999737739563,
+          "evidence": [
+            0,
+            9,
+            1286,
+            1472,
+            3411,
+            4552,
+            6952,
+            6961
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.5999999046325684,
+          "evidence": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 194,
+          "width": 1,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            5,
+            247
+          ],
+          "confidence": 0.7999998331069946,
+          "evidence": [
+            0,
+            9,
+            1286,
+            1472,
+            3411,
+            4552,
+            6952,
+            6961
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0xe0",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 224
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "e0",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            15,
+            79,
+            143,
+            208,
+            272,
+            336,
+            400,
+            464
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 2,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0000",
+          "confidence": 0.8999999761581421,
+          "evidence": [
+            15,
+            79,
+            143,
+            208,
+            272,
+            336,
+            400,
+            464
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.op_0x90",
+      "opcode": {
+        "offset": 0,
+        "width": 1,
+        "endianness": "big",
+        "mask": 240,
+        "value": 144
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "initiative": {
+        "basis": "unsolicited_repeated",
+        "evidence": [
+          1474,
+          4930
+        ]
+      },
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "90",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1474,
+            4930
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 2,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0400",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            1474,
+            4930
+          ]
+        }
+      ]
+    }
+  ],
+  "states": {
+    "initial": "s0",
+    "k": 2,
+    "sessions": 1,
+    "confidence": 0.21,
+    "states": [
+      {
+        "id": "s0",
+        "tags": [
+          "loop",
+          "end"
+        ],
+        "ends": 1
+      },
+      {
+        "id": "s1",
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "id": "s2",
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "id": "s3",
+        "tags": [
+          "loop"
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "from_device.op_0xf0",
+        "direction": "device_to_client",
+        "count": 66,
+        "evidence": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0xff",
+        "direction": "client_to_device",
+        "count": 24,
+        "evidence": [
+          6964,
+          6969,
+          6975,
+          6992,
+          7005,
+          7018,
+          7022,
+          7030
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0xf9",
+        "direction": "client_to_device",
+        "count": 6,
+        "evidence": [
+          6965,
+          7043,
+          7051,
+          7107,
+          7122,
+          7139
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0xf0",
+        "direction": "client_to_device",
+        "count": 82,
+        "evidence": [
+          6966,
+          6967,
+          6968,
+          6970,
+          6971,
+          6972,
+          6973,
+          6974
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0xf4",
+        "direction": "client_to_device",
+        "count": 32,
+        "evidence": [
+          6976,
+          6978,
+          6980,
+          6982,
+          6984,
+          6987,
+          6989,
+          6991
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "from_device.op_0xe0",
+        "direction": "device_to_client",
+        "count": 6896,
+        "evidence": [
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0x91",
+        "direction": "client_to_device",
+        "count": 8,
+        "evidence": [
+          6994,
+          6996,
+          7003,
+          7040,
+          7058,
+          7060,
+          7067,
+          7104
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0xf5",
+        "direction": "client_to_device",
+        "count": 4,
+        "evidence": [
+          6998,
+          7000,
+          7062,
+          7064
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0xe9",
+        "direction": "client_to_device",
+        "count": 6,
+        "evidence": [
+          7007,
+          7009,
+          7011,
+          7110,
+          7112,
+          7114
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.op_0xd0",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          7020,
+          7092
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0xc0",
+        "direction": "client_to_device",
+        "count": 4,
+        "evidence": [
+          7024,
+          7028,
+          7096,
+          7100
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s0",
+        "message_type": "to_device.op_0xf1",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          7045,
+          7133
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s2",
+        "message_type": "to_device.op_0xdf",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          7049,
+          7137
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s3",
+        "message_type": "from_device.op_0x90",
+        "direction": "device_to_client",
+        "count": 2,
+        "evidence": [
+          1474,
+          4930
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s2",
+        "to": "s0",
+        "message_type": "to_device.op_0x80",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          7050,
+          7138
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s3",
+        "to": "s0",
+        "message_type": "to_device.op_0xd0",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          7021,
+          7093
+        ],
+        "tags": [
+          "loop"
+        ]
+      }
+    ],
+    "notes": [
+      "a single session: the automaton generalises only from the repetition inside it"
+    ]
+  },
+  "timing": {
+    "types": [
+      {
+        "message": "to_device.op_0xff",
+        "interval": {
+          "samples": 23,
+          "mean_ms": 3464.063,
+          "stddev_ms": 2570.457,
+          "min_ms": 906.343,
+          "max_ms": 8535.732
+        }
+      },
+      {
+        "message": "to_device.op_0xf9",
+        "interval": {
+          "samples": 5,
+          "mean_ms": 16599.709,
+          "stddev_ms": 14342.493,
+          "min_ms": 3848.852,
+          "max_ms": 37380.606
+        }
+      },
+      {
+        "message": "to_device.op_0xf0",
+        "interval": {
+          "samples": 81,
+          "mean_ms": 995.151,
+          "stddev_ms": 1031.346,
+          "min_ms": 175.644,
+          "max_ms": 6334.141
+        }
+      },
+      {
+        "message": "to_device.op_0xf4",
+        "interval": {
+          "samples": 31,
+          "mean_ms": 2549.517,
+          "stddev_ms": 2490.499,
+          "min_ms": 726.395,
+          "max_ms": 12185.33
+        }
+      },
+      {
+        "message": "to_device.op_0x91",
+        "interval": {
+          "samples": 7,
+          "mean_ms": 8581.893,
+          "stddev_ms": 9073.593,
+          "min_ms": 729.309,
+          "max_ms": 22652.946
+        }
+      },
+      {
+        "message": "to_device.op_0xf5",
+        "interval": {
+          "samples": 3,
+          "mean_ms": 11559.819,
+          "stddev_ms": 15316.614,
+          "min_ms": 728.158,
+          "max_ms": 33220.781
+        }
+      },
+      {
+        "message": "to_device.op_0xe9",
+        "interval": {
+          "samples": 5,
+          "mean_ms": 11758.593,
+          "stddev_ms": 22058.185,
+          "min_ms": 728.78,
+          "max_ms": 55874.963
+        }
+      },
+      {
+        "message": "to_device.op_0xd0",
+        "interval": {
+          "samples": 3,
+          "mean_ms": 13185.645,
+          "stddev_ms": 16451.178,
+          "min_ms": 1552.804,
+          "max_ms": 36451.125
+        }
+      },
+      {
+        "message": "to_device.op_0xc0",
+        "interval": {
+          "samples": 3,
+          "mean_ms": 14742.756,
+          "stddev_ms": 12054.679,
+          "min_ms": 6218.062,
+          "max_ms": 31790.647
+        }
+      },
+      {
+        "message": "from_device.op_0xf0",
+        "interval": {
+          "samples": 65,
+          "mean_ms": 1295.509,
+          "stddev_ms": 2539.481,
+          "min_ms": 0.0,
+          "max_ms": 14943.906
+        },
+        "response_time": {
+          "samples": 6,
+          "mean_ms": 244.25,
+          "stddev_ms": 544.504,
+          "min_ms": 0.706,
+          "max_ms": 1461.798
+        }
+      },
+      {
+        "message": "from_device.op_0xe0",
+        "interval": {
+          "samples": 6895,
+          "mean_ms": 9.125,
+          "stddev_ms": 314.833,
+          "min_ms": 0.0,
+          "max_ms": 21674.423
+        }
+      }
+    ]
+  },
+  "actions": [
+    {
+      "message": "to_device.op_0xff",
+      "actions": [
+        "reset_antes_de_identidade",
+        "reset_antes_de_estado_padrao",
+        "reset_antes_de_modos",
+        "reset_antes_de_escrita_digital",
+        "reset_antes_de_pwm",
+        "reset_antes_de_reporte_digital",
+        "reset_antes_de_reporte_analogico",
+        "reset_antes_de_strings",
+        "reset_antes_de_i2c",
+        "reset_antes_de_reset",
+        "system_reset",
+        "reset_antes_de_invalidos"
+      ]
+    },
+    {
+      "message": "to_device.op_0xf9",
+      "actions": [
+        "report_version",
+        "report_version_apos_reset",
+        "vivo_apos_invalidos"
+      ]
+    },
+    {
+      "message": "to_device.op_0xf0",
+      "actions": [
+        "query_firmware",
+        "capability_query",
+        "analog_mapping_query",
+        "pin_state_2",
+        "pin_state_13",
+        "pin_state_14",
+        "pin_state_1",
+        "pin_state_20_fora_da_faixa",
+        "pin_state_9",
+        "servo_config_10",
+        "pin_state_10",
+        "pin_state_8",
+        "extended_analog_3_64",
+        "pin_state_3",
+        "extended_analog_3_16000",
+        "sampling_interval_50",
+        "sampling_interval_100",
+        "sampling_interval_10",
+        "sampling_interval_19",
+        "string_hello",
+        "string_vazia",
+        "string_longa_60",
+        "i2c_config",
+        "i2c_read_0x50_2bytes",
+        "i2c_write_0x50",
+        "sysex_desconhecido_0x01",
+        "sysex_vazio"
+      ]
+    },
+    {
+      "message": "to_device.op_0xf4",
+      "actions": [
+        "mode_output_13",
+        "mode_input_2",
+        "mode_pullup_2",
+        "mode_pwm_9",
+        "mode_analog_14",
+        "mode_servo_10",
+        "mode_pwm_em_pino_sem_pwm",
+        "mode_invalido_13",
+        "mode_output_8",
+        "mode_pwm_3",
+        "pin_modo_pino_200"
+      ]
+    },
+    {
+      "message": "to_device.op_0x91",
+      "actions": [
+        "digital_write_porta1_alto",
+        "digital_write_porta1_baixo",
+        "digital_write_porta0_pino8_alto"
+      ]
+    },
+    {
+      "message": "to_device.op_0xf5",
+      "actions": [
+        "set_digital_pin_value_13_alto",
+        "set_digital_pin_value_13_baixo"
+      ]
+    },
+    {
+      "message": "to_device.op_0xe9",
+      "actions": [
+        "analog_write_9_128",
+        "analog_write_9_255",
+        "analog_write_9_0"
+      ]
+    },
+    {
+      "message": "to_device.op_0xd0",
+      "actions": [
+        "report_digital_porta0_on",
+        "report_digital_porta0_off"
+      ]
+    },
+    {
+      "message": "to_device.op_0xc0",
+      "actions": [
+        "report_analog_0_on_19ms",
+        "report_analog_0_off"
+      ]
+    },
+    {
+      "message": "to_device.op_0xf1",
+      "actions": [
+        "comando_desconhecido_0xF1"
+      ]
+    },
+    {
+      "message": "to_device.op_0xdf",
+      "actions": [
+        "report_digital_porta_15"
+      ]
+    },
+    {
+      "message": "to_device.op_0x80",
+      "actions": [
+        "lixo_byte_alto_sem_dados"
+      ]
+    },
+    {
+      "message": "from_device.op_0xf0",
+      "actions": [
+        "connect",
+        "report_version",
+        "query_firmware",
+        "capability_query",
+        "analog_mapping_query",
+        "pin_state_2",
+        "pin_state_13",
+        "pin_state_14",
+        "pin_state_1",
+        "pin_state_20_fora_da_faixa",
+        "pin_state_9",
+        "pin_state_10",
+        "mode_invalido_13",
+        "pin_state_8",
+        "pin_state_3",
+        "i2c_read_0x50_2bytes",
+        "report_version_apos_reset",
+        "vivo_apos_invalidos"
+      ]
+    },
+    {
+      "message": "from_device.op_0xe0",
+      "actions": [
+        "mode_analog_14",
+        "pin_state_14",
+        "servo_config_10",
+        "mode_servo_10",
+        "pin_state_10",
+        "mode_pwm_em_pino_sem_pwm",
+        "pin_state_2",
+        "mode_invalido_13",
+        "reset_antes_de_escrita_digital",
+        "report_analog_0_on_19ms",
+        "sampling_interval_50",
+        "sampling_interval_100",
+        "sampling_interval_10",
+        "report_analog_0_off",
+        "reset_antes_de_i2c"
+      ]
+    },
+    {
+      "message": "from_device.op_0x90",
+      "actions": [
+        "report_digital_porta0_on"
+      ]
+    }
+  ],
+  "selectors": [
+    {
+      "message": "to_device.op_0xf0",
+      "selectors": [
+        {
+          "kind": "field",
+          "field": 1,
+          "distinct_values": 4,
+          "coverage": 0.6667,
+          "confidence": 0.75,
+          "evidence": [
+            6970,
+            6971,
+            6972,
+            6973,
+            6974,
+            6977
+          ]
+        }
+      ]
+    }
+  ],
+  "framing": {
+    "to_device": {
+      "kind": "status_byte",
+      "block": {
+        "start": 240,
+        "end": 247
+      },
+      "data_bytes": [
+        {
+          "from": 128,
+          "to": 143,
+          "count": 0
+        },
+        {
+          "from": 144,
+          "to": 159,
+          "count": 2
+        },
+        {
+          "from": 192,
+          "to": 207,
+          "count": 1
+        },
+        {
+          "from": 208,
+          "to": 223,
+          "count": 1
+        },
+        {
+          "from": 224,
+          "to": 239,
+          "count": 2
+        },
+        {
+          "from": 241,
+          "to": 241,
+          "count": 0
+        },
+        {
+          "from": 244,
+          "to": 244,
+          "count": 2
+        },
+        {
+          "from": 245,
+          "to": 245,
+          "count": 2
+        },
+        {
+          "from": 249,
+          "to": 249,
+          "count": 0
+        },
+        {
+          "from": 255,
+          "to": 255,
+          "count": 0
+        }
+      ]
+    },
+    "from_device": {
+      "kind": "status_byte",
+      "block": {
+        "start": 240,
+        "end": 247
+      },
+      "data_bytes": [
+        {
+          "from": 144,
+          "to": 159,
+          "count": 2
+        },
+        {
+          "from": 224,
+          "to": 239,
+          "count": 2
+        },
+        {
+          "from": 249,
+          "to": 249,
+          "count": 2
+        }
+      ]
+    }
+  }
+}

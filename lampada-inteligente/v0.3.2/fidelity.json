@@ -1,0 +1,821 @@
+{
+  "mode": "simulator",
+  "exchanges": 44,
+  "unpaired": 0,
+  "unclassified": 0,
+  "total": {
+    "n0": {
+      "applicable": 44,
+      "passed": 28,
+      "percent": 63.63636363636363
+    },
+    "n1": {
+      "applicable": 44,
+      "passed": 28,
+      "percent": 63.63636363636363
+    },
+    "n2": {
+      "applicable": 44,
+      "passed": 44,
+      "percent": 100.0
+    },
+    "n3": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    },
+    "n4": {
+      "applicable": 65,
+      "passed": 0,
+      "percent": 0.0
+    }
+  },
+  "by_type": [
+    {
+      "message_type": "from_device.key_id",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 9,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "message_type": "from_device.key_method",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 56,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_get_prop",
+      "levels": {
+        "n0": {
+          "applicable": 10,
+          "passed": 2,
+          "percent": 20.0
+        },
+        "n1": {
+          "applicable": 10,
+          "passed": 2,
+          "percent": 20.0
+        },
+        "n2": {
+          "applicable": 10,
+          "passed": 10,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_no_such_method",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 1,
+          "percent": 50.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 1,
+          "percent": 50.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_set_bright",
+      "levels": {
+        "n0": {
+          "applicable": 6,
+          "passed": 3,
+          "percent": 50.0
+        },
+        "n1": {
+          "applicable": 6,
+          "passed": 3,
+          "percent": 50.0
+        },
+        "n2": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_set_ct_abx",
+      "levels": {
+        "n0": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_set_hsv",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_set_name",
+      "levels": {
+        "n0": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_set_power",
+      "levels": {
+        "n0": {
+          "applicable": 6,
+          "passed": 2,
+          "percent": 33.333333333333336
+        },
+        "n1": {
+          "applicable": 6,
+          "passed": 2,
+          "percent": 33.333333333333336
+        },
+        "n2": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_set_rgb",
+      "levels": {
+        "n0": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_start_cf",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_stop_cf",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_toggle",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    }
+  ],
+  "rhythm": [
+    {
+      "message_type": "from_device.key_id",
+      "recorded_count": 9,
+      "simulated_count": 0,
+      "recorded_ms": 3928.7257815000003,
+      "simulated_ms": null,
+      "within_tolerance": false
+    },
+    {
+      "message_type": "from_device.key_method",
+      "recorded_count": 56,
+      "simulated_count": 48,
+      "recorded_ms": 512.6181994727273,
+      "simulated_ms": 649.2727003829788,
+      "within_tolerance": false
+    }
+  ],
+  "request_keyed": {
+    "seed": 42,
+    "total": {
+      "applicable": 36,
+      "passed": 28,
+      "percent": 77.77777777777777
+    },
+    "by_type": [
+      {
+        "message_type": "to_device.key_get_prop",
+        "score": {
+          "applicable": 6,
+          "passed": 2,
+          "percent": 33.333333333333336
+        }
+      },
+      {
+        "message_type": "to_device.key_no_such_method",
+        "score": {
+          "applicable": 1,
+          "passed": 1,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_set_bright",
+        "score": {
+          "applicable": 4,
+          "passed": 3,
+          "percent": 75.0
+        }
+      },
+      {
+        "message_type": "to_device.key_set_ct_abx",
+        "score": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_set_hsv",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_set_name",
+        "score": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_set_power",
+        "score": {
+          "applicable": 5,
+          "passed": 2,
+          "percent": 40.0
+        }
+      },
+      {
+        "message_type": "to_device.key_set_rgb",
+        "score": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_start_cf",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_stop_cf",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_toggle",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      }
+    ]
+  },
+  "divergences": [
+    {
+      "exchange": 0,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "7b226964223a302c22726573756c74223a5b226f6666222c22313030222c2234303030222c223136373131363830222c22313030222c223335222c2232222c2230222c2262756c622d73696d222c2230222c2230225d7d0d0a",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 1,
+      "message_type": "from_device.key_id",
+      "field": "<length>",
+      "kind": "length",
+      "reference": "89",
+      "candidate": "27",
+      "detail": null
+    },
+    {
+      "exchange": 1,
+      "message_type": "from_device.key_id",
+      "field": "field_01",
+      "kind": "value",
+      "reference": "302c22726573756c74223a5b226f66",
+      "candidate": "312c22726573756c74223a5b226f66",
+      "detail": null
+    },
+    {
+      "exchange": 1,
+      "message_type": "from_device.key_id",
+      "field": "field_02",
+      "kind": "value",
+      "reference": "22",
+      "candidate": null,
+      "detail": null
+    },
+    {
+      "exchange": 1,
+      "message_type": "from_device.key_id",
+      "field": "field_03",
+      "kind": "value",
+      "reference": "5d",
+      "candidate": null,
+      "detail": null
+    },
+    {
+      "exchange": 1,
+      "message_type": "from_device.key_id",
+      "field": "field_04",
+      "kind": "value",
+      "reference": "7d0d0a",
+      "candidate": null,
+      "detail": null
+    },
+    {
+      "exchange": 2,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "7b226964223a322c22726573756c74223a5b22313030222c2234303030225d7d0d0a",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 3,
+      "message_type": "from_device.key_id",
+      "field": "<length>",
+      "kind": "length",
+      "reference": "34",
+      "candidate": "43",
+      "detail": null
+    },
+    {
+      "exchange": 3,
+      "message_type": "from_device.key_id",
+      "field": "field_01",
+      "kind": "value",
+      "reference": "322c22726573756c74223a5b223130",
+      "candidate": "332c22726573756c74223a5b223136",
+      "detail": null
+    },
+    {
+      "exchange": 3,
+      "message_type": "from_device.key_id",
+      "field": "bytes[21..34]",
+      "kind": "value",
+      "reference": "30222c2234303030225d7d0d0a",
+      "candidate": "373131363830222c2231303022",
+      "detail": null
+    },
+    {
+      "exchange": 4,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "7b226964223a342c22726573756c74223a5b226f6b225d7d0d0a",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 5,
+      "message_type": "from_device.key_id",
+      "field": "field_01",
+      "kind": "value",
+      "reference": "342c22726573756c74223a5b226f6b",
+      "candidate": "352c22726573756c74223a5b226f6b",
+      "detail": null
+    },
+    {
+      "exchange": 19,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "7b226964223a31392c226572726f72223a7b22636f6465223a2d312c226d657373616765223a22696e76616c696420706172616d73227d7d0d0a",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 20,
+      "message_type": "from_device.key_id",
+      "field": "field_01",
+      "kind": "value",
+      "reference": "31392c226572726f72223a7b22636f",
+      "candidate": "32302c226572726f72223a7b22636f",
+      "detail": null
+    },
+    {
+      "exchange": 21,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "7b226964223a32312c22726573756c74223a5b226f6666222c223830222c2235303030222c223333303233222c22313230222c223530222c2233222c2230222c226c616d702d62222c2230222c2230225d7d0d0a",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 22,
+      "message_type": "from_device.key_id",
+      "field": "<length>",
+      "kind": "length",
+      "reference": "84",
+      "candidate": "41",
+      "detail": null
+    },
+    {
+      "exchange": 22,
+      "message_type": "from_device.key_id",
+      "field": "field_01",
+      "kind": "value",
+      "reference": "32312c22726573756c74223a5b226f",
+      "candidate": "32322c22726573756c74223a5b2233",
+      "detail": null
+    },
+    {
+      "exchange": 23,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "7b226964223a32332c226572726f72223a7b22636f6465223a2d312c226d657373616765223a22756e737570706f72746564206d6574686f64227d7d0d0a",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 24,
+      "message_type": "from_device.key_id",
+      "field": "<length>",
+      "kind": "length",
+      "reference": "62",
+      "candidate": "58",
+      "detail": null
+    },
+    {
+      "exchange": 24,
+      "message_type": "from_device.key_id",
+      "field": "field_01",
+      "kind": "value",
+      "reference": "32332c226572726f72223a7b22636f",
+      "candidate": "32342c226572726f72223a7b22636f",
+      "detail": null
+    },
+    {
+      "exchange": 25,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "7b226964223a32352c22726573756c74223a5b226f6666222c223830222c2235303030222c223333303233222c22313230222c223530222c2233222c2230222c226c616d702d62222c2230222c2230225d7d0d0a",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 26,
+      "message_type": "from_device.key_id",
+      "field": "<length>",
+      "kind": "length",
+      "reference": "84",
+      "candidate": "27",
+      "detail": null
+    },
+    {
+      "exchange": 26,
+      "message_type": "from_device.key_id",
+      "field": "field_01",
+      "kind": "value",
+      "reference": "32352c22726573756c74223a5b226f",
+      "candidate": "32362c22726573756c74223a5b226f",
+      "detail": null
+    },
+    {
+      "exchange": 41,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "7b226964223a34312c226572726f72223a7b22636f6465223a2d312c226d657373616765223a22696e76616c696420706172616d73227d7d0d0a",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 42,
+      "message_type": "from_device.key_id",
+      "field": "<length>",
+      "kind": "length",
+      "reference": "58",
+      "candidate": "84",
+      "detail": null
+    },
+    {
+      "exchange": 42,
+      "message_type": "from_device.key_id",
+      "field": "field_01",
+      "kind": "value",
+      "reference": "34312c226572726f72223a7b22636f",
+      "candidate": "34322c22726573756c74223a5b226f",
+      "detail": null
+    },
+    {
+      "exchange": 42,
+      "message_type": "from_device.key_id",
+      "field": "bytes[21..58]",
+      "kind": "value",
+      "reference": "6465223a2d312c226d657373616765223a22696e76616c696420706172616d73227d7d0d0a",
+      "candidate": "6666222c223830222c2235303030222c223333303233222c22313230222c223530222c2233",
+      "detail": null
+    }
+  ],
+  "warnings": [
+    {
+      "message_type": "from_device.key_id",
+      "field": "bytes[21..34]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_id",
+      "field": "bytes[21..26]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_id",
+      "field": "bytes[21..27]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_id",
+      "field": "bytes[21..62]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_id",
+      "field": "bytes[21..58]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_id",
+      "field": "bytes[21..28]",
+      "note": "bytes outside every field compared by equality"
+    }
+  ],
+  "notes": [
+    "N3 not measured: the specification has no write-to-read links"
+  ]
+}
