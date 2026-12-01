@@ -1,0 +1,2378 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "name": "target-05",
+    "transport": "tcp",
+    "device_role": "server"
+  },
+  "messages": [
+    {
+      "id": "to_device.key_get_prop",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "get_prop"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.5404724478721619,
+          "evidence": [
+            1,
+            3,
+            22,
+            40,
+            43
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 6,
+          "endianness": "big",
+          "class": "constant",
+          "value": "7b226964223a",
+          "confidence": 0.6485669016838074,
+          "evidence": [
+            0,
+            2,
+            21,
+            25,
+            42
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 7,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.5404724478721619,
+          "evidence": [
+            0,
+            1,
+            2,
+            3,
+            21,
+            22,
+            25,
+            40
+          ]
+        },
+        {
+          "name": "field_03",
+          "offset": 8,
+          "width": 1,
+          "endianness": "big",
+          "class": "unknown",
+          "confidence": 0.7206299304962158,
+          "evidence": [
+            0,
+            1,
+            2,
+            3,
+            21,
+            22,
+            25,
+            40
+          ]
+        },
+        {
+          "name": "field_04",
+          "offset": 9,
+          "width": 31,
+          "endianness": "big",
+          "class": "constant",
+          "value": "2c226d6574686f64223a226765745f70726f70222c22706172616d73223a5b",
+          "confidence": 0.6485669016838074,
+          "evidence": [
+            0,
+            2,
+            21,
+            25,
+            42
+          ]
+        },
+        {
+          "name": "field_05",
+          "offset": 40,
+          "width": 6,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5404724478721619,
+          "evidence": [
+            0,
+            2,
+            21,
+            25,
+            42
+          ]
+        },
+        {
+          "name": "field_06",
+          "offset": 130,
+          "width": 5,
+          "endianness": "big",
+          "class": "constant",
+          "value": "225d7d0d0a",
+          "confidence": 0.6485669016838074,
+          "evidence": [
+            0,
+            2,
+            21,
+            25,
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_set_power",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "set_power"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.6749999523162842,
+          "evidence": [
+            4,
+            15,
+            20,
+            24,
+            26,
+            37
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 61,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.6000000238418579,
+          "evidence": [
+            4,
+            15,
+            20,
+            24,
+            26,
+            37
+          ],
+          "delimiter": 10
+        },
+        {
+          "name": "field_02",
+          "offset": 62,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.6749999523162842,
+          "evidence": [
+            4,
+            15,
+            20,
+            24,
+            26,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_set_bright",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "set_bright"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.6749999523162842,
+          "evidence": [
+            5,
+            6,
+            19,
+            27,
+            28,
+            41
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 58,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.6000000238418579,
+          "evidence": [
+            5,
+            6,
+            19,
+            27,
+            28,
+            41
+          ],
+          "delimiter": 10
+        },
+        {
+          "name": "field_02",
+          "offset": 59,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.6749999523162842,
+          "evidence": [
+            5,
+            6,
+            19,
+            27,
+            28,
+            41
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_set_ct_abx",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "set_ct_abx"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            7,
+            8,
+            29,
+            30
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 59,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.48251983523368835,
+          "evidence": [
+            7,
+            8,
+            29,
+            30
+          ],
+          "delimiter": 10
+        },
+        {
+          "name": "field_02",
+          "offset": 60,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            7,
+            8,
+            29,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_set_rgb",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "set_rgb"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            9,
+            10,
+            31,
+            32
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 60,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.48251983523368835,
+          "evidence": [
+            9,
+            10,
+            31,
+            32
+          ],
+          "delimiter": 10
+        },
+        {
+          "name": "field_02",
+          "offset": 61,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            9,
+            10,
+            31,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_set_hsv",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "set_hsv"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            11,
+            33
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 58,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            11,
+            33
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 59,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            11,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_set_name",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "set_name"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            12,
+            13,
+            34,
+            35
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 50,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.48251983523368835,
+          "evidence": [
+            12,
+            13,
+            34,
+            35
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 51,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.5428347587585449,
+          "evidence": [
+            12,
+            13,
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_toggle",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "toggle"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            14,
+            36
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 50,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            14,
+            36
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 51,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            14,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_start_cf",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "start_cf"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            16,
+            38
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 77,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            16,
+            38
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 78,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            16,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_stop_cf",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "stop_cf"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            17,
+            39
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 41,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            17,
+            39
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 42,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            17,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "id": "to_device.key_no_such_method",
+      "type_key": {
+        "index": 5,
+        "separator": 34,
+        "value": "no_such_method"
+      },
+      "direction": "client_to_device",
+      "role": "request",
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "20",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            18,
+            23
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 1,
+          "width": 48,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.29603156447410583,
+          "evidence": [
+            18,
+            23
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 49,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "0a",
+          "confidence": 0.33303549885749817,
+          "evidence": [
+            18,
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.key_id",
+      "type_key": {
+        "index": 1,
+        "separator": 34,
+        "value": "id"
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "responds_to": "to_device.key_get_prop",
+      "responds_to_also": [
+        "to_device.key_no_such_method",
+        "to_device.key_set_bright",
+        "to_device.key_set_ct_abx",
+        "to_device.key_set_hsv",
+        "to_device.key_set_name",
+        "to_device.key_set_power",
+        "to_device.key_set_rgb",
+        "to_device.key_start_cf",
+        "to_device.key_stop_cf",
+        "to_device.key_toggle"
+      ],
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 6,
+          "endianness": "big",
+          "class": "constant",
+          "value": "7b226964223a",
+          "confidence": 0.7199780344963074,
+          "evidence": [
+            44,
+            52,
+            64,
+            76,
+            82,
+            92,
+            104,
+            114
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 6,
+          "width": 15,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5999817252159119,
+          "evidence": [
+            44,
+            52,
+            64,
+            76,
+            82,
+            92,
+            104,
+            114
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 84,
+          "width": 1,
+          "endianness": "big",
+          "class": "constant",
+          "value": "22",
+          "confidence": 0.8999724984169006,
+          "evidence": [
+            44,
+            52,
+            64,
+            76,
+            82,
+            92,
+            104,
+            114
+          ]
+        },
+        {
+          "name": "field_03",
+          "offset": 85,
+          "width": 1,
+          "endianness": "big",
+          "class": "enumeration",
+          "values": [
+            93,
+            125
+          ],
+          "confidence": 0.799975574016571,
+          "evidence": [
+            44,
+            52,
+            64,
+            76,
+            82,
+            92,
+            104,
+            114
+          ]
+        },
+        {
+          "name": "field_04",
+          "offset": 86,
+          "width": 3,
+          "endianness": "big",
+          "class": "constant",
+          "value": "7d0d0a",
+          "confidence": 0.7199780344963074,
+          "evidence": [
+            44,
+            52,
+            64,
+            76,
+            82,
+            92,
+            104,
+            114
+          ]
+        }
+      ]
+    },
+    {
+      "id": "from_device.key_method",
+      "type_key": {
+        "index": 1,
+        "separator": 34,
+        "value": "method"
+      },
+      "direction": "device_to_client",
+      "role": "response",
+      "initiative": {
+        "basis": "first_of_session",
+        "evidence": [
+          51,
+          59,
+          69,
+          93,
+          101,
+          105,
+          111,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144
+        ]
+      },
+      "fields": [
+        {
+          "name": "field_00",
+          "offset": 0,
+          "width": 28,
+          "endianness": "big",
+          "class": "constant",
+          "value": "7b226d6574686f64223a2270726f7073222c22706172616d73223a7b",
+          "confidence": 0.719998300075531,
+          "evidence": [
+            49,
+            63,
+            85,
+            99,
+            117,
+            124,
+            131,
+            138
+          ]
+        },
+        {
+          "name": "field_01",
+          "offset": 28,
+          "width": 4,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5999985933303833,
+          "evidence": [
+            49,
+            63,
+            85,
+            99,
+            117,
+            124,
+            131,
+            138
+          ]
+        },
+        {
+          "name": "field_02",
+          "offset": 54,
+          "width": 3,
+          "endianness": "big",
+          "class": "constant",
+          "value": "223a22",
+          "confidence": 0.719998300075531,
+          "evidence": [
+            49,
+            63,
+            85,
+            99,
+            117,
+            124,
+            131,
+            138
+          ]
+        },
+        {
+          "name": "field_03",
+          "offset": 57,
+          "width": 1,
+          "endianness": "big",
+          "class": "string",
+          "encoding": "ascii",
+          "confidence": 0.5999985933303833,
+          "evidence": [
+            49,
+            63,
+            85,
+            99,
+            117,
+            124,
+            131,
+            138
+          ]
+        },
+        {
+          "name": "field_04",
+          "offset": 90,
+          "width": 5,
+          "endianness": "big",
+          "class": "constant",
+          "value": "227d7d0d0a",
+          "confidence": 0.719998300075531,
+          "evidence": [
+            49,
+            63,
+            85,
+            99,
+            117,
+            124,
+            131,
+            138
+          ]
+        }
+      ]
+    }
+  ],
+  "states": {
+    "initial": "s0",
+    "k": 2,
+    "sessions": 2,
+    "confidence": 0.37,
+    "states": [
+      {
+        "id": "s0"
+      },
+      {
+        "id": "s1",
+        "tags": [
+          "loop",
+          "end"
+        ],
+        "ends": 2
+      }
+    ],
+    "transitions": [
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "to_device.key_get_prop",
+        "direction": "client_to_device",
+        "count": 1,
+        "evidence": [
+          0
+        ]
+      },
+      {
+        "from": "s0",
+        "to": "s1",
+        "message_type": "from_device.key_method",
+        "direction": "device_to_client",
+        "count": 1,
+        "evidence": [
+          117
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_get_prop",
+        "direction": "client_to_device",
+        "count": 9,
+        "evidence": [
+          1,
+          2,
+          3,
+          21,
+          22,
+          25,
+          40,
+          42
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "from_device.key_id",
+        "direction": "device_to_client",
+        "count": 45,
+        "evidence": [
+          44,
+          45,
+          46,
+          47,
+          48,
+          50,
+          52,
+          54
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_set_power",
+        "direction": "client_to_device",
+        "count": 6,
+        "evidence": [
+          4,
+          15,
+          20,
+          24,
+          26,
+          37
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_set_bright",
+        "direction": "client_to_device",
+        "count": 6,
+        "evidence": [
+          5,
+          6,
+          19,
+          27,
+          28,
+          41
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "from_device.key_method",
+        "direction": "device_to_client",
+        "count": 55,
+        "evidence": [
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          63
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_set_ct_abx",
+        "direction": "client_to_device",
+        "count": 4,
+        "evidence": [
+          7,
+          8,
+          29,
+          30
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_set_rgb",
+        "direction": "client_to_device",
+        "count": 4,
+        "evidence": [
+          9,
+          10,
+          31,
+          32
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_set_hsv",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          11,
+          33
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_set_name",
+        "direction": "client_to_device",
+        "count": 4,
+        "evidence": [
+          12,
+          13,
+          34,
+          35
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_toggle",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          14,
+          36
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_start_cf",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          16,
+          38
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_stop_cf",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          17,
+          39
+        ],
+        "tags": [
+          "loop"
+        ]
+      },
+      {
+        "from": "s1",
+        "to": "s1",
+        "message_type": "to_device.key_no_such_method",
+        "direction": "client_to_device",
+        "count": 2,
+        "evidence": [
+          18,
+          23
+        ],
+        "tags": [
+          "loop"
+        ]
+      }
+    ],
+    "notes": [
+      "only 2 sessions support the automaton"
+    ]
+  },
+  "bodies": [
+    {
+      "message": "to_device.key_set_power",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            4,
+            15,
+            20,
+            24,
+            26,
+            37
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 4.0,
+            "max": 37.0
+          },
+          "class": "counter",
+          "step": 11,
+          "confidence": 0.75,
+          "evidence": [
+            4,
+            15,
+            20,
+            24,
+            26,
+            37
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 9,
+            "max": 9
+          },
+          "class": "constant",
+          "value": "set_power",
+          "confidence": 0.75,
+          "evidence": [
+            4,
+            15,
+            20,
+            24,
+            26,
+            37
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            4,
+            15,
+            20,
+            24,
+            26,
+            37
+          ]
+        },
+        {
+          "path": "$.params[]",
+          "json_type": "mixed",
+          "range": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "length": {
+            "min": 2,
+            "max": 6
+          },
+          "class": "enumeration",
+          "values": [
+            "on",
+            "sudden",
+            0,
+            "off",
+            "maybe"
+          ],
+          "confidence": 0.75,
+          "evidence": [
+            4,
+            15,
+            20,
+            24,
+            26,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_set_bright",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            5,
+            6,
+            19,
+            27,
+            28,
+            41
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 5.0,
+            "max": 41.0
+          },
+          "class": "counter",
+          "step": 13,
+          "confidence": 0.75,
+          "evidence": [
+            5,
+            6,
+            19,
+            27,
+            28,
+            41
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 10,
+            "max": 10
+          },
+          "class": "constant",
+          "value": "set_bright",
+          "confidence": 0.75,
+          "evidence": [
+            5,
+            6,
+            19,
+            27,
+            28,
+            41
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            5,
+            6,
+            19,
+            27,
+            28,
+            41
+          ]
+        },
+        {
+          "path": "$.params[]",
+          "json_type": "mixed",
+          "range": {
+            "min": 0.0,
+            "max": 999.0
+          },
+          "length": {
+            "min": 6,
+            "max": 6
+          },
+          "class": "enumeration",
+          "values": [
+            30,
+            "sudden",
+            0,
+            80,
+            999
+          ],
+          "confidence": 0.75,
+          "evidence": [
+            5,
+            6,
+            19,
+            27,
+            28,
+            41
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_set_ct_abx",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            7,
+            8,
+            29,
+            30
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 7.0,
+            "max": 30.0
+          },
+          "class": "counter",
+          "step": 1,
+          "confidence": 0.6031,
+          "evidence": [
+            7,
+            8,
+            29,
+            30
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 10,
+            "max": 10
+          },
+          "class": "constant",
+          "value": "set_ct_abx",
+          "confidence": 0.6031,
+          "evidence": [
+            7,
+            8,
+            29,
+            30
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            7,
+            8,
+            29,
+            30
+          ]
+        },
+        {
+          "path": "$.params[]",
+          "json_type": "mixed",
+          "range": {
+            "min": 0.0,
+            "max": 5000.0
+          },
+          "length": {
+            "min": 6,
+            "max": 6
+          },
+          "class": "enumeration",
+          "values": [
+            2700,
+            "sudden",
+            0,
+            5000
+          ],
+          "confidence": 0.6031,
+          "evidence": [
+            7,
+            8,
+            29,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_set_rgb",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            9,
+            10,
+            31,
+            32
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 9.0,
+            "max": 32.0
+          },
+          "class": "counter",
+          "step": 1,
+          "confidence": 0.6031,
+          "evidence": [
+            9,
+            10,
+            31,
+            32
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 7,
+            "max": 7
+          },
+          "class": "constant",
+          "value": "set_rgb",
+          "confidence": 0.6031,
+          "evidence": [
+            9,
+            10,
+            31,
+            32
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            9,
+            10,
+            31,
+            32
+          ]
+        },
+        {
+          "path": "$.params[]",
+          "json_type": "mixed",
+          "range": {
+            "min": 0.0,
+            "max": 16711680.0
+          },
+          "length": {
+            "min": 6,
+            "max": 6
+          },
+          "class": "enumeration",
+          "values": [
+            16711680,
+            "sudden",
+            0,
+            33023
+          ],
+          "confidence": 0.6031,
+          "evidence": [
+            9,
+            10,
+            31,
+            32
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_set_hsv",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            11,
+            33
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 11.0,
+            "max": 33.0
+          },
+          "class": "unknown",
+          "confidence": 0.37,
+          "evidence": [
+            11,
+            33
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 7,
+            "max": 7
+          },
+          "class": "constant",
+          "value": "set_hsv",
+          "confidence": 0.37,
+          "evidence": [
+            11,
+            33
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 4,
+            "max": 4
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            11,
+            33
+          ]
+        },
+        {
+          "path": "$.params[]",
+          "json_type": "mixed",
+          "range": {
+            "min": 0.0,
+            "max": 120.0
+          },
+          "length": {
+            "min": 6,
+            "max": 6
+          },
+          "class": "unknown",
+          "confidence": 0.37,
+          "evidence": [
+            11,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_set_name",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            12,
+            13,
+            34,
+            35
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 12.0,
+            "max": 35.0
+          },
+          "class": "counter",
+          "step": 1,
+          "confidence": 0.6031,
+          "evidence": [
+            12,
+            13,
+            34,
+            35
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 8,
+            "max": 8
+          },
+          "class": "constant",
+          "value": "set_name",
+          "confidence": 0.6031,
+          "evidence": [
+            12,
+            13,
+            34,
+            35
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 1,
+            "max": 1
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            12,
+            13,
+            34,
+            35
+          ]
+        },
+        {
+          "path": "$.params[]",
+          "json_type": "string",
+          "length": {
+            "min": 6,
+            "max": 6
+          },
+          "class": "unknown",
+          "confidence": 0.6031,
+          "evidence": [
+            12,
+            13,
+            34,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_toggle",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            14,
+            36
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 14.0,
+            "max": 36.0
+          },
+          "class": "unknown",
+          "confidence": 0.37,
+          "evidence": [
+            14,
+            36
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 6,
+            "max": 6
+          },
+          "class": "constant",
+          "value": "toggle",
+          "confidence": 0.37,
+          "evidence": [
+            14,
+            36
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 2,
+            "max": 2
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            14,
+            36
+          ]
+        },
+        {
+          "path": "$.params[]",
+          "json_type": "mixed",
+          "range": {
+            "min": 0.0,
+            "max": 0.0
+          },
+          "length": {
+            "min": 6,
+            "max": 6
+          },
+          "class": "unknown",
+          "confidence": 0.37,
+          "evidence": [
+            14,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_start_cf",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            16,
+            38
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 16.0,
+            "max": 38.0
+          },
+          "class": "unknown",
+          "confidence": 0.37,
+          "evidence": [
+            16,
+            38
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 8,
+            "max": 8
+          },
+          "class": "constant",
+          "value": "start_cf",
+          "confidence": 0.37,
+          "evidence": [
+            16,
+            38
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            16,
+            38
+          ]
+        },
+        {
+          "path": "$.params[]",
+          "json_type": "mixed",
+          "range": {
+            "min": 0.0,
+            "max": 4.0
+          },
+          "length": {
+            "min": 29,
+            "max": 29
+          },
+          "class": "unknown",
+          "confidence": 0.37,
+          "evidence": [
+            16,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_stop_cf",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            17,
+            39
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 17.0,
+            "max": 39.0
+          },
+          "class": "unknown",
+          "confidence": 0.37,
+          "evidence": [
+            17,
+            39
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 7,
+            "max": 7
+          },
+          "class": "constant",
+          "value": "stop_cf",
+          "confidence": 0.37,
+          "evidence": [
+            17,
+            39
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 0,
+            "max": 0
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            17,
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "message": "to_device.key_no_such_method",
+      "field": 1,
+      "kind": "json",
+      "fields": [
+        {
+          "path": "$",
+          "json_type": "object",
+          "length": {
+            "min": 3,
+            "max": 3
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            18,
+            23
+          ]
+        },
+        {
+          "path": "$.id",
+          "json_type": "integer",
+          "range": {
+            "min": 18.0,
+            "max": 23.0
+          },
+          "class": "unknown",
+          "confidence": 0.37,
+          "evidence": [
+            18,
+            23
+          ]
+        },
+        {
+          "path": "$.method",
+          "json_type": "string",
+          "length": {
+            "min": 14,
+            "max": 14
+          },
+          "class": "constant",
+          "value": "no_such_method",
+          "confidence": 0.37,
+          "evidence": [
+            18,
+            23
+          ]
+        },
+        {
+          "path": "$.params",
+          "json_type": "array",
+          "length": {
+            "min": 0,
+            "max": 0
+          },
+          "class": "unknown",
+          "confidence": 0.0,
+          "evidence": [
+            18,
+            23
+          ]
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "types": [
+      {
+        "message": "to_device.key_get_prop",
+        "interval": {
+          "samples": 9,
+          "mean_ms": 1879.788,
+          "stddev_ms": 2582.332,
+          "min_ms": 0.018,
+          "max_ms": 7248.702
+        }
+      },
+      {
+        "message": "to_device.key_set_power",
+        "interval": {
+          "samples": 5,
+          "mean_ms": 2658.348,
+          "stddev_ms": 1498.713,
+          "min_ms": 805.731,
+          "max_ms": 4431.496
+        }
+      },
+      {
+        "message": "to_device.key_set_bright",
+        "interval": {
+          "samples": 5,
+          "mean_ms": 2900.224,
+          "stddev_ms": 2168.026,
+          "min_ms": 402.33,
+          "max_ms": 5237.838
+        }
+      },
+      {
+        "message": "to_device.key_set_ct_abx",
+        "interval": {
+          "samples": 3,
+          "mean_ms": 3087.255,
+          "stddev_ms": 3796.826,
+          "min_ms": 401.776,
+          "max_ms": 8456.777
+        }
+      },
+      {
+        "message": "to_device.key_set_rgb",
+        "interval": {
+          "samples": 3,
+          "mean_ms": 3087.561,
+          "stddev_ms": 3796.244,
+          "min_ms": 403.079,
+          "max_ms": 8456.261
+        }
+      },
+      {
+        "message": "to_device.key_set_name",
+        "interval": {
+          "samples": 3,
+          "mean_ms": 3087.721,
+          "stddev_ms": 3796.992,
+          "min_ms": 402.813,
+          "max_ms": 8457.48
+        }
+      },
+      {
+        "message": "from_device.key_id",
+        "interval": {
+          "samples": 44,
+          "mean_ms": 403.09,
+          "stddev_ms": 1.854,
+          "min_ms": 401.776,
+          "max_ms": 414.966
+        },
+        "response_time": {
+          "samples": 45,
+          "mean_ms": 779.042,
+          "stddev_ms": 2557.058,
+          "min_ms": 0.123,
+          "max_ms": 17736.076
+        }
+      },
+      {
+        "message": "from_device.key_method",
+        "interval": {
+          "samples": 54,
+          "mean_ms": 521.383,
+          "stddev_ms": 608.706,
+          "min_ms": 362.157,
+          "max_ms": 3625.065
+        }
+      }
+    ]
+  },
+  "actions": [
+    {
+      "message": "to_device.key_get_prop",
+      "actions": [
+        "r1-get_prop all",
+        "r1-get_prop power",
+        "r1-get_prop bright,ct",
+        "r1-parâmetro inválido power",
+        "r1-get_prop final",
+        "r2-parâmetro inválido power",
+        "r2-stop_cf",
+        "r2-parâmetro inválido bright",
+        "r2-get_prop all"
+      ]
+    },
+    {
+      "message": "to_device.key_set_power",
+      "actions": [
+        "r1-get_prop rgb,hue,sat",
+        "r1-toggle",
+        "r1-parâmetro inválido bright",
+        "r2-método inexistente",
+        "r2-get_prop final",
+        "r2-toggle"
+      ]
+    },
+    {
+      "message": "to_device.key_set_bright",
+      "actions": [
+        "r1-set_power on",
+        "r1-set_bright 30",
+        "r1-método inexistente",
+        "r2-set_power on",
+        "r2-set_bright 30",
+        "r2-get_prop bright,ct"
+      ]
+    },
+    {
+      "message": "to_device.key_set_ct_abx",
+      "actions": [
+        "r1-set_bright 80",
+        "r1-set_ct_abx 2700",
+        "r2-set_bright 80",
+        "r2-set_ct_abx 2700"
+      ]
+    },
+    {
+      "message": "to_device.key_set_rgb",
+      "actions": [
+        "r1-set_ct_abx 5000",
+        "r1-set_rgb 255,0,0",
+        "r2-set_ct_abx 5000",
+        "r2-set_rgb 255,0,0"
+      ]
+    },
+    {
+      "message": "to_device.key_set_hsv",
+      "actions": [
+        "r1-set_rgb 0,128,255",
+        "r2-set_rgb 0,128,255"
+      ]
+    },
+    {
+      "message": "to_device.key_set_name",
+      "actions": [
+        "r1-set_hsv 120,50",
+        "r1-set_name a",
+        "r2-set_hsv 120,50",
+        "r2-set_name a"
+      ]
+    },
+    {
+      "message": "to_device.key_toggle",
+      "actions": [
+        "r1-set_name b",
+        "r2-set_name b"
+      ]
+    },
+    {
+      "message": "to_device.key_start_cf",
+      "actions": [
+        "r1-set_power off",
+        "r2-set_power off"
+      ]
+    },
+    {
+      "message": "to_device.key_stop_cf",
+      "actions": [
+        "r1-start_cf",
+        "r2-start_cf"
+      ]
+    },
+    {
+      "message": "to_device.key_no_such_method",
+      "actions": [
+        "r1-stop_cf",
+        "r2-get_prop rgb,hue,sat"
+      ]
+    },
+    {
+      "message": "from_device.key_id",
+      "actions": [
+        "r1-get_prop all",
+        "r1-get_prop power",
+        "r1-get_prop bright,ct",
+        "r1-get_prop rgb,hue,sat",
+        "r1-set_power on",
+        "r1-set_bright 30",
+        "r1-set_bright 80",
+        "r1-set_ct_abx 2700",
+        "r1-set_ct_abx 5000",
+        "r1-set_rgb 255,0,0",
+        "r1-set_rgb 0,128,255",
+        "r1-set_hsv 120,50",
+        "r1-set_name a",
+        "r1-set_name b",
+        "r1-toggle",
+        "r1-set_power off",
+        "r1-start_cf",
+        "r1-stop_cf",
+        "r1-método inexistente",
+        "r1-parâmetro inválido bright",
+        "r1-parâmetro inválido power",
+        "r1-get_prop final",
+        "r2-get_prop rgb,hue,sat",
+        "r2-método inexistente",
+        "r2-parâmetro inválido power",
+        "r2-get_prop final",
+        "r2-set_power on",
+        "r2-set_bright 30",
+        "r2-set_bright 80",
+        "r2-set_ct_abx 2700",
+        "r2-set_ct_abx 5000",
+        "r2-set_rgb 255,0,0",
+        "r2-set_rgb 0,128,255",
+        "r2-set_hsv 120,50",
+        "r2-set_name a",
+        "r2-set_name b",
+        "r2-toggle",
+        "r2-set_power off",
+        "r2-start_cf",
+        "r2-stop_cf",
+        "r2-get_prop bright,ct",
+        "r2-parâmetro inválido bright",
+        "r2-get_prop all",
+        "r2-get_prop power"
+      ]
+    },
+    {
+      "message": "from_device.key_method",
+      "actions": [
+        "r1-set_power on",
+        "r1-set_bright 30",
+        "r1-set_bright 80",
+        "r1-set_ct_abx 2700",
+        "r1-set_ct_abx 5000",
+        "r1-set_rgb 255,0,0",
+        "r1-set_rgb 0,128,255",
+        "r1-set_hsv 120,50",
+        "r1-set_name a",
+        "r1-set_name b",
+        "r1-toggle",
+        "r1-set_power off",
+        "r1-start_cf",
+        "r1-stop_cf",
+        "r2-set_power on",
+        "r2-set_bright 30",
+        "r2-set_bright 80",
+        "r2-set_ct_abx 2700",
+        "r2-set_ct_abx 5000",
+        "r2-set_rgb 255,0,0",
+        "r2-set_rgb 0,128,255",
+        "r2-set_hsv 120,50",
+        "r2-set_name a",
+        "r2-set_name b",
+        "r2-toggle",
+        "r2-set_power off",
+        "r2-start_cf",
+        "r2-stop_cf"
+      ]
+    }
+  ]
+}

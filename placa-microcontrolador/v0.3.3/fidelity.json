@@ -1,0 +1,1900 @@
+{
+  "mode": "simulator",
+  "exchanges": 176,
+  "unpaired": 0,
+  "unclassified": 0,
+  "total": {
+    "n0": {
+      "applicable": 176,
+      "passed": 26,
+      "percent": 14.772727272727273
+    },
+    "n1": {
+      "applicable": 176,
+      "passed": 26,
+      "percent": 14.772727272727273
+    },
+    "n2": {
+      "applicable": 176,
+      "passed": 176,
+      "percent": 100.0
+    },
+    "n3": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    },
+    "n4": {
+      "applicable": 7047,
+      "passed": 2,
+      "percent": 0.02838087129274869
+    }
+  },
+  "by_type": [
+    {
+      "message_type": "from_device.op_0x90",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      }
+    },
+    {
+      "message_type": "from_device.op_0xe0",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 6979,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "message_type": "from_device.op_0xf0",
+      "levels": {
+        "n0": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n1": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n2": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 66,
+          "passed": 0,
+          "percent": 0.0
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0x80",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0x91",
+      "levels": {
+        "n0": {
+          "applicable": 8,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 8,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 8,
+          "passed": 8,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xc0",
+      "levels": {
+        "n0": {
+          "applicable": 4,
+          "passed": 2,
+          "percent": 50.0
+        },
+        "n1": {
+          "applicable": 4,
+          "passed": 2,
+          "percent": 50.0
+        },
+        "n2": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xd0",
+      "levels": {
+        "n0": {
+          "applicable": 4,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 4,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xdf",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xe9",
+      "levels": {
+        "n0": {
+          "applicable": 6,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 6,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xf0",
+      "levels": {
+        "n0": {
+          "applicable": 82,
+          "passed": 14,
+          "percent": 17.073170731707318
+        },
+        "n1": {
+          "applicable": 82,
+          "passed": 14,
+          "percent": 17.073170731707318
+        },
+        "n2": {
+          "applicable": 82,
+          "passed": 82,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xf1",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xf4",
+      "levels": {
+        "n0": {
+          "applicable": 32,
+          "passed": 10,
+          "percent": 31.25
+        },
+        "n1": {
+          "applicable": 32,
+          "passed": 10,
+          "percent": 31.25
+        },
+        "n2": {
+          "applicable": 32,
+          "passed": 32,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xf5",
+      "levels": {
+        "n0": {
+          "applicable": 4,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 4,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xf9",
+      "levels": {
+        "n0": {
+          "applicable": 6,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 6,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.op_0xff",
+      "levels": {
+        "n0": {
+          "applicable": 24,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n1": {
+          "applicable": 24,
+          "passed": 0,
+          "percent": 0.0
+        },
+        "n2": {
+          "applicable": 24,
+          "passed": 24,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    }
+  ],
+  "rhythm": [
+    {
+      "message_type": "from_device.op_0x90",
+      "recorded_count": 2,
+      "simulated_count": 2,
+      "recorded_ms": 38086.541177,
+      "simulated_ms": 38086.541177,
+      "within_tolerance": true
+    },
+    {
+      "message_type": "from_device.op_0xe0",
+      "recorded_count": 6979,
+      "simulated_count": 0,
+      "recorded_ms": 9.029103899111492,
+      "simulated_ms": null,
+      "within_tolerance": false
+    },
+    {
+      "message_type": "from_device.op_0xf0",
+      "recorded_count": 66,
+      "simulated_count": 51,
+      "recorded_ms": 1296.8342270461537,
+      "simulated_ms": 1649.72693022,
+      "within_tolerance": false
+    }
+  ],
+  "request_keyed": {
+    "seed": 42,
+    "total": {
+      "applicable": 26,
+      "passed": 26,
+      "percent": 100.0
+    },
+    "by_type": [
+      {
+        "message_type": "to_device.op_0xc0",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.op_0xf0",
+        "score": {
+          "applicable": 14,
+          "passed": 14,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.op_0xf4",
+        "score": {
+          "applicable": 10,
+          "passed": 10,
+          "percent": 100.0
+        }
+      }
+    ]
+  },
+  "divergences": [
+    {
+      "exchange": 0,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 1,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 2,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 3,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 4,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 5,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 6,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 7,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 8,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 9,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 10,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 11,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 12,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 13,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 14,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 15,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 16,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 17,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 18,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 19,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 28,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 29,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 30,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 31,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 32,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 33,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 34,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 35,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 36,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 37,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 38,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 39,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 40,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 41,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 42,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 43,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 44,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 45,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 46,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 47,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 48,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 49,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 50,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 51,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 52,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 53,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 54,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 55,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 56,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 57,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 58,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 64,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 65,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 66,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 67,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 68,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 69,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 70,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 71,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 72,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 73,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 74,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 75,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 76,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 77,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 78,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 79,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 80,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 81,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 82,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 83,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 84,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 85,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 86,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 87,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 88,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 89,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 90,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 91,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 92,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 93,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 94,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 95,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 96,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 97,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 98,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 99,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 100,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 101,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 102,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 103,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 104,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 105,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 106,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 107,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 108,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 109,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 110,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 111,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 112,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 113,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 122,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 123,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 124,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 125,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 126,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 127,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 128,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 129,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 130,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 136,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 137,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 138,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 139,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 140,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 141,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 142,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 143,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 144,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 145,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 146,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 147,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 148,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 149,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 150,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 151,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 152,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 153,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 154,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 155,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 156,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 157,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 158,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 159,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 160,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 161,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 162,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 163,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 164,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 165,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 166,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 167,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 168,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 169,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 170,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 171,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 172,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 173,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 174,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    },
+    {
+      "exchange": 175,
+      "message_type": null,
+      "field": "<response>",
+      "kind": "missing",
+      "reference": null,
+      "candidate": "e00000",
+      "detail": "candidate answered where the reference did not"
+    }
+  ],
+  "notes": [
+    "N3 not measured: the specification has no write-to-read links"
+  ]
+}

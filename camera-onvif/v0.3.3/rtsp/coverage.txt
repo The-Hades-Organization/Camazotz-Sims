@@ -1,0 +1,20 @@
+Explained 1917 of 2050 message(s) (93.5%)
+  from_device.op_0x52: 78
+  to_device.key_DESCRIBE: 4
+  from_device.op_0x24: 1825
+  to_device.key_GET_PARAMETER: 2
+  to_device.key_PAUSE: 2
+  to_device.key_SETUP: 2
+  to_device.key_PLAY: 2
+  to_device.key_OPTIONS: 2
+Unexplained (10 of 133 shown):
+  #0 ClientToDevice 73 byte(s) 4f5054494f4e5320727473703a2f2f3132372e302e302e313a32323535342052: to_device.key_OPTIONS: fields outside the rules (field_02, field_03, field_04, field_05, field_06, field_07)
+  #1 DeviceToClient 128 byte(s) 525453502f312e3020323030204f4b0d0a435365713a20310d0a5075626c6963: from_device.op_0x52: fields outside the rules (field_03, field_04)
+  #2 ClientToDevice 104 byte(s) 444553435249424520727473703a2f2f3132372e302e302e313a32323535342f: to_device.key_DESCRIBE: fields outside the rules (field_13, field_14)
+  #4 ClientToDevice 104 byte(s) 444553435249424520727473703a2f2f3132372e302e302e313a32323535342f: to_device.key_DESCRIBE: fields outside the rules (field_13, field_14)
+  #6 ClientToDevice 104 byte(s) 444553435249424520727473703a2f2f3132372e302e302e313a32323535342f: to_device.key_DESCRIBE: fields outside the rules (field_13, field_14)
+  #10 ClientToDevice 109 byte(s) 444553435249424520727473703a2f2f3132372e302e302e313a32323535342f: to_device.key_DESCRIBE: fields outside the rules (field_05, field_09, field_10, field_13)
+  #11 DeviceToClient 56 byte(s) 525453502f312e30203430302042616420526571756573740d0a435365713a20: from_device.op_0x52: fields outside the rules (field_03, field_04)
+  #12 ClientToDevice 104 byte(s) 444553435249424520727473703a2f2f3132372e302e302e313a32323535342f: to_device.key_DESCRIBE: fields outside the rules (field_13, field_14)
+  #14 ClientToDevice 134 byte(s) 534554555020727473703a2f2f3132372e302e302e313a32323535342f63616d: to_device.key_SETUP: fields outside the rules (field_12, field_13)
+  #16 ClientToDevice 104 byte(s) 444553435249424520727473703a2f2f3132372e302e302e313a32323535342f: to_device.key_DESCRIBE: fields outside the rules (field_13, field_14)
