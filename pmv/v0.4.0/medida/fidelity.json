@@ -1,0 +1,763 @@
+{
+  "mode": "simulator",
+  "exchanges": 2252,
+  "unpaired": 4,
+  "unclassified": 0,
+  "total": {
+    "n0": {
+      "applicable": 2248,
+      "passed": 2248,
+      "percent": 100.0
+    },
+    "n1": {
+      "applicable": 2248,
+      "passed": 2248,
+      "percent": 100.0
+    },
+    "n2": {
+      "applicable": 2252,
+      "passed": 2249,
+      "percent": 99.86678507992895
+    },
+    "n3": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    },
+    "n4": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    }
+  },
+  "by_type": [
+    {
+      "message_type": "to_device.t01",
+      "levels": {
+        "n0": {
+          "applicable": 172,
+          "passed": 172,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 172,
+          "passed": 172,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 174,
+          "passed": 173,
+          "percent": 99.42528735632185
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.t02",
+      "levels": {
+        "n0": {
+          "applicable": 1810,
+          "passed": 1810,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 1810,
+          "passed": 1810,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 1810,
+          "passed": 1810,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.t03",
+      "levels": {
+        "n0": {
+          "applicable": 190,
+          "passed": 190,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 190,
+          "passed": 190,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 190,
+          "passed": 190,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.t04",
+      "levels": {
+        "n0": {
+          "applicable": 76,
+          "passed": 76,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 76,
+          "passed": 76,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 78,
+          "passed": 76,
+          "percent": 97.43589743589743
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    }
+  ],
+  "state_deviations": [
+    {
+      "exchange": 1125,
+      "message_type": "to_device.t04",
+      "state": "s4",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 1126,
+      "message_type": "to_device.t01",
+      "state": "s4",
+      "kind": "unexpected_type"
+    },
+    {
+      "exchange": 2251,
+      "message_type": "to_device.t04",
+      "state": "s4",
+      "kind": "unexpected_type"
+    }
+  ],
+  "request_keyed": {
+    "seed": 42,
+    "total": {
+      "applicable": 2248,
+      "passed": 2248,
+      "percent": 100.0
+    },
+    "by_type": [
+      {
+        "message_type": "to_device.t01",
+        "score": {
+          "applicable": 172,
+          "passed": 172,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.t02",
+        "score": {
+          "applicable": 1810,
+          "passed": 1810,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.t03",
+        "score": {
+          "applicable": 190,
+          "passed": 190,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.t04",
+        "score": {
+          "applicable": 76,
+          "passed": 76,
+          "percent": 100.0
+        }
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "message_type": "from_device.t01",
+      "field": "field_00",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..92]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..178]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..176]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..276]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..306]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..90]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..135]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..196]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..238]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..110]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..143]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..83]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..74]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..146]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..266]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..77]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..93]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..122]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..115]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..69]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..315]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..147]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..51]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..265]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..264]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..129]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..158]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..200]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..131]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..111]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..72]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..60]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..88]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..85]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..50]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..120]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..58]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..335]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..252]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..324]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..277]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..52]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..263]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..248]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..87]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..337]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..55]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..54]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..295]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..294]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..53]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..67]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..273]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..359]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..181]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..56]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..251]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..258]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..242]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..123]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..184]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..66]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..407]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..404]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..61]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..62]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..275]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..68]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..70]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..63]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..327]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..283]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..65]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..301]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..299]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..308]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..286]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..610]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..544]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..355]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..243]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..116]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..141]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..104]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..95]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..73]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..75]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..171]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..102]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..91]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..80]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..133]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..118]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..239]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..64]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..287]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..262]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..84]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..71]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..406]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..403]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..182]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..317]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..536]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..145]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..136]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.t01",
+      "field": "bytes[49..59]",
+      "note": "bytes outside every field compared by equality"
+    }
+  ],
+  "notes": [
+    "N4 not measured: the recording has no unprompted device messages",
+    "N3 not measured: the specification has no write-to-read links"
+  ]
+}

@@ -1,0 +1,14 @@
+[package]
+name = "camera-onvif"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Mantém o simulador fora de qualquer workspace acima dele.
+[workspace]
+
+[dependencies]
+camazotz-sim = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "3c7da7a", features = ["cli", "tls"] }
+camazotz-spec = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "3c7da7a" }
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "macros", "time"] }

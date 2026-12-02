@@ -1,0 +1,27 @@
+Explained 110 of 168 message(s) (65.5%)
+  to_device.key_/onvif/device_service#GetCapabilities: 34
+  to_device.key_/onvif/device_service#GetDeviceInformation: 2
+  from_device.key_200: 24
+  to_device.key_/onvif/device_service#GetServices: 2
+  to_device.key_/onvif/device_service#GetSystemDateAndTime: 2
+  to_device.key_/onvif/media_service#GetProfiles: 18
+  to_device.key_/onvif/media_service#GetVideoSources: 4
+  to_device.key_/onvif/media_service#GetStreamUri: 6
+  to_device.key_/onvif/media_service#GetSnapshotUri: 6
+  to_device.key_/onvif/ptz_service#GetStatus: 2
+  to_device.key_/onvif/ptz_service#ContinuousMove: 2
+  to_device.key_/onvif/ptz_service#Stop: 2
+  to_device.key_/onvif/imaging_service: 2
+  from_device.key_400: 2
+  to_device.key_/onvif/device_service#NoSuchMethod: 2
+Unexplained (10 of 58 shown):
+  #1 DeviceToClient 1497 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)
+  #5 DeviceToClient 1497 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)
+  #7 DeviceToClient 1497 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)
+  #9 DeviceToClient 1497 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)
+  #11 DeviceToClient 1443 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)
+  #13 DeviceToClient 1497 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)
+  #15 DeviceToClient 1216 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)
+  #17 DeviceToClient 1497 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)
+  #19 DeviceToClient 4186 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_05, field_07, field_08, field_09, field_10)
+  #21 DeviceToClient 1497 byte(s) 485454502f312e3120323030204f4b0d0a436f6e74656e742d547970653a2061: from_device.key_200: fields outside the rules (field_07, field_08, field_09, field_10)

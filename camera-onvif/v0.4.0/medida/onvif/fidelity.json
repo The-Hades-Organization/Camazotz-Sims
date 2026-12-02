@@ -1,0 +1,625 @@
+{
+  "mode": "simulator",
+  "exchanges": 84,
+  "unpaired": 0,
+  "unclassified": 0,
+  "total": {
+    "n0": {
+      "applicable": 84,
+      "passed": 84,
+      "percent": 100.0
+    },
+    "n1": {
+      "applicable": 84,
+      "passed": 84,
+      "percent": 100.0
+    },
+    "n2": {
+      "applicable": 84,
+      "passed": 84,
+      "percent": 100.0
+    },
+    "n3": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    },
+    "n4": {
+      "applicable": 0,
+      "passed": 0,
+      "percent": null
+    }
+  },
+  "by_type": [
+    {
+      "message_type": "to_device.key_/onvif/device_service#GetCapabilities",
+      "levels": {
+        "n0": {
+          "applicable": 34,
+          "passed": 34,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 34,
+          "passed": 34,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 34,
+          "passed": 34,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/device_service#GetDeviceInformation",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/device_service#GetServices",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/device_service#GetSystemDateAndTime",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/device_service#NoSuchMethod",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/imaging_service",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/media_service#GetProfiles",
+      "levels": {
+        "n0": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/media_service#GetSnapshotUri",
+      "levels": {
+        "n0": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/media_service#GetStreamUri",
+      "levels": {
+        "n0": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/media_service#GetVideoSources",
+      "levels": {
+        "n0": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/ptz_service#ContinuousMove",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/ptz_service#GetStatus",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    },
+    {
+      "message_type": "to_device.key_/onvif/ptz_service#Stop",
+      "levels": {
+        "n0": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n1": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n2": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        },
+        "n3": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        },
+        "n4": {
+          "applicable": 0,
+          "passed": 0,
+          "percent": null
+        }
+      }
+    }
+  ],
+  "request_keyed": {
+    "seed": 42,
+    "total": {
+      "applicable": 84,
+      "passed": 84,
+      "percent": 100.0
+    },
+    "by_type": [
+      {
+        "message_type": "to_device.key_/onvif/device_service#GetCapabilities",
+        "score": {
+          "applicable": 34,
+          "passed": 34,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/device_service#GetDeviceInformation",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/device_service#GetServices",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/device_service#GetSystemDateAndTime",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/device_service#NoSuchMethod",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/imaging_service",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/media_service#GetProfiles",
+        "score": {
+          "applicable": 18,
+          "passed": 18,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/media_service#GetSnapshotUri",
+        "score": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/media_service#GetStreamUri",
+        "score": {
+          "applicable": 6,
+          "passed": 6,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/media_service#GetVideoSources",
+        "score": {
+          "applicable": 4,
+          "passed": 4,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/ptz_service#ContinuousMove",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/ptz_service#GetStatus",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      },
+      {
+        "message_type": "to_device.key_/onvif/ptz_service#Stop",
+        "score": {
+          "applicable": 2,
+          "passed": 2,
+          "percent": 100.0
+        }
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "message_type": "from_device.key_200",
+      "field": "field_01",
+      "note": "volatile field ignored"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..1497]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..650]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..1443]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..1216]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..4186]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..1025]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..633]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..662]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..845]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..402]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..382]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_200",
+      "field": "bytes[245..1551]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_400",
+      "field": "field_01",
+      "note": "unknown field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_400",
+      "field": "bytes[237..569]",
+      "note": "bytes outside every field compared by equality"
+    },
+    {
+      "message_type": "from_device.key_400",
+      "field": "bytes[237..588]",
+      "note": "bytes outside every field compared by equality"
+    }
+  ],
+  "notes": [
+    "N4 not measured: the recording has no unprompted device messages",
+    "N3 not measured: the specification has no write-to-read links"
+  ]
+}
