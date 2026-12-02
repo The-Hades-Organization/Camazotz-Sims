@@ -4,7 +4,7 @@ Simuladores gerados pelo Camazotz, por tipo e versão. Montados por `Camazotz/ta
 
 | Tipo | Versões | Descrição |
 |---|---|---|
-| `controlador-semaforico` | v0.3.0, v0.3.1, v0.3.2, v0.3.3 | Controlador semafórico (o simulador é o controlador e disca para a central). |
+| `controlador-semaforico` | v0.3.0, v0.3.1, v0.3.2, v0.3.3, v0.4.0 | Controlador semafórico (o simulador é o controlador e disca para a central). |
 | `camera-onvif` | v0.3.1, v0.3.2, v0.3.3, v0.4.0 | Câmera IP com ONVIF (SOAP sobre HTTP) e RTSP com autenticação digest. |
 | `placa-microcontrolador` | v0.3.1, v0.3.2, v0.3.3, v0.4.0 | Placa microcontroladora com protocolo serial binário, exposta por ponte TCP. |
 | `tomada-inteligente` | v0.3.1, v0.3.2, v0.3.3, v0.4.0 | Tomada inteligente: JSON ofuscado (XOR autokey) sobre TCP com prefixo de 4 bytes. |
