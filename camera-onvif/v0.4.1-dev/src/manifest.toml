@@ -1,0 +1,21 @@
+id = "target-02"
+description = "reference IP camera simulator, two paths (one with digest authentication), RTSP over TCP interleaved"
+
+[[channel]]
+name = "rtsp"
+role = "server"            # the device listens, the legitimate client connects
+transport = "tcp"
+port = 22554               # address the legitimate client uses (the relay; the reference listens on 22544)
+expected_level = "N3"
+notes = "text framing (RTSP/1.0), digest authentication, interleaved binary RTP frames after PLAY"
+
+[[channel]]
+name = "onvif"
+role = "server"            # the device listens, the legitimate client connects
+transport = "tcp"
+port = 22581               # address the legitimate client uses (the relay; the reference listens on 22580)
+expected_level = "N2"      # local pick for this run: HTTP-framed SOAP with declared body length, digest-less UsernameToken
+notes = "HTTP/1.1 carrying SOAP/XML, WS-UsernameToken in the body, declared Content-Length"
+
+[script]
+actions = ["options", "describe-cam1", "describe-cam2-noauth", "describe-cam2-auth", "describe-missing", "setup", "play", "keepalive", "pause", "teardown", "decode", "get-device-information", "get-capabilities", "get-services", "get-system-date-and-time", "get-profiles", "get-video-sources", "get-stream-uri", "get-snapshot-uri", "ptz-get-status", "ptz-move-stop", "imaging-get-settings", "auth-wrong-password", "unknown-method"]

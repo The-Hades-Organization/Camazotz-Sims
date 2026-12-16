@@ -1,0 +1,20 @@
+[package]
+name = "camera-onvif"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Mantém o simulador fora de qualquer workspace acima dele.
+[workspace]
+
+[dependencies]
+camazotz-sim = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "16233df", features = ["cli", "tls"] }
+camazotz-spec = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "16233df" }
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "macros", "time"] }
+# Eventos ONVIF (ganchos): prova WS-UsernameToken.
+sha1 = "0.10"
+base64 = "0.22"
+# RTSP (ganchos): autenticação Digest e leitura da gravação embutida para o vídeo em laço.
+md-5 = "0.10"
+serde_json = "1"
