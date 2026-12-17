@@ -118,6 +118,22 @@ vídeo, câmera em `127.0.1.10` (portas 80 e 554): cadastro com analítico embar
 caixas do Kafka conferidas sobre o quadro de mesmo horário, saúde estável pelo WebSocket (latência 1 ms, sem perda) e reconexão em cerca de 6 s após
 reiniciar o simulador.
 
+## Leitura de placas embarcada
+
+`src/src/hooks/alpr.rs` acrescenta ao app analítico um leitor de placas no formato que um coletor de placas consome:
+`/capabilities`, `/captures`, `/captures/{id}` e `/captures/{id}/image`. Cada passagem de veículo pelas regiões
+cadastradas gera um recorte com a leitura da placa e uma imagem JPEG desenhada a partir da cena, em que a placa é
+legível e igual ao texto lido. As placas são fictícias, com prefixo `ZZ`. Parte das passagens sai sem leitura ou com
+confiança baixa. Os recortes ficam num buffer limitado em memória, numa sessão por processo: o `seq` volta a 1 quando
+o simulador reinicia. `/status` responde no formato que o coletor lê, com `clock_synced` e
+`clock_source: ntp`. Rotas, formato e variáveis `CAMERA_ALPR_*` estão em
+[docs/simulador.md](docs/simulador.md#leitor-de-placas-embarcado).
+
+Validação de 17/12/2026, mesmo ambiente local e a mesma câmera em `127.0.1.10`: o coletor de placas descobriu a
+câmera e coletou a cada 30 s. As leituras saíram com padrão `MERCOSUL`, classe, velocidade e região, com a foto do
+veículo e o recorte da placa, e a placa da foto igual à do texto. A detecção pelo Kafka e a saúde pelo WebSocket
+continuaram funcionando.
+
 ## Carga (`carga/`)
 
 `carga/client.mjs HOST PORTA_BASE N SEGUNDOS` faz o que um cliente de eventos ONVIF típico faz: WS-UsernameToken com

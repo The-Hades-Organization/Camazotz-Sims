@@ -14,6 +14,8 @@
 //!   - incidentes: o carro parado no acostamento sai com `stopped_flow` e o da contramão com `wrong_way`, quando a
 //!     região habilita o tipo (ou não lista nenhum); além disso, `CAMERA_ANALYTIC_INCIDENT_EVERY_MS` marca um veículo
 //!     presente por alguns segundos;
+//! - serve o leitor de placas embarcado (`/capabilities`, `/captures`, `/captures/{id}` e `/captures/{id}/image`):
+//!   um recorte por passagem de veículo pelas regiões, com a leitura da placa e a imagem (ver `alpr.rs`);
 //! - com `CAMERA_ANALYTIC_STATE_DIR`, grava configuração, regiões e produtor de cada instância em
 //!   `<dir>/analytic-<instância>.json` a cada escrita e os carrega na partida: o vínculo sobrevive a um reinício.
 //!
@@ -49,6 +51,7 @@ use rskafka::client::{Client, ClientBuilder};
 use rskafka::record::Record;
 use serde_json::{Map, Value, json};
 
+use crate::hooks::alpr::{self, AlprSettings, Captures};
 use crate::hooks::scene::{Scene, SceneSettings, Vehicle};
 
 const DEFAULT_APP: &str = "traffic_analytics";
@@ -148,6 +151,8 @@ struct Device {
     next_incident: HashMap<String, Instant>,
     last_metric: Option<SystemTime>,
     rng: u64,
+    /// Recortes do leitor de placas: sessão do processo, não persistem.
+    captures: Captures,
 }
 
 impl Device {
@@ -182,6 +187,7 @@ impl Device {
             next_incident: HashMap::new(),
             last_metric: None,
             rng: seed(instance) | 1,
+            captures: Captures::new(instance, epoch_now()),
         }
     }
 
@@ -431,6 +437,22 @@ fn scene_dump(instance: usize, t: f64) -> Value {
     json!({"frame_id": (t * 1000.0).round() / 1000.0, "width": settings.width, "height": settings.height, "vehicles": vehicles})
 }
 
+fn epoch_now() -> f64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs_f64()
+}
+
+fn source_of(device: &Device) -> String {
+    device
+        .config
+        .get("source_id")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned()
+}
+
 fn state_path(settings: &Settings, instance: usize) -> Option<PathBuf> {
     Some(settings.state_dir.as_ref()?.join(format!("analytic-{instance}.json")))
 }
@@ -450,7 +472,7 @@ fn seed(instance: usize) -> u64 {
     hasher.finish()
 }
 
-fn region_enabled(region: &Value) -> bool {
+pub(crate) fn region_enabled(region: &Value) -> bool {
     match region.get("enabled") {
         Some(Value::Bool(enabled)) => *enabled,
         Some(Value::Number(number)) => number.as_i64() != Some(0),
@@ -458,7 +480,7 @@ fn region_enabled(region: &Value) -> bool {
     }
 }
 
-fn polygon(region: &Value) -> Option<Vec<(f64, f64)>> {
+pub(crate) fn polygon(region: &Value) -> Option<Vec<(f64, f64)>> {
     let points: Vec<(f64, f64)> = region
         .get("percent_points")?
         .as_array()?
@@ -472,7 +494,7 @@ fn polygon(region: &Value) -> Option<Vec<(f64, f64)>> {
 }
 
 /// Ponto dentro do polígono (paridade de cruzamentos).
-fn contains(polygon: &[(f64, f64)], x: f64, y: f64) -> bool {
+pub(crate) fn contains(polygon: &[(f64, f64)], x: f64, y: f64) -> bool {
     let mut inside = false;
     let mut previous = polygon[polygon.len() - 1];
     for &current in polygon {
@@ -485,7 +507,7 @@ fn contains(polygon: &[(f64, f64)], x: f64, y: f64) -> bool {
     inside
 }
 
-fn strings(value: Option<&Value>) -> Vec<String> {
+pub(crate) fn strings(value: Option<&Value>) -> Vec<String> {
     value
         .and_then(Value::as_array)
         .map(|items| items.iter().filter_map(Value::as_str).map(str::to_owned).collect())
@@ -570,6 +592,14 @@ impl Analytic {
             return Some(reply("Unauthorized", unauthorized()));
         }
         let instance = call.instance.unwrap_or(0);
+        if let Some(capture_id) = request
+            .path
+            .strip_prefix(base.as_str())
+            .and_then(|route| route.strip_prefix("/captures/"))
+            .and_then(|rest| rest.trim_end_matches('/').strip_suffix("/image"))
+        {
+            return Some(self.capture_image(instance, capture_id, &request));
+        }
         let mut devices = lock(&self.devices);
         let device = devices
             .entry(instance)
@@ -595,10 +625,63 @@ impl Analytic {
         Some(reply(name, bytes))
     }
 
+    /// `GET /captures/{id}/image`: copia o recorte sob o lock e desenha fora dele (o desenho leva dezenas de ms).
+    fn capture_image(&self, instance: usize, capture_id: &str, request: &Request<'_>) -> HookReply {
+        let found = {
+            let mut devices = lock(&self.devices);
+            let device = devices
+                .entry(instance)
+                .or_insert_with(|| Device::restored(&self.settings, instance));
+            let session = device.captures.session.clone();
+            let wanted = request.query("session").filter(|wanted| !wanted.is_empty());
+            match device.captures.find(capture_id) {
+                Some(capture) if wanted.is_none_or(|wanted| wanted == session) => Ok((session, capture.clone())),
+                _ => Err(device.captures.not_found(capture_id)),
+            }
+        };
+        match found {
+            Ok((session, capture)) => match alpr::image(AlprSettings::get(), instance, &capture) {
+                Ok(jpeg) => reply("AlprImage", alpr::image_reply(&session, capture.seq, &jpeg)),
+                Err(failure) => reply(
+                    "AlprImageError",
+                    respond(
+                        500,
+                        "Internal Server Error",
+                        "application/json",
+                        &json!({"detail": failure}).to_string(),
+                    ),
+                ),
+            },
+            Err(bytes) => reply("AlprNotFound", bytes),
+        }
+    }
+
     fn app_route(&self, device: &mut Device, request: &Request<'_>, route: &str) -> (&'static str, Vec<u8>) {
         let route = route.trim_end_matches('/');
         let body = || serde_json::from_str::<Value>(request.body.trim()).ok();
+        let alpr_settings = AlprSettings::get();
+        // As passagens até agora valem com as regiões de antes: processa a cena antes de qualquer mudança nelas.
+        if request.method != "GET" && route.starts_with("/regions") {
+            device.captures.advance(alpr_settings, &device.regions, epoch_now());
+        }
         match (request.method, route) {
+            ("GET", "/capabilities") => ("AnalyticCapabilities", ok_json(&alpr::capabilities(alpr_settings))),
+            ("GET", "/captures") => {
+                device.captures.advance(alpr_settings, &device.regions, epoch_now());
+                let source = source_of(device);
+                device.captures.list(alpr_settings, request, &source)
+            }
+            ("GET", route) if route.starts_with("/captures/") => {
+                device.captures.advance(alpr_settings, &device.regions, epoch_now());
+                let capture_id = &route["/captures/".len()..];
+                match device.captures.find(capture_id) {
+                    Some(capture) => (
+                        "AlprCapture",
+                        ok_json(&device.captures.item(capture, &source_of(device))),
+                    ),
+                    None => ("AlprNotFound", device.captures.not_found(capture_id)),
+                }
+            }
             ("GET", "/config") => ("AnalyticConfig", ok_json(&device.config_view())),
             ("PUT" | "POST", "/config") => {
                 let Some(Value::Object(changes)) = body() else {
@@ -665,13 +748,43 @@ impl Analytic {
                 ("AnalyticProducerWrite", ok_json(&json!({"enabled": device.producer})))
             }
             ("GET", "/status") => {
+                device.captures.advance(alpr_settings, &device.regions, epoch_now());
                 let last = device
                     .last_metric
                     .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
                     .map(|since| json!(since.as_secs()))
                     .unwrap_or(Value::Null);
-                let status =
-                    json!({"status": "running", "producer_enabled": device.producer, "last_metric_time": last});
+                let fps = SceneSettings::get().fps;
+                // `status: ok` é o motor rodando para o coletor de placas; o relógio do simulador é o do host.
+                let status = json!({
+                    "status": "ok",
+                    "reason": Value::Null,
+                    "version": alpr::VERSION,
+                    "problems": [],
+                    "engine_running": true,
+                    "clock_synced": true,
+                    "clock_source": "ntp",
+                    "analytic": {
+                        "detection_ms": 40,
+                        "detector_fps": fps,
+                        "tracker_fps": fps,
+                        "producer_connected": device.producer && device.destination().is_some(),
+                        "controller_connected": Value::Null,
+                        "plate_quality": Value::Null,
+                    },
+                    "hardware": {
+                        "cpu_percent": 35,
+                        "app_cpu_percent": 12,
+                        "mem_available_mb": 420,
+                        "mem_total_mb": 936,
+                        "app_mem_mb": 241,
+                        "flash_free_mb": 1272,
+                        "sd_free_mb": 53717,
+                    },
+                    "capture": device.captures.status(alpr_settings),
+                    "producer_enabled": device.producer,
+                    "last_metric_time": last,
+                });
                 ("AnalyticStatus", ok_json(&status))
             }
             // O broker mora no `/config` nesta versão: a rota antiga responde 404, como no app.

@@ -25,7 +25,7 @@ use openh264::OpenH264API;
 use openh264::encoder::{BitRate, Encoder, EncoderConfig, FrameRate, FrameType, IntraFramePeriod, RateControlMode};
 use openh264::formats::YUVSlices;
 
-use crate::hooks::scene::{Class, Part, Scene, SceneSettings, Vehicle, hash, unit};
+use crate::hooks::scene::{Class, Part, PlateView, Scene, SceneSettings, Vehicle, hash, unit};
 
 /// Marcador de quadro intercalado (RFC 2326, 10.12).
 const INTERLEAVED: u8 = b'$';
@@ -350,6 +350,16 @@ pub fn render(scene: &Scene, background: &Frame, t: f64, out: &mut Frame) {
     }
 }
 
+/// O quadro da cena no instante `t` sem o relógio, para o recorte do leitor de placas (`alpr.rs`): `scene` costuma
+/// ser a janela de uma cena em resolução maior (`Scene::window`).
+pub fn render_still(scene: &Scene, t: f64) -> Frame {
+    let mut out = background(scene);
+    for vehicle in scene.vehicles_at(t) {
+        draw_vehicle(scene, &vehicle, &mut out);
+    }
+    out
+}
+
 fn draw_vehicle(scene: &Scene, vehicle: &Vehicle, out: &mut Frame) {
     for face in scene.faces(vehicle) {
         let color = if face.shade == 0.0 {
@@ -360,6 +370,44 @@ fn draw_vehicle(scene: &Scene, vehicle: &Vehicle, out: &mut Frame) {
         out.fill(&face.quad, color);
         if let Some(part) = face.part {
             draw_details(vehicle, part, &face.quad, out);
+        }
+    }
+    if let Some(plate) = scene.plate(vehicle) {
+        draw_plate(&plate, out);
+    }
+}
+
+/// Placa no padrão Mercosul: fundo branco, faixa azul em cima e o texto em preto com a fonte do relógio. Pequena
+/// demais para caber um glifo legível, sai só o retângulo.
+fn draw_plate(plate: &PlateView, out: &mut Frame) {
+    let [x0, y0, x1, y1] = plate.rect;
+    if x1 - x0 < 1.0 || y1 - y0 < 1.0 {
+        return;
+    }
+    out.fill_rect(x0, y0, x1, y1, [236, 236, 232]);
+    let band = y0 + (y1 - y0) * plate.band;
+    out.fill_rect(x0, y0, x1, band, [20, 60, 150]);
+    // Abaixo de 5 pixels por caractere o glifo vira borrão: o vídeo em resolução normal não chega lá.
+    if plate.char_height < 5.0 {
+        return;
+    }
+    let cell = plate.char_height / 7.0;
+    let lines = plate.lines.len() as f64;
+    let spacing = ((y1 - band) - plate.char_height * lines) / (lines + 1.0);
+    for (row, line) in plate.lines.iter().enumerate() {
+        let width = (line.len() as f64 * 6.0 - 1.0) * cell;
+        let left = (x0 + x1) / 2.0 - width / 2.0;
+        let top = band + spacing + row as f64 * (plate.char_height + spacing);
+        for (index, character) in line.chars().enumerate() {
+            for (glyph_row, bits) in glyph(character).iter().enumerate() {
+                for column in 0..5 {
+                    if bits & (0x10 >> column) != 0 {
+                        let x = left + (index as f64 * 6.0 + column as f64) * cell;
+                        let y = top + glyph_row as f64 * cell;
+                        out.fill_rect(x, y, x + cell, y + cell, [16, 16, 18]);
+                    }
+                }
+            }
         }
     }
 }
@@ -412,7 +460,7 @@ fn draw_details(vehicle: &Vehicle, part: Part, face: &[(f64, f64); 4], out: &mut
     }
 }
 
-/// Glifos 5x7 do relógio: uma linha por byte, bit 4 à esquerda.
+/// Glifos 5x7 do relógio e das placas: uma linha por byte, bit 4 à esquerda.
 fn glyph(character: char) -> [u8; 7] {
     match character {
         '0' => [0x0e, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0e],
@@ -428,9 +476,32 @@ fn glyph(character: char) -> [u8; 7] {
         '-' => [0, 0, 0, 0x1f, 0, 0, 0],
         ':' => [0, 0x0c, 0x0c, 0, 0x0c, 0x0c, 0],
         '.' => [0, 0, 0, 0, 0, 0x0c, 0x0c],
-        'U' => [0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0e],
-        'T' => [0x1f, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04],
+        'A' => [0x0e, 0x11, 0x11, 0x1f, 0x11, 0x11, 0x11],
+        'B' => [0x1e, 0x11, 0x11, 0x1e, 0x11, 0x11, 0x1e],
         'C' => [0x0e, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0e],
+        'D' => [0x1c, 0x12, 0x11, 0x11, 0x11, 0x12, 0x1c],
+        'E' => [0x1f, 0x10, 0x10, 0x1e, 0x10, 0x10, 0x1f],
+        'F' => [0x1f, 0x10, 0x10, 0x1e, 0x10, 0x10, 0x10],
+        'G' => [0x0e, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0f],
+        'H' => [0x11, 0x11, 0x11, 0x1f, 0x11, 0x11, 0x11],
+        'I' => [0x0e, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0e],
+        'J' => [0x07, 0x02, 0x02, 0x02, 0x02, 0x12, 0x0c],
+        'K' => [0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11],
+        'L' => [0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1f],
+        'M' => [0x11, 0x1b, 0x15, 0x15, 0x11, 0x11, 0x11],
+        'N' => [0x11, 0x11, 0x19, 0x15, 0x13, 0x11, 0x11],
+        'O' => [0x0e, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0e],
+        'P' => [0x1e, 0x11, 0x11, 0x1e, 0x10, 0x10, 0x10],
+        'Q' => [0x0e, 0x11, 0x11, 0x11, 0x15, 0x12, 0x0d],
+        'R' => [0x1e, 0x11, 0x11, 0x1e, 0x14, 0x12, 0x11],
+        'S' => [0x0f, 0x10, 0x10, 0x0e, 0x01, 0x01, 0x1e],
+        'T' => [0x1f, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04],
+        'U' => [0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0e],
+        'V' => [0x11, 0x11, 0x11, 0x11, 0x11, 0x0a, 0x04],
+        'W' => [0x11, 0x11, 0x11, 0x15, 0x15, 0x15, 0x0a],
+        'X' => [0x11, 0x11, 0x0a, 0x04, 0x0a, 0x11, 0x11],
+        'Y' => [0x11, 0x11, 0x11, 0x0a, 0x04, 0x04, 0x04],
+        'Z' => [0x1f, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1f],
         _ => [0; 7],
     }
 }

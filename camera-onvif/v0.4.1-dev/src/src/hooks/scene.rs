@@ -257,6 +257,8 @@ pub struct Scene {
     pub median: Option<f64>,
     /// Divisas entre faixas do mesmo sentido (tracejadas).
     pub dividers: Vec<f64>,
+    /// Plano de corte, em metros: fixado na montagem para que a janela do recorte (`window`) corte igual ao quadro.
+    clip: f64,
     lanes: Vec<Lane>,
     /// Fatia de tempo das faixas: longa o bastante para a faixa mais lenta manter `MIN_SPACING`.
     slot: f64,
@@ -301,6 +303,9 @@ impl Scene {
             .collect();
         let slowest = lanes.iter().map(Lane::slowest).fold(f64::MAX, f64::min);
         let slot = SLOT_S.max(MIN_SPACING / (slowest * (1.0 - SLOT_JITTER)));
+        // Metade da distância do chão que cai na base do quadro. A razão foco/(altura − horizonte) não depende da
+        // resolução, então o corte é o mesmo em qualquer escala.
+        let clip = focal * CAMERA_HEIGHT / (height - horizon) * 0.5;
         let median = (inbound_count > 0).then_some(lanes_left + LANE_WIDTH * inbound_count as f64);
         Self {
             seed,
@@ -313,6 +318,7 @@ impl Scene {
             lanes_right: lanes_left + LANE_WIDTH * count as f64,
             median,
             dividers,
+            clip,
             lanes,
             slot,
             density: settings.density,
@@ -330,14 +336,57 @@ impl Scene {
         self.lanes_right + SHOULDER_WIDTH
     }
 
-    /// Distância do chão que cai na base do quadro.
-    pub fn bottom_distance(&self) -> f64 {
-        self.focal * CAMERA_HEIGHT / (self.height - self.horizon)
-    }
-
     /// Plano de corte: o que está mais perto que isto já saiu por baixo do quadro (até o teto de um caminhão).
     pub fn clip_distance(&self) -> f64 {
-        self.bottom_distance() * 0.5
+        self.clip
+    }
+
+    /// A mesma cena vista por uma janela do quadro: a origem vai para (`x`, `y`) e o quadro passa a ter `width` x
+    /// `height` pixels. Veículos, corte e projeção não mudam; serve para desenhar só o recorte de um veículo.
+    pub fn window(&self, x: f64, y: f64, width: f64, height: f64) -> Scene {
+        Scene {
+            center_x: self.center_x - x,
+            horizon: self.horizon - y,
+            width,
+            height,
+            ..self.clone()
+        }
+    }
+
+    /// Placa fictícia e estável do veículo: depende só da instância (pela semente) e do id.
+    pub fn plate_text(&self, id: u64) -> String {
+        plate_text(hash(&[self.seed, 50, id]))
+    }
+
+    /// A placa na face mais próxima do veículo (traseira de quem se afasta, frente de quem vem), em pixels; `None`
+    /// quando a face não está inteira à frente do corte ou quando o veículo não tem placa desse lado (moto vindo).
+    pub fn plate(&self, vehicle: &Vehicle) -> Option<PlateView> {
+        if vehicle.near < self.clip {
+            return None;
+        }
+        // Largura, altura e altura do centro em metros; a moto tem a placa menor, em duas linhas, só atrás.
+        let (width, height, center) = match (vehicle.class, vehicle.facing) {
+            (Class::Motorcycle, true) => return None,
+            (Class::Motorcycle, false) => (0.20, 0.17, 0.75),
+            (Class::Car, _) => (0.40, 0.13, 0.5),
+            (Class::Bus, _) => (0.40, 0.13, 0.7),
+            (Class::Truck, _) => (0.40, 0.13, 0.6),
+        };
+        let (x0, y0) = self.project(vehicle.u - width / 2.0, vehicle.near, center + height / 2.0);
+        let (x1, y1) = self.project(vehicle.u + width / 2.0, vehicle.near, center - height / 2.0);
+        let text = self.plate_text(vehicle.id);
+        let lines = if vehicle.class == Class::Motorcycle {
+            vec![text[..3].to_owned(), text[3..].to_owned()]
+        } else {
+            vec![text]
+        };
+        let char_m = if lines.len() > 1 { 0.055 } else { 0.065 };
+        Some(PlateView {
+            rect: [x0, y0, x1, y1],
+            char_height: char_m * self.focal / vehicle.near,
+            band: 0.18,
+            lines,
+        })
     }
 
     pub fn camera_height(&self) -> f64 {
@@ -613,6 +662,41 @@ impl Scene {
         }
         faces
     }
+}
+
+/// Placa vista no quadro: retângulo em pixels (`x0`, `y0`, `x1`, `y1`), as linhas de texto, a altura do caractere em
+/// pixels e a fração de cima ocupada pela faixa azul.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlateView {
+    pub rect: [f64; 4],
+    pub lines: Vec<String>,
+    pub char_height: f64,
+    pub band: f64,
+}
+
+/// Prefixo de toda placa simulada: fora das séries emitidas até onde se sabe, deixa claro que a placa é fictícia.
+pub const PLATE_PREFIX: &str = "ZZ";
+/// Fração das placas no formato antigo (`ZZA1234`); o resto sai no Mercosul (`ZZA1B23`).
+const OLD_FORMAT_SHARE: f64 = 0.1;
+/// Letras usadas depois do prefixo: sem I, O e Q, que se confundem com 1 e 0 na leitura.
+const PLATE_LETTERS: &[u8] = b"ABCDEFGHJKLMNPRSTUVWXYZ";
+
+/// Texto de placa a partir de um hash: `ZZ` + letra + algarismo + letra + dois algarismos (Mercosul) ou `ZZ` + letra
+/// + quatro algarismos (antigo).
+fn plate_text(key: u64) -> String {
+    let letter = |n: u64| PLATE_LETTERS[(hash(&[key, n]) % PLATE_LETTERS.len() as u64) as usize] as char;
+    let digit = |n: u64| char::from(b'0' + (hash(&[key, n]) % 10) as u8);
+    let mut text = String::from(PLATE_PREFIX);
+    text.push(letter(1));
+    if unit(hash(&[key, 9])) < OLD_FORMAT_SHARE {
+        (2..6).for_each(|n| text.push(digit(n)));
+    } else {
+        text.push(digit(2));
+        text.push(letter(3));
+        text.push(digit(4));
+        text.push(digit(5));
+    }
+    text
 }
 
 /// Parte de um veículo, para o vídeo saber onde vai vidro e lanterna.

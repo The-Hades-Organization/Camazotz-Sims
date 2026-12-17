@@ -12,7 +12,7 @@ Each channel listens on its manifest port on `127.0.0.1`; `--listen <channel>=<a
 
 Edit the hooks file of the channel, named below: `emit simulator` never overwrites it. The matching file in `src/handlers/` is regenerated on every run and has one method per message type:
 
-Hand-written modules the hooks use, each with its environment variables in its header: `src/hooks/scene.rs` (traffic scene), `src/hooks/video.rs` (H.264 video of the scene, served by the `rtsp` hooks), `src/hooks/analytic.rs` (embedded analytics API and Kafka producer) and `src/hooks/event_stream.rs` (event WebSocket), the last two reached from the `onvif` hooks.
+Hand-written modules the hooks use, each with its environment variables in its header: `src/hooks/scene.rs` (traffic scene), `src/hooks/video.rs` (H.264 video of the scene, served by the `rtsp` hooks), `src/hooks/analytic.rs` (embedded analytics API and Kafka producer), `src/hooks/alpr.rs` (embedded plate reader: one capture per vehicle passage, plate read and JPEG image, served through the analytics API) and `src/hooks/event_stream.rs` (event WebSocket); the analytics API and the event WebSocket are reached from the `onvif` hooks.
 
 ### Channel `rtsp` (`src/hooks/rtsp.rs`)
 

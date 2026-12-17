@@ -6,6 +6,7 @@ mod handlers {
     pub mod onvif;
 }
 mod hooks {
+    pub mod alpr;
     pub mod analytic;
     pub mod event_stream;
     pub mod rtsp;
