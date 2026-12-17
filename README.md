@@ -5,7 +5,7 @@ Simuladores gerados pelo Camazotz, por tipo e versão. Montados por `Camazotz/ta
 | Tipo | Versões | Descrição |
 |---|---|---|
 | `controlador-semaforico` | v0.3.0, v0.3.1, v0.3.2, v0.3.3, v0.4.0 | Controlador semafórico (o simulador é o controlador e disca para a central). |
-| `camera-onvif` | v0.3.1, v0.3.2, v0.3.3, v0.4.0, v0.4.1-dev | Câmera IP com ONVIF (SOAP sobre HTTP) e RTSP com autenticação digest. A v0.4.1-dev acrescenta eventos PullPoint e vídeo H.264 contínuo por RTSP, com ONVIF e RTSP na mesma porta; serve de frota para testes de carga de sistemas de gerência de câmeras. |
+| `camera-onvif` | v0.3.1, v0.3.2, v0.3.3, v0.4.0, v0.4.1-dev | Câmera IP com ONVIF (SOAP sobre HTTP) e RTSP com autenticação digest. A v0.4.1-dev acrescenta eventos PullPoint, vídeo H.264 ao vivo de uma via por RTSP, com ONVIF e RTSP na mesma porta, app analítico embarcado que publica as caixas dos veículos no Kafka e o WebSocket de eventos do monitor de saúde; serve de frota para testes de carga de sistemas de gerência de câmeras. |
 | `placa-microcontrolador` | v0.3.1, v0.3.2, v0.3.3, v0.4.0 | Placa microcontroladora com protocolo serial binário, exposta por ponte TCP. |
 | `tomada-inteligente` | v0.3.1, v0.3.2, v0.3.3, v0.4.0 | Tomada inteligente: JSON ofuscado (XOR autokey) sobre TCP com prefixo de 4 bytes. |
 | `lampada-inteligente` | v0.3.1, v0.3.2, v0.3.3, v0.4.0 | Lâmpada inteligente: JSON por linha sobre TCP, com notificações espontâneas. |
