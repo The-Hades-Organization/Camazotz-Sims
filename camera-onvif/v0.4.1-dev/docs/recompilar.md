@@ -59,8 +59,7 @@ A interface completa dos ganchos está em `docs/hooks.md` do repositório do Cam
 cd src && cargo test
 ```
 
-São 50 testes de unidade. Na rodada de 17/12/2026 anterior ao PTZ e à foto eram 34, todos passando
-(`cargo test --release`). Cobrem:
+São 50 testes de unidade, todos passando em 17/12/2026 (`cargo test --release`). Cobrem:
 
 - `hooks/onvif.rs`: durações ISO 8601, operações com qualquer prefixo de namespace, a prova de senha do
   WS-UsernameToken e a troca dos campos do `GetDeviceInformation` com o `Content-Length` acompanhando;

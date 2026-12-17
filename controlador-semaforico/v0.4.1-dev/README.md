@@ -80,15 +80,17 @@ Os erros saem nos envelopes do firmware:
 | 600 | `Usuário sem permissão` | Credencial errada |
 | 831 | `Credencial inválida, tente novamente em alguns instantes` | Por 30 s, depois de 5 erros de credencial seguidos |
 
-Segundo o código dos ganchos, o conector traduz qualquer `statusCode` diferente de 200 para HTTP 406, com o envelope
-original na mensagem.
+O conector traduz qualquer `statusCode` diferente de 200 para HTTP 406, com o envelope original na mensagem (conferido
+em 17/12/2026: `/PowerInfo` volta 406 com `{"message":"Não implementado","statusCode":501}`).
 
 ## Medições
 
 17/12/2026, ambiente local:
 
 - 61 rotas respondidas pela central, todas em até 56 ms;
-- frota de 12 instâncias: 54 MB de RSS e cerca de 0,15% de CPU por instância.
+- frota de 12 instâncias num processo, 60 s com um pedido por segundo para cada controlador (1008 pedidos, nenhum
+  erro): 54 MB de RSS no processo inteiro (cerca de 4,6 MB por instância) e 1,8% de um núcleo (cerca de 0,15% por
+  instância).
 
 ## Desvios da gravação
 
