@@ -8,6 +8,9 @@
 //! para o instante da cena: o horário do vídeo é o mesmo `frame_id` que o analítico publica para aquele quadro.
 //! Uma sessão nova pede um IDR e começa nele.
 //!
+//! O quadro segue o PTZ (`ptz.rs`) no instante dele: a cena é vista pela janela do enquadramento, e o fundo é
+//! redesenhado só quando a posição muda (um por quadro durante o movimento, cerca de 4 ms em 640x360; parado, nada).
+//!
 //! Ajustes por variável de ambiente (opcionais; resolução, fps e cena ficam em `scene.rs`):
 //!
 //! | Variável | Efeito |
@@ -25,6 +28,7 @@ use openh264::OpenH264API;
 use openh264::encoder::{BitRate, Encoder, EncoderConfig, FrameRate, FrameType, IntraFramePeriod, RateControlMode};
 use openh264::formats::YUVSlices;
 
+use crate::hooks::ptz::Ptz;
 use crate::hooks::scene::{Class, Part, PlateView, Scene, SceneSettings, Vehicle, hash, unit};
 
 /// Marcador de quadro intercalado (RFC 2326, 10.12).
@@ -159,10 +163,11 @@ pub struct Frame {
 /// Cor em Y, U, V (BT.601, faixa limitada: o que o decodificador assume sem VUI).
 fn yuv(rgb: [u8; 3]) -> [u8; 3] {
     let [r, g, b] = rgb.map(f64::from);
+    // Os três valores são positivos: somar meio e truncar arredonda como `round`, sem a chamada de biblioteca.
     [
-        (16.0 + (65.738 * r + 129.057 * g + 25.064 * b) / 256.0).round() as u8,
-        (128.0 + (-37.945 * r - 74.494 * g + 112.439 * b) / 256.0).round() as u8,
-        (128.0 + (112.439 * r - 94.154 * g - 18.285 * b) / 256.0).round() as u8,
+        (16.5 + (65.738 * r + 129.057 * g + 25.064 * b) / 256.0) as u8,
+        (128.5 + (-37.945 * r - 74.494 * g + 112.439 * b) / 256.0) as u8,
+        (128.5 + (112.439 * r - 94.154 * g - 18.285 * b) / 256.0) as u8,
     ]
 }
 
@@ -181,21 +186,29 @@ impl Frame {
         Self { width, height, yuv }
     }
 
-    /// Converte RGB (um pixel por posição) em I420, com a crominância pela média de cada bloco 2x2.
+    /// Converte RGB (um pixel por posição) em I420, com a crominância pela média de cada bloco 2x2. Mesma conta de
+    /// [`yuv`], separada por plano: a luminância de cada pixel e a cor só uma vez por bloco (é o que pesa no fundo
+    /// redesenhado a cada quadro durante um movimento do PTZ).
     fn from_rgb(width: usize, height: usize, rgb: &[[f64; 3]]) -> Self {
         let mut frame = Self::blank(width, height);
         let luma = width * height;
-        let chroma_width = width / 2;
-        for (index, pixel) in rgb.iter().enumerate() {
-            frame.yuv[index] = yuv(pixel.map(|c| c.round().clamp(0.0, 255.0) as u8))[0];
+        // Arredonda somando meio e truncando (o mesmo que `round` para valores não negativos): `round` vira chamada
+        // de biblioteca sem SSE4.1 e custava a maior parte do quadro.
+        let byte = |c: f64| f64::from((c.clamp(0.0, 255.0) + 0.5) as u8);
+        for (out, pixel) in frame.yuv[..luma].iter_mut().zip(rgb) {
+            let [r, g, b] = pixel.map(byte);
+            *out = (16.5 + (65.738 * r + 129.057 * g + 25.064 * b) / 256.0) as u8;
         }
+        let chroma_width = width / 2;
+        let (u_plane, v_plane) = frame.yuv[luma..].split_at_mut(luma / 4);
         for cy in 0..height / 2 {
+            let (top, bottom) = (&rgb[2 * cy * width..], &rgb[(2 * cy + 1) * width..]);
             for cx in 0..chroma_width {
-                let at = |dx: usize, dy: usize| rgb[(2 * cy + dy) * width + 2 * cx + dx];
-                let mean = [0, 1, 2].map(|c| (at(0, 0)[c] + at(1, 0)[c] + at(0, 1)[c] + at(1, 1)[c]) / 4.0);
-                let [_, u, v] = yuv(mean.map(|c| c.round().clamp(0.0, 255.0) as u8));
-                frame.yuv[luma + cy * chroma_width + cx] = u;
-                frame.yuv[luma + luma / 4 + cy * chroma_width + cx] = v;
+                let (a, b, c, d) = (top[2 * cx], top[2 * cx + 1], bottom[2 * cx], bottom[2 * cx + 1]);
+                let mean = [0, 1, 2].map(|k| (a[k] + b[k] + c[k] + d[k]) / 4.0);
+                let [_, u, v] = yuv(mean.map(|c| byte(c) as u8));
+                u_plane[cy * chroma_width + cx] = u;
+                v_plane[cy * chroma_width + cx] = v;
             }
         }
         frame
@@ -271,38 +284,54 @@ pub fn background(scene: &Scene) -> Frame {
     let white = [228.0, 228.0, 228.0];
     let yellow = [222.0, 180.0, 40.0];
     let trees = [52.0, 74.0, 50.0];
-    let tree_band = height as f64 * 0.025;
+    // Copas e ruído presos à cena, não ao pixel do quadro: contados a partir do centro e do horizonte e na escala do
+    // foco, então num PTZ (`ptz.rs`) ou num recorte (`Scene::window`) a textura anda e cresce junto com a via. Na
+    // origem, a faixa das copas e a largura de cada copa ficam como antes (2,5% e 3 pixels de 360).
+    let tree_band = scene.focal * 0.025;
+    let crown_width = (scene.focal / 120.0).max(1.0);
+    let anchor_x = scene.center_x.floor() as i64;
+    let anchor_y = scene.horizon.floor() as i64;
+    let (asphalt_left, asphalt_right) = (scene.asphalt_left(), scene.asphalt_right());
     for y in 0..height {
         let row_center = y as f64 + 0.5;
-        for x in 0..width {
-            let noise = (unit(hash(&[x as u64, y as u64, 77])) - 0.5) * 10.0;
-            let pixel = if row_center < scene.horizon {
-                let above = scene.horizon - row_center;
+        let cell_y = (y as i64 - anchor_y) as u64;
+        let row = &mut rgb[y * width..(y + 1) * width];
+        if row_center < scene.horizon {
+            let above = scene.horizon - row_center;
+            let sky = blend(haze, sky_top, (above / scene.horizon).clamp(0.0, 1.0));
+            for (x, pixel) in row.iter_mut().enumerate() {
+                let offset = x as f64 + 0.5 - scene.center_x;
                 // Copas recortadas logo acima do horizonte, de altura variável por coluna.
-                let crown = tree_band * (0.4 + 0.6 * unit(hash(&[x as u64 / 3, 5])));
-                if above < crown {
+                let crown_cell = (offset / crown_width).floor() as i64;
+                let crown = tree_band * (0.4 + 0.6 * unit(hash(&[crown_cell as u64, 5])));
+                *pixel = if above < crown {
+                    let noise = (unit(hash(&[(x as i64 - anchor_x) as u64, cell_y, 77])) - 0.5) * 10.0;
                     trees.map(|c| c + noise * 0.8)
                 } else {
-                    blend(haze, sky_top, (above / scene.horizon).clamp(0.0, 1.0))
-                }
-            } else {
-                let d = scene.focal * scene.camera_height() / (row_center - scene.horizon);
-                let pixel_m = d / scene.focal;
-                let u = (x as f64 + 0.5 - scene.center_x) * pixel_m;
-                let base = if u >= scene.asphalt_left() && u <= scene.asphalt_right() {
-                    let surface = if u < scene.lanes_left || u > scene.lanes_right {
-                        shoulder
-                    } else {
-                        asphalt
-                    };
-                    paint(scene, u, d, pixel_m, surface, white, yellow).map(|c| c + noise * 0.6)
-                } else {
-                    grass.map(|c| c + noise * 1.5)
+                    sky
                 };
-                // Neblina leve: o fundo some no horizonte.
-                blend(base, haze, 1.0 - (-d / 450.0).exp())
+            }
+            continue;
+        }
+        // Distância, tamanho do pixel e neblina dependem só da linha.
+        let d = scene.focal * scene.camera_height() / (row_center - scene.horizon);
+        let pixel_m = d / scene.focal;
+        let fog = 1.0 - (-d / 450.0).exp();
+        for (x, pixel) in row.iter_mut().enumerate() {
+            let noise = (unit(hash(&[(x as i64 - anchor_x) as u64, cell_y, 77])) - 0.5) * 10.0;
+            let u = (x as f64 + 0.5 - scene.center_x) * pixel_m;
+            let base = if u >= asphalt_left && u <= asphalt_right {
+                let surface = if u < scene.lanes_left || u > scene.lanes_right {
+                    shoulder
+                } else {
+                    asphalt
+                };
+                paint(scene, u, d, pixel_m, surface, white, yellow).map(|c| c + noise * 0.6)
+            } else {
+                grass.map(|c| c + noise * 1.5)
             };
-            rgb[y * width + x] = pixel;
+            // Neblina leve: o fundo some no horizonte.
+            *pixel = blend(base, haze, fog);
         }
     }
     Frame::from_rgb(width, height, &rgb)
@@ -356,6 +385,15 @@ pub fn render_still(scene: &Scene, t: f64) -> Frame {
     let mut out = background(scene);
     for vehicle in scene.vehicles_at(t) {
         draw_vehicle(scene, &vehicle, &mut out);
+    }
+    out
+}
+
+/// O quadro que a câmera mostra no instante `t`, como o vídeo (com o relógio, se ligado): a foto (`snapshot.rs`).
+pub fn render_view(scene: &Scene, t: f64) -> Frame {
+    let mut out = render_still(scene, t);
+    if VideoSettings::get().osd {
+        draw_clock(&mut out, t);
     }
     out
 }
@@ -591,6 +629,11 @@ impl Feed {
         let scene = Scene::new(settings, self.instance);
         let base = background(&scene);
         let mut frame = base.clone();
+        // Enquadramento do PTZ (`ptz.rs`): a cena e o fundo da posição do quadro. O fundo só é redesenhado quando a
+        // posição muda (durante o movimento, um por quadro); na origem, volta o fundo guardado.
+        let ptz = Ptz::global();
+        let (width, height) = (scene.width, scene.height);
+        let (mut framing, mut view, mut view_background) = (None, scene.clone(), base.clone());
         let mut encoder = match new_encoder(settings.fps) {
             Ok(encoder) => encoder,
             Err(failure) => {
@@ -623,7 +666,20 @@ impl Feed {
                 }
                 std::mem::take(&mut state.want_idr)
             };
-            render(&scene, &base, index as f64 / fps, &mut frame);
+            let t = index as f64 / fps;
+            let wanted = ptz.framing_at(self.instance, t);
+            if wanted != framing {
+                (view, view_background) = match wanted {
+                    Some(position) => {
+                        let view = ptz.view(&scene, position, width, height);
+                        let painted = background(&view);
+                        (view, painted)
+                    }
+                    None => (scene.clone(), base.clone()),
+                };
+                framing = wanted;
+            }
+            render(&view, &view_background, t, &mut frame);
             if force {
                 encoder.force_intra_frame();
             }

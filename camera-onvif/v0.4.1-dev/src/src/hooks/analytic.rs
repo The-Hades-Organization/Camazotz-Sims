@@ -14,6 +14,7 @@
 //!   - incidentes: o carro parado no acostamento sai com `stopped_flow` e o da contramão com `wrong_way`, quando a
 //!     região habilita o tipo (ou não lista nenhum); além disso, `CAMERA_ANALYTIC_INCIDENT_EVERY_MS` marca um veículo
 //!     presente por alguns segundos;
+//! - com o PTZ (`ptz.rs`) fora do enquadramento de origem, o frame sai sem veículos: as caixas são desse enquadramento;
 //! - serve o leitor de placas embarcado (`/capabilities`, `/captures`, `/captures/{id}` e `/captures/{id}/image`):
 //!   um recorte por passagem de veículo pelas regiões, com a leitura da placa e a imagem (ver `alpr.rs`);
 //! - com `CAMERA_ANALYTIC_STATE_DIR`, grava configuração, regiões e produtor de cada instância em
@@ -52,6 +53,7 @@ use rskafka::record::Record;
 use serde_json::{Map, Value, json};
 
 use crate::hooks::alpr::{self, AlprSettings, Captures};
+use crate::hooks::ptz::Ptz;
 use crate::hooks::scene::{Scene, SceneSettings, Vehicle};
 
 const DEFAULT_APP: &str = "traffic_analytics";
@@ -299,11 +301,16 @@ impl Device {
         let scene_settings = SceneSettings::get();
         let t = scene_settings.frame_time(wall.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs_f64());
         let scene = Scene::new(scene_settings, self.instance);
-        let vehicles: Vec<(Vehicle, [f64; 4])> = scene
-            .vehicles_at(t)
-            .into_iter()
-            .filter_map(|vehicle| scene.percent_box(&vehicle).map(|bbox| (vehicle, bbox)))
-            .collect();
+        // As caixas são do enquadramento de origem: com o PTZ fora dele, o frame sai sem veículos (`ptz.rs`).
+        let vehicles: Vec<(Vehicle, [f64; 4])> = if Ptz::global().analysis_view_at(self.instance, t) {
+            scene
+                .vehicles_at(t)
+                .into_iter()
+                .filter_map(|vehicle| scene.percent_box(&vehicle).map(|bbox| (vehicle, bbox)))
+                .collect()
+        } else {
+            Vec::new()
+        };
         self.incidents.retain(|_, (_, until)| *until > now);
         let regions = self.regions.clone();
         let (mut ids, mut labels, mut bboxes, mut speeds, mut stopped, mut obj_incidents, mut region_incidents) =
@@ -906,9 +913,9 @@ pub(crate) fn unauthorized() -> Vec<u8> {
 pub(crate) struct Request<'a> {
     pub(crate) method: &'a str,
     pub(crate) path: &'a str,
-    query: &'a str,
+    pub(crate) query: &'a str,
     head: &'a str,
-    body: &'a str,
+    pub(crate) body: &'a str,
 }
 
 impl<'a> Request<'a> {
@@ -1275,6 +1282,33 @@ mod tests {
             seen > 0 && heavy > 0 && incidents > 0,
             "seen {seen} heavy {heavy} incidents {incidents}"
         );
+    }
+
+    #[test]
+    fn given_the_ptz_away_from_the_origin_when_framing_then_no_vehicle_is_published() {
+        use crate::hooks::ptz::Command;
+        let settings = settings();
+        let mut device = Device::new(&settings, 41);
+        device.regions.push(json!({
+            "region_id": "low", "percent_points": [[0, 50], [100, 50], [100, 100], [0, 100]]
+        }));
+        let start = 1_797_000_000.0;
+        let move_to = |pan: f64| Command::Absolute {
+            target: [Some(pan), None, None],
+            speed: [1.0; 3],
+        };
+        Ptz::global().command(41, start + 60.0, move_to(15.0));
+        Ptz::global().command(41, start + 120.0, move_to(0.0));
+        let count = |from: f64, to: f64, device: &mut Device| {
+            (0..200u32)
+                .map(|step| SceneSettings::get().frame_time(from + (to - from) * f64::from(step) / 200.0))
+                .map(|t| device.frame(&settings, "cam-41", Instant::now(), at(t)))
+                .map(|frame| frame["regions"].as_array().map_or(0, Vec::len))
+                .sum::<usize>()
+        };
+        assert!(count(start, start + 59.0, &mut device) > 0);
+        assert_eq!(count(start + 61.0, start + 119.0, &mut device), 0);
+        assert!(count(start + 121.0, start + 180.0, &mut device) > 0);
     }
 
     #[test]

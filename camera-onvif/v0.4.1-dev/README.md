@@ -26,6 +26,8 @@ e copiar `target/release/camera-onvif` para `bin/`.
 | Log em escala | Uma linha JSON por mensagem | `--log-detail errors` e `--stats 10` (contagens por janela, com `PullMessagesResponse` por tipo) |
 | RTSP | Replay: o vídeo para depois de ~8 mensagens; CSeq e Session gravados | Servidor RTSP nos ganchos: vídeo em laço sem fim, CSeq ecoado, Session própria, qualquer caminho |
 | Porta | ONVIF e RTSP em portas separadas | Os dois na mesma porta por instância (`--listen onvif=X --listen rtsp=X`) |
+| PTZ | Replay: só `GetStatus`, `ContinuousMove` e `Stop` gravados | PTZ digital nos ganchos: ONVIF e `ptz.cgi` do fabricante sobre o mesmo estado, com presets |
+| Foto | `GetSnapshotUri` aponta para um endereço que o simulador não serve | JPEG do quadro atual em `image.cgi` e `/onvif/snapshot` |
 
 O endereço da assinatura volta com o `Host` do pedido (`http://<host>:<porta>/onvif/subscription/<instância>-<n>`):
 o cliente recebe o mesmo endereço que usou, sem precisar de `PUBLIC_HOST`.
@@ -134,6 +136,29 @@ câmera e coletou a cada 30 s. As leituras saíram com padrão `MERCOSUL`, class
 veículo e o recorte da placa, e a placa da foto igual à do texto. A detecção pelo Kafka e a saúde pelo WebSocket
 continuaram funcionando.
 
+## Foto JPEG e PTZ
+
+`src/src/hooks/snapshot.rs` serve a foto do quadro atual em `/axis-cgi/jpg/image.cgi` (Digest, com `resolution` e
+`compression`) e em `/onvif/snapshot`, o endereço que o `GetSnapshotUri` devolve, com o `Host` que o cliente usou.
+
+`src/src/hooks/ptz.rs` dá a cada câmera um PTZ digital, com dois caminhos para o mesmo estado:
+
+- o `ptz.cgi` do fabricante (`/axis-cgi/com/ptz.cgi`): movimento absoluto, relativo e contínuo, `query=position`,
+  presets, `204` para comando aceito e `400` para pedido sem comando reconhecido;
+- o serviço PTZ do ONVIF: `AbsoluteMove`, `RelativeMove`, `ContinuousMove`, `Stop`, `GetStatus`, presets,
+  `GetConfigurations` e `GetNodes`.
+
+O vídeo e a foto seguem o enquadramento do PTZ. O analítico e o leitor de placas só publicam com a câmera na posição
+de origem. Com `CAMERA_ANALYTIC_STATE_DIR`, os presets persistem em `ptz-<instância>.json`; a posição não persiste
+entre reinícios. As variáveis `CAMERA_PTZ*` e `CAMERA_SNAPSHOT*` estão em
+[docs/simulador.md](docs/simulador.md#ptz).
+
+Validação de 17/12/2026, mesmo ambiente local: pelo sistema de gerência, foto e miniatura responderam 200 `image/jpeg`
+em cerca de 50 ms; a foto direta em 1280x720 levou de 31 a 35 ms; as operações PTZ responderam em 1,4 a 6 ms.
+
+O simulador segue a norma ONVIF no sentido do tilt: um cliente que mande tilt para cima como `y=-1` vê a imagem
+descer (ver [docs/problemas.md](docs/problemas.md)).
+
 ## Carga (`carga/`)
 
 `carga/client.mjs HOST PORTA_BASE N SEGUNDOS` faz o que um cliente de eventos ONVIF típico faz: WS-UsernameToken com
@@ -157,5 +182,6 @@ e o cliente precisa assinar de novo, como numa câmera estrita. O padrão é a c
 
 ## Fidelidade
 
-Device, Media, PTZ e Imaging mantêm a fidelidade medida no v0.4.0 (ver `../v0.4.0/medida/`). Os eventos não vêm de
-captura: seguem a especificação do ONVIF Event Service, escritos à mão (nível N5, `behavior` no log).
+Device, Media e Imaging mantêm a fidelidade medida no v0.4.0 (ver `../v0.4.0/medida/`). Os eventos não vêm de
+captura: seguem a especificação do ONVIF Event Service, escritos à mão (nível N5, `behavior` no log). O PTZ e a foto
+também são escritos à mão nos ganchos e não foram medidos contra a captura.

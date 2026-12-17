@@ -353,6 +353,19 @@ impl Scene {
         }
     }
 
+    /// A mesma cena num sensor `factor` vezes maior: horizonte, foco e centro acompanham a resolução, e o corte (em
+    /// metros) não muda. Com `window`, dá o enquadramento do PTZ digital (`ptz.rs`).
+    pub fn scaled(&self, factor: f64) -> Scene {
+        Scene {
+            width: self.width * factor,
+            height: self.height * factor,
+            horizon: self.horizon * factor,
+            focal: self.focal * factor,
+            center_x: self.center_x * factor,
+            ..self.clone()
+        }
+    }
+
     /// Placa fictícia e estável do veículo: depende só da instância (pela semente) e do id.
     pub fn plate_text(&self, id: u64) -> String {
         plate_text(hash(&[self.seed, 50, id]))

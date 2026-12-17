@@ -12,6 +12,8 @@
 //! - **Cálculo preguiçoso.** A cena é amostrada na grade de quadros de vídeo só quando alguém consulta a câmera (ou
 //!   muda as regiões), desde o último quadro processado. Um intervalo maior que `CAMERA_ALPR_CATCHUP_S` é pulado: o
 //!   que passou antes disso não vira recorte. O resultado não depende de quando se consulta.
+//! - **PTZ.** Os recortes são do enquadramento de origem: enquanto o PTZ (`ptz.rs`) está fora dele, nenhuma passagem
+//!   abre, e as abertas fecham pela saída com o melhor quadro visto antes de sair.
 //! - **Sessão e `seq`.** A sessão é a do processo, como no app (`<início UTC>-<6 hex>`): muda a cada reinício, e o
 //!   `seq` recomeça em 1. Nada disto persiste em `CAMERA_ANALYTIC_STATE_DIR`: o app real também troca de sessão ao
 //!   reiniciar, e o coletor trata a troca (cursor volta a 0). `seq` é a ordem de fechamento da passagem.
@@ -52,6 +54,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::{Value, json};
 
 use crate::hooks::analytic::{Request, contains, polygon, region_enabled, respond, strings};
+use crate::hooks::ptz::Ptz;
 use crate::hooks::scene::{Class, PlateView, Scene, SceneSettings, Vehicle, hash, unit};
 use crate::hooks::video::{Frame, render_still};
 
@@ -348,6 +351,13 @@ impl Captures {
     }
 
     fn step(&mut self, settings: &AlprSettings, scene: &Scene, sensor: &Scene, zones: &[Zone], t: f64) {
+        // Com o PTZ fora do enquadramento de origem, o leitor não vê as regiões: nenhuma passagem abre, e as abertas
+        // fecham pela saída (o recorte é do último quadro visto na origem, o mesmo que o vídeo mostrou).
+        let zones = if Ptz::global().analysis_view_at(self.instance, t) {
+            zones
+        } else {
+            &[]
+        };
         let mut seen = HashSet::new();
         let mut closing: Vec<(u64, Option<f64>)> = Vec::new();
         for vehicle in scene.vehicles_at(t) {
@@ -617,7 +627,7 @@ pub fn image(settings: &AlprSettings, instance: usize, capture: &Capture) -> Res
 }
 
 /// I420 (BT.601, faixa limitada) para RGB e JPEG.
-fn jpeg(frame: &Frame, quality: u8) -> Result<Vec<u8>, String> {
+pub(crate) fn jpeg(frame: &Frame, quality: u8) -> Result<Vec<u8>, String> {
     let (width, height) = (frame.width, frame.height);
     let luma = width * height;
     let chroma_width = width / 2;
@@ -811,6 +821,31 @@ mod tests {
         assert!(texts.len() > 390, "too many repeated plates");
         assert!(mercosul > old && old > 0, "mercosul {mercosul} old {old}");
         assert!((0..50u64).any(|id| scene.plate_text(id) != other.plate_text(id)));
+    }
+
+    #[test]
+    fn no_capture_is_taken_while_the_ptz_is_away_from_the_analysis_framing() {
+        use crate::hooks::ptz::Command;
+        let settings = settings();
+        let ptz = Ptz::global();
+        let away = |target: f64| Command::Absolute {
+            target: [Some(target), None, None],
+            speed: [1.0; 3],
+        };
+        // Instância só deste teste: sai da origem em 60 s e volta em 120 s (90 graus/s, chega em décimos).
+        ptz.command(42, START + 60.0, away(20.0));
+        ptz.command(42, START + 120.0, away(0.0));
+        let mut captures = Captures::new(42, START);
+        captures.advance(&settings, &[band("low", 55.0, 95.0)], START + 240.0);
+        let during: Vec<f64> = captures
+            .buffer
+            .iter()
+            .map(|capture| capture.at)
+            .filter(|at| *at > START + 60.0 && *at < START + 120.5)
+            .collect();
+        assert!(during.is_empty(), "captures while away: {during:?}");
+        assert!(captures.buffer.iter().any(|capture| capture.at < START + 60.0));
+        assert!(captures.buffer.iter().any(|capture| capture.at > START + 121.0));
     }
 
     #[test]

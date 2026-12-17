@@ -12,7 +12,7 @@ Each channel listens on its manifest port on `127.0.0.1`; `--listen <channel>=<a
 
 Edit the hooks file of the channel, named below: `emit simulator` never overwrites it. The matching file in `src/handlers/` is regenerated on every run and has one method per message type:
 
-Hand-written modules the hooks use, each with its environment variables in its header: `src/hooks/scene.rs` (traffic scene), `src/hooks/video.rs` (H.264 video of the scene, served by the `rtsp` hooks), `src/hooks/analytic.rs` (embedded analytics API and Kafka producer), `src/hooks/alpr.rs` (embedded plate reader: one capture per vehicle passage, plate read and JPEG image, served through the analytics API) and `src/hooks/event_stream.rs` (event WebSocket); the analytics API and the event WebSocket are reached from the `onvif` hooks.
+Hand-written modules the hooks use, each with its environment variables in its header: `src/hooks/scene.rs` (traffic scene), `src/hooks/video.rs` (H.264 video of the scene, served by the `rtsp` hooks), `src/hooks/analytic.rs` (embedded analytics API and Kafka producer), `src/hooks/alpr.rs` (embedded plate reader: one capture per vehicle passage, plate read and JPEG image, served through the analytics API), `src/hooks/event_stream.rs` (event WebSocket), `src/hooks/ptz.rs` (digital PTZ: position, moves, presets, the vendor `ptz.cgi` and the framing the video and the snapshot show) and `src/hooks/snapshot.rs` (JPEG snapshot of the current frame, vendor `image.cgi` and ONVIF snapshot URI); the analytics API, the event WebSocket, the PTZ service and the snapshot routes are reached from the `onvif` hooks.
 
 ### Channel `rtsp` (`src/hooks/rtsp.rs`)
 
