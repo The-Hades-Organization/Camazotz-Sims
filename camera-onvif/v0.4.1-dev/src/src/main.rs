@@ -6,8 +6,12 @@ mod handlers {
     pub mod onvif;
 }
 mod hooks {
+    pub mod analytic;
+    pub mod event_stream;
     pub mod rtsp;
     pub mod onvif;
+    pub mod scene;
+    pub mod video;
 }
 
 use std::process::ExitCode;

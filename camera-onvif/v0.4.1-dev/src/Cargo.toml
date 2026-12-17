@@ -8,8 +8,8 @@ publish = false
 [workspace]
 
 [dependencies]
-camazotz-sim = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "16233df", features = ["cli", "tls"] }
-camazotz-spec = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "16233df" }
+camazotz-sim = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "5c0112e", features = ["cli", "tls"] }
+camazotz-spec = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "5c0112e" }
 clap = { version = "4", features = ["derive"] }
 tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "macros", "time"] }
 # Eventos ONVIF (ganchos): prova WS-UsernameToken.
@@ -17,4 +17,8 @@ sha1 = "0.10"
 base64 = "0.22"
 # RTSP (ganchos): autenticação Digest e leitura da gravação embutida para o vídeo em laço.
 md-5 = "0.10"
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+# App analítico (ganchos): produtor Kafka em Rust puro, sem librdkafka.
+rskafka = { version = "0.6", default-features = false }
+# Vídeo ao vivo da cena (ganchos): H.264 com o OpenH264 compilado do fonte (cc), sem biblioteca do sistema.
+openh264 = { version = "0.9", default-features = false, features = ["source"] }

@@ -15,6 +15,9 @@
 //! | `CAMERA_ONVIF_EXPIRE` | `1`: assinatura vencida (sem `Renew`) ou desconhecida recebe falha SOAP, como câmera estrita |
 //! | `CAMERA_ONVIF_PASSWORD` | Confere o `PasswordDigest` do WS-UsernameToken; errado recebe `NotAuthorized` |
 //! | `CAMERA_ONVIF_FAULT_EVERY` | A cada N `PullMessages` de uma assinatura, uma falha SOAP (teste de reconexão) |
+//! | `CAMERA_ONVIF_MANUFACTURER` | `Manufacturer` do `GetDeviceInformation` no lugar do gravado |
+//! | `CAMERA_ONVIF_MODEL` | `Model` do `GetDeviceInformation` no lugar do gravado |
+//! | `CAMERA_ONVIF_HARDWARE_ID` | `HardwareId` do `GetDeviceInformation` no lugar do gravado |
 
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -23,10 +26,12 @@ use std::time::{Duration, SystemTime};
 
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64;
-use camazotz_sim::{Call, HookReply};
+use camazotz_sim::{Call, HookReply, ReplyEdit};
 use sha1::{Digest, Sha1};
 
 use crate::handlers::onvif::Handlers;
+use crate::hooks::analytic::Analytic;
+use crate::hooks::event_stream::EventStream;
 
 /// Validade padrão da assinatura quando o pedido não traz `InitialTerminationTime`.
 const DEFAULT_TTL: Duration = Duration::from_secs(60);
@@ -53,6 +58,8 @@ struct Settings {
     expire: bool,
     password: Option<String>,
     fault_every: Option<u64>,
+    /// Elementos do `GetDeviceInformation` trocados: (nome local, valor).
+    identity: Vec<(&'static str, String)>,
 }
 
 impl Settings {
@@ -73,6 +80,17 @@ impl Settings {
                 .ok()
                 .and_then(|value| value.parse().ok())
                 .filter(|every| *every > 0),
+            identity: [
+                ("Manufacturer", "CAMERA_ONVIF_MANUFACTURER"),
+                ("Model", "CAMERA_ONVIF_MODEL"),
+                ("HardwareId", "CAMERA_ONVIF_HARDWARE_ID"),
+            ]
+            .into_iter()
+            .filter_map(|(element, name)| {
+                let value = std::env::var(name).ok().filter(|value| !value.trim().is_empty())?;
+                Some((element, value))
+            })
+            .collect(),
         }
     }
 }
@@ -92,6 +110,8 @@ pub struct Behavior {
     settings: Settings,
     subscriptions: Mutex<HashMap<Key, Subscription>>,
     next_id: AtomicU64,
+    analytic: Analytic,
+    event_stream: EventStream,
 }
 
 impl Default for Behavior {
@@ -100,12 +120,31 @@ impl Default for Behavior {
             settings: Settings::from_env(),
             subscriptions: Mutex::new(HashMap::new()),
             next_id: AtomicU64::new(1),
+            analytic: Analytic::default(),
+            event_stream: EventStream::default(),
         }
     }
 }
 
 impl Handlers for Behavior {
+    fn to_device_key_onvif_device_service_getdeviceinformation_respond(&self, call: &Call<'_>, edit: &mut ReplyEdit) {
+        if self.settings.identity.is_empty() {
+            return;
+        }
+        if let Some(bytes) = rewrite_elements(call.draft, &self.settings.identity) {
+            edit.replace_all(bytes);
+        }
+    }
+
     fn answer_unknown(&self, call: &Call<'_>) -> Option<HookReply> {
+        // A API do app analítico e a do fabricante não são ONVIF: têm caminho próprio.
+        // O fluxo de eventos por WebSocket vem antes: as rotas dele também ficam sob `/axis-cgi/`.
+        if let Some(reply) = self.event_stream.answer(call) {
+            return Some(reply);
+        }
+        if let Some(reply) = self.analytic.answer(call) {
+            return Some(reply);
+        }
         let request = HttpRequest::parse(call.request)?;
         let operation = request.operation()?;
         let instance = call.instance.unwrap_or(0);
@@ -330,6 +369,35 @@ fn envelope(action: &str, body: &str) -> String {
     )
 }
 
+/// Troca o texto dos elementos `(nome local, valor)` no corpo da resposta HTTP e refaz o `Content-Length`.
+fn rewrite_elements(response: &[u8], values: &[(&str, String)]) -> Option<Vec<u8>> {
+    let text = std::str::from_utf8(response).ok()?;
+    let (head, body) = text.split_once("\r\n\r\n")?;
+    let mut body = body.to_owned();
+    for (name, value) in values {
+        let Some(start) = find_element(&body, name) else {
+            continue;
+        };
+        let Some(open) = body[start..].find('>').map(|end| start + end + 1) else {
+            continue;
+        };
+        let Some(close) = body[open..].find('<').map(|end| open + end) else {
+            continue;
+        };
+        body.replace_range(open..close, value);
+    }
+    let head: Vec<String> = head
+        .lines()
+        .map(|line| match line.split_once(':') {
+            Some((key, _)) if key.trim().eq_ignore_ascii_case("content-length") => {
+                format!("{}: {}", key.trim(), body.len())
+            }
+            _ => line.to_owned(),
+        })
+        .collect();
+    Some(format!("{}\r\n\r\n{body}", head.join("\r\n")).into_bytes())
+}
+
 fn http(status: u16, reason: &str, body: &str) -> Vec<u8> {
     format!(
         "HTTP/1.1 {status} {reason}\r\nContent-Type: application/soap+xml; charset=utf-8\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n{body}",
@@ -474,6 +542,17 @@ fn utc(time: SystemTime) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn device_information_elements_are_rewritten_and_the_length_follows() {
+        let body = "<s:Body><tds:GetDeviceInformationResponse><tds:Manufacturer>onvif-go</tds:Manufacturer><tds:HardwareId>x</tds:HardwareId></tds:GetDeviceInformationResponse></s:Body>";
+        let raw = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{body}", body.len());
+        let values = vec![("Manufacturer", "AXIS".to_owned()), ("HardwareId", "A01".to_owned())];
+        let out = String::from_utf8(rewrite_elements(raw.as_bytes(), &values).unwrap()).unwrap();
+        let (head, body) = out.split_once("\r\n\r\n").unwrap();
+        assert!(body.contains("<tds:Manufacturer>AXIS</tds:Manufacturer>") && body.contains(">A01<"));
+        assert!(head.contains(&format!("Content-Length: {}", body.len())));
+    }
 
     #[test]
     fn durations() {

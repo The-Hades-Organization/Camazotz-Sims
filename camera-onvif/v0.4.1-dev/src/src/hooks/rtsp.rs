@@ -3,7 +3,11 @@
 //! Servidor RTSP completo no gancho, com vídeo H.264 contínuo por RTP intercalado no TCP (RFC 2326, seção 10.12).
 //! O replay da gravação não serve aqui: CSeq, Session e o fluxo RTP mudam a cada conexão, e o vídeo gravado acaba
 //! depois de poucos segundos. Então todo pedido é respondido aqui (`respond_other`, o método do TEARDOWN e
-//! `answer_unknown`), e o `PLAY` liga um fluxo de mídia ([`DeviceStream`]) que repete em laço o trecho de vídeo gravado:
+//! `answer_unknown`), e o `PLAY` liga um fluxo de mídia ([`DeviceStream`]).
+//!
+//! O vídeo padrão é a cena de trânsito ao vivo (`scene.rs`, `video.rs`): desenhada e codificada no processo, um
+//! codificador por instância repartido entre as sessões dela, com os mesmos veículos que o app analítico detecta. O
+//! SDP anuncia o SPS e o PPS desse codificador. Com `CAMERA_RTSP_VIDEO=recorded`, volta o trecho gravado em laço:
 //!
 //! - os pacotes RTP H.264 (PT 96) vêm da própria gravação do canal (`include_str!`), quadros `$` do canal 0;
 //! - o laço começa num access unit com SPS/PPS e IDR e termina antes do próximo SPS, então todo laço decodifica sozinho;
@@ -20,6 +24,7 @@
 //! |---|---|
 //! | `CAMERA_RTSP_PASSWORD` | Exige autenticação Digest (MD5) ou Basic com essa senha (qualquer usuário); sem ela, aceita tudo |
 //! | `CAMERA_RTSP_REALM` | Realm anunciado no `WWW-Authenticate` (padrão `ipcam`) |
+//! | `CAMERA_RTSP_VIDEO` | `recorded`: o trecho gravado em laço no lugar da cena ao vivo (padrão `scene`) |
 
 use std::fmt::Write as _;
 use std::sync::OnceLock;
@@ -32,6 +37,8 @@ use camazotz_sim::{Call, DeviceStream, HookReply, ReplyEdit, StreamCommand, Stre
 use md5::{Digest, Md5};
 
 use crate::handlers::rtsp::Handlers;
+use crate::hooks::scene::SceneSettings;
+use crate::hooks::video::{self, LiveRtp, RtpState};
 
 const RECORDING: &str = include_str!("../../channels/rtsp/recording.jsonl");
 /// Relógio RTP do vídeo (H.264, RFC 6184).
@@ -280,21 +287,40 @@ fn ticks_to_time(ticks: u64) -> Duration {
     Duration::from_nanos(ticks.saturating_mul(1_000_000_000) / CLOCK_HZ)
 }
 
+/// SDP da cena ao vivo: o SPS e o PPS do codificador e a taxa de quadros.
+fn scene_sdp() -> String {
+    let (sps, pps) = video::parameter_sets();
+    format!(
+        "v=0\r\no=- 0 0 IN IP4 127.0.0.1\r\ns=Stream\r\nc=IN IP4 0.0.0.0\r\nt=0 0\r\na=range:npt=now-\r\n\
+         m=video 0 RTP/AVP 96\r\na=control:trackID=0\r\na=rtpmap:96 H264/90000\r\na=framerate:{}\r\n\
+         a=fmtp:96 packetization-mode=1; profile-level-id={}; sprop-parameter-sets={},{}\r\n",
+        SceneSettings::get().fps,
+        video::profile_level_id(sps),
+        BASE64.encode(sps),
+        BASE64.encode(pps)
+    )
+}
+
 /// Configuração lida do ambiente uma vez, na partida.
 struct Settings {
     password: Option<String>,
     realm: String,
+    /// Serve o trecho gravado em laço no lugar da cena ao vivo.
+    recorded: bool,
 }
 
 impl Settings {
     fn get() -> &'static Settings {
         static SETTINGS: OnceLock<Settings> = OnceLock::new();
         SETTINGS.get_or_init(|| Settings {
-            password: std::env::var("CAMERA_RTSP_PASSWORD").ok().filter(|value| !value.is_empty()),
+            password: std::env::var("CAMERA_RTSP_PASSWORD")
+                .ok()
+                .filter(|value| !value.is_empty()),
             realm: std::env::var("CAMERA_RTSP_REALM")
                 .ok()
                 .filter(|value| !value.is_empty())
                 .unwrap_or_else(|| DEFAULT_REALM.to_owned()),
+            recorded: std::env::var("CAMERA_RTSP_VIDEO").is_ok_and(|value| value.trim() == "recorded"),
         })
     }
 }
@@ -453,11 +479,12 @@ impl Behavior {
             );
             return Some(plain(status(401, "Unauthorized", cseq, &challenge, "")));
         }
-        let session_id = request.header("Session").map(|id| id.split(';').next().unwrap_or(id).trim());
+        let session_id = request
+            .header("Session")
+            .map(|id| id.split(';').next().unwrap_or(id).trim());
         let session_header = session_id
             .map(|id| format!("Session: {id};timeout={SESSION_TIMEOUT_S}\r\n"))
             .unwrap_or_default();
-        let clip = Clip::get();
         Some(match request.method {
             "OPTIONS" => plain(status(200, "OK", cseq, &format!("Public: {PUBLIC}\r\n"), "")),
             "DESCRIBE" => {
@@ -467,7 +494,12 @@ impl Behavior {
                     format!("{}/", request.uri)
                 };
                 let headers = format!("Content-Base: {base}\r\nContent-Type: application/sdp\r\n");
-                plain(status(200, "OK", cseq, &headers, &clip.sdp()))
+                let sdp = if settings.recorded {
+                    Clip::get().sdp()
+                } else {
+                    scene_sdp()
+                };
+                plain(status(200, "OK", cseq, &headers, &sdp))
             }
             "SETUP" => self.setup(&request, cseq),
             "PLAY" => {
@@ -475,24 +507,39 @@ impl Behavior {
                     .and_then(RtspSession::from_id)
                     .unwrap_or(RtspSession { ssrc: 0, channel: 0 });
                 let (_, random) = self.next_random();
-                let source = RtpLoop {
-                    clip,
-                    index: 0,
-                    laps: 0,
-                    channel: session.channel,
-                    ssrc: session.ssrc,
-                    sequence: random as u16,
-                    timestamp: (random >> 16) as u32,
-                    previous: 0,
-                };
+                let (sequence, timestamp) = (random as u16, (random >> 16) as u32);
                 let track = format!("{}/trackID=0", request.uri.trim_end_matches('/'));
+                let (stream, rtptime) = if settings.recorded {
+                    let source = RtpLoop {
+                        clip: Clip::get(),
+                        index: 0,
+                        laps: 0,
+                        channel: session.channel,
+                        ssrc: session.ssrc,
+                        sequence,
+                        timestamp,
+                        previous: 0,
+                    };
+                    (DeviceStream::new("rtp.h264", source), timestamp)
+                } else {
+                    let rtp = RtpState {
+                        channel: session.channel,
+                        ssrc: session.ssrc,
+                        sequence,
+                        packets: 0,
+                        octets: 0,
+                    };
+                    let source = LiveRtp::new(call.instance.unwrap_or(0), rtp, timestamp);
+                    // O rtptime aponta para o primeiro quadro que a sessão vai receber (o IDR pedido agora).
+                    let rtptime = source.timestamp(video::next_frame_index());
+                    (DeviceStream::new("rtp.h264", source), rtptime)
+                };
                 let headers = format!(
-                    "{session_header}Range: npt=0.000-\r\nRTP-Info: url={track};seq={};rtptime={}\r\n",
-                    source.sequence, source.timestamp
+                    "{session_header}Range: npt=0.000-\r\nRTP-Info: url={track};seq={sequence};rtptime={rtptime}\r\n"
                 );
                 Reply {
                     bytes: status(200, "OK", cseq, &headers, ""),
-                    stream: StreamCommand::Start(DeviceStream::new("rtp.h264", source)),
+                    stream: StreamCommand::Start(stream),
                 }
             }
             "PAUSE" | "TEARDOWN" => Reply {
@@ -633,6 +680,7 @@ mod tests {
         let settings = Settings {
             password: Some("secret".to_owned()),
             realm: "ipcam".to_owned(),
+            recorded: false,
         };
         let ha1 = md5_hex("u:ipcam:secret");
         let ha2 = md5_hex("DESCRIBE:rtsp://h/s");
