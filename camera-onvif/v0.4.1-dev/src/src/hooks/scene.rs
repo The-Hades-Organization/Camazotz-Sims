@@ -89,6 +89,8 @@ const CONFLICT_MARGIN: f64 = 1.0;
 pub const MIN_VISIBLE: f64 = 0.4;
 /// Fração mínima da placa à vista para o leitor tentar ler.
 pub const MIN_PLATE_VISIBLE: f64 = 0.95;
+/// Giro (radianos, cerca de 20°) acima do qual a placa de um veículo da gravação não é desenhada nem lida.
+const MAX_PLATE_TILT: f64 = 0.35;
 /// Teto de amostras por eixo no teste de oclusão da caixa.
 const OCCLUSION_GRID: usize = 96;
 
@@ -297,6 +299,9 @@ pub struct Vehicle {
     pub width: f64,
     pub length: f64,
     pub height: f64,
+    /// Giro do veículo em torno do centro da pegada, em radianos (positivo: a frente vai para a direita do quadro),
+    /// sobre o encaixe de `crossing` e `facing`. Só a gravação do SUMO usa: na via sintética é sempre 0.
+    pub tilt: f64,
 }
 
 /// Sentido de quem anda na transversal.
@@ -760,8 +765,8 @@ impl Scene {
     /// A placa na face mais próxima do veículo (traseira de quem se afasta, frente de quem vem), em pixels; `None`
     /// quando a face não está inteira à frente do corte ou quando o veículo não tem placa desse lado (moto vindo).
     pub fn plate(&self, vehicle: &Vehicle) -> Option<PlateView> {
-        // Na transversal o veículo passa de lado: sem placa à vista.
-        if vehicle.near < self.clip || vehicle.crossing != Crossing::No {
+        // Na transversal o veículo passa de lado: sem placa à vista. Girado demais, a placa fica oblíqua e ilegível.
+        if vehicle.near < self.clip || vehicle.crossing != Crossing::No || vehicle.tilt.abs() > MAX_PLATE_TILT {
             return None;
         }
         // Largura, altura e altura do centro em metros; a moto tem a placa menor, em duas linhas, só atrás.
@@ -772,8 +777,21 @@ impl Scene {
             (Class::Bus, _) => (0.40, 0.13, 0.7),
             (Class::Truck, _) => (0.40, 0.13, 0.6),
         };
-        let (x0, y0) = self.project(vehicle.u - width / 2.0, vehicle.near, center + height / 2.0);
-        let (x1, y1) = self.project(vehicle.u + width / 2.0, vehicle.near, center - height / 2.0);
+        let (left, right) = (
+            vehicle.turned(vehicle.u - width / 2.0, vehicle.near),
+            vehicle.turned(vehicle.u + width / 2.0, vehicle.near),
+        );
+        if left.1.min(right.1) < self.clip {
+            return None;
+        }
+        let corners = [
+            self.project(left.0, left.1, center + height / 2.0),
+            self.project(right.0, right.1, center + height / 2.0),
+            self.project(left.0, left.1, center - height / 2.0),
+            self.project(right.0, right.1, center - height / 2.0),
+        ];
+        let [x0, y0, x1, y1] = bounds(&corners)?;
+        let distance = (left.1 + right.1) / 2.0;
         let text = self.plate_text(vehicle.id);
         let lines = if vehicle.class == Class::Motorcycle {
             vec![text[..3].to_owned(), text[3..].to_owned()]
@@ -783,10 +801,19 @@ impl Scene {
         let char_m = if lines.len() > 1 { 0.055 } else { 0.065 };
         Some(PlateView {
             rect: [x0, y0, x1, y1],
-            char_height: char_m * self.focal / vehicle.near,
+            char_height: char_m * self.focal / distance,
             band: 0.18,
             lines,
         })
+    }
+
+    /// O plano da face onde está a placa (a de perto do veículo, girada com ele).
+    pub fn plate_plane(&self, vehicle: &Vehicle) -> Plane {
+        if vehicle.tilt == 0.0 {
+            return Plane::Depth(vehicle.near);
+        }
+        let (left, right, near, _) = vehicle.footprint();
+        Plane::through(vehicle.turned(left, near), vehicle.turned(right, near))
     }
 
     pub fn camera_height(&self) -> f64 {
@@ -921,6 +948,7 @@ impl Scene {
                 width,
                 length,
                 height,
+                tilt: 0.0,
             });
         }
     }
@@ -1015,6 +1043,7 @@ impl Scene {
                 width,
                 length,
                 height,
+                tilt: 0.0,
             });
         }
     }
@@ -1070,6 +1099,7 @@ impl Scene {
                 width,
                 length,
                 height,
+                tilt: 0.0,
             });
         }
         None
@@ -1114,11 +1144,44 @@ impl Scene {
             width,
             length,
             height,
+            tilt: 0.0,
         })
     }
 
     /// Os oito cantos visíveis de um bloco (a parte atrás do plano de corte não conta), em pixels.
     fn corners(&self, block: &Block) -> Option<[(f64, f64); 8]> {
+        self.turned_corners(block, None)
+    }
+
+    /// Os cantos do bloco no quadro, com o giro do veículo quando há: na ordem (esquerda, direita) × (baixo, cima) ×
+    /// (perto, longe) do referencial do encaixe. Um canto girado atrás do plano de corte fica no plano.
+    fn turned_corners(&self, block: &Block, vehicle: Option<&Vehicle>) -> Option<[(f64, f64); 8]> {
+        if let Some(vehicle) = vehicle.filter(|vehicle| vehicle.tilt != 0.0) {
+            let clip = self.clip_distance();
+            let ground = [
+                vehicle.turned(block.left, block.near),
+                vehicle.turned(block.right, block.near),
+                vehicle.turned(block.left, block.far),
+                vehicle.turned(block.right, block.far),
+            ];
+            if ground.iter().all(|&(_, d)| d <= clip) {
+                return None;
+            }
+            let at = |index: usize, z: f64| {
+                let (u, d) = ground[index];
+                self.project(u, d.max(clip), z)
+            };
+            return Some([
+                at(0, block.bottom),
+                at(1, block.bottom),
+                at(0, block.top),
+                at(1, block.top),
+                at(2, block.bottom),
+                at(3, block.bottom),
+                at(2, block.top),
+                at(3, block.top),
+            ]);
+        }
         let near = block.near.max(self.clip_distance());
         if block.far <= near {
             return None;
@@ -1151,7 +1214,7 @@ impl Scene {
             return None;
         }
         let whole = Some([full[0], full[1], full[2] - full[0], full[3] - full[1]]);
-        let (_, _, _, far) = vehicle.footprint();
+        let (_, far) = vehicle.reach();
         let covers = self.occluders(far, full);
         if covers.is_empty() {
             return whole;
@@ -1208,13 +1271,14 @@ impl Scene {
         if covers.is_empty() {
             return 1.0;
         }
+        let plane = self.plate_plane(vehicle);
         let (columns, rows) = (16u32, 6u32);
         let mut seen = 0u32;
         for row in 0..rows {
             for column in 0..columns {
                 let x = rect[0] + (rect[2] - rect[0]) * (f64::from(column) + 0.5) / f64::from(columns);
                 let y = rect[1] + (rect[3] - rect[1]) * (f64::from(row) + 0.5) / f64::from(rows);
-                if !self.covered(&covers, x, y, vehicle.near) {
+                if !self.covered(&covers, x, y, self.depth_at(plane, x, y)) {
                     seen += 1;
                 }
             }
@@ -1271,12 +1335,17 @@ impl Scene {
             top: solid.top,
         };
         let mut faces = Vec::new();
-        self.box_faces(&block, false, &mut faces);
+        self.box_faces(&block, None, &mut faces);
         faces
     }
 
     /// Lateral visível, teto (quando abaixo da câmera) e face mais próxima de um bloco, nessa ordem.
-    fn box_faces(&self, block: &Block, detail: bool, faces: &mut Vec<Face>) {
+    fn box_faces(&self, block: &Block, vehicle: Option<&Vehicle>, faces: &mut Vec<Face>) {
+        let detail = vehicle.is_some();
+        if let Some(vehicle) = vehicle.filter(|vehicle| vehicle.tilt != 0.0) {
+            self.turned_box_faces(block, vehicle, faces);
+            return;
+        }
         let Some(c) = self.corners(block) else { return };
         // A lateral do lado do eixo da câmera aparece quando o bloco inteiro está para o outro lado.
         let side = if block.left > 0.0 {
@@ -1313,11 +1382,65 @@ impl Scene {
 
     /// Distância (metros à frente) do ponto do plano que cai no pixel (`x`, `y`); infinita se o plano não passa por
     /// ali à frente da câmera.
+    /// As faces de um bloco de veículo girado: as laterais voltadas para a câmera, a de perto (com a parte, para o
+    /// vídeo pôr vidro e lanterna) e o teto.
+    fn turned_box_faces(&self, block: &Block, vehicle: &Vehicle, faces: &mut Vec<Face>) {
+        let Some(c) = self.turned_corners(block, Some(vehicle)) else {
+            return;
+        };
+        let ground = |u: f64, d: f64| vehicle.turned(u, d);
+        let (ln, rn, lf, rf) = (
+            ground(block.left, block.near),
+            ground(block.right, block.near),
+            ground(block.left, block.far),
+            ground(block.right, block.far),
+        );
+        // A face aparece quando a câmera (0, 0) fica do lado de fora dela: o centro do bloco fica do outro lado.
+        let center = ((ln.0 + rf.0) / 2.0, (ln.1 + rf.1) / 2.0);
+        let facing = |p: (f64, f64), q: (f64, f64)| {
+            let side = |point: (f64, f64)| (q.0 - p.0) * (point.1 - p.1) - (q.1 - p.1) * (point.0 - p.0);
+            side((0.0, 0.0)) * side(center) < 0.0
+        };
+        let sides = [
+            ([c[0], c[2], c[6], c[4]], ln, lf, 0.7),
+            ([c[1], c[3], c[7], c[5]], rn, rf, 0.7),
+            ([c[4], c[5], c[7], c[6]], lf, rf, 0.8),
+        ];
+        for (quad, p, q, shade) in sides {
+            if facing(p, q) {
+                faces.push(Face {
+                    quad,
+                    shade,
+                    part: None,
+                    plane: Plane::through(p, q),
+                });
+            }
+        }
+        if block.top < CAMERA_HEIGHT {
+            faces.push(Face {
+                quad: [c[2], c[3], c[7], c[6]],
+                shade: 1.15,
+                part: None,
+                plane: Plane::Height(block.top),
+            });
+        }
+        if facing(ln, rn) {
+            let whole = ln.1.min(rn.1) >= self.clip_distance();
+            faces.push(Face {
+                quad: [c[0], c[1], c[3], c[2]],
+                shade: 0.9,
+                part: whole.then_some(block.part),
+                plane: Plane::through(ln, rn),
+            });
+        }
+    }
+
     pub fn depth_at(&self, plane: Plane, x: f64, y: f64) -> f64 {
         let depth = match plane {
             Plane::Depth(d) => d,
             Plane::Lateral(u) => self.focal * u / (x - self.center_x),
             Plane::Height(z) => self.focal * (CAMERA_HEIGHT - z) / (y - self.horizon),
+            Plane::Vertical { a, b, c } => c / (a * (x - self.center_x) / self.focal + b),
         };
         if depth.is_finite() && depth > 0.0 {
             depth
@@ -1349,7 +1472,7 @@ impl Scene {
             bottom: 0.0,
             top: 0.0,
         };
-        if let Some(c) = self.corners(&footprint) {
+        if let Some(c) = self.turned_corners(&footprint, Some(vehicle)) {
             faces.push(Face {
                 quad: [c[0], c[1], c[5], c[4]],
                 shade: 0.0,
@@ -1358,7 +1481,7 @@ impl Scene {
             });
         }
         for block in &blocks {
-            self.box_faces(block, true, &mut faces);
+            self.box_faces(block, Some(vehicle), &mut faces);
         }
         faces
     }
@@ -1442,9 +1565,48 @@ pub enum Plane {
     Depth(f64),
     Lateral(f64),
     Height(f64),
+    /// Plano vertical qualquer, `a·u + b·d = c`: a face de um veículo girado (`Vehicle::tilt`).
+    Vertical {
+        a: f64,
+        b: f64,
+        c: f64,
+    },
+}
+
+impl Plane {
+    /// O plano vertical que passa pelos pontos do chão `p` e `q` (lateral, distância).
+    pub fn through((pu, pd): (f64, f64), (qu, qd): (f64, f64)) -> Plane {
+        let (a, b) = (qd - pd, pu - qu);
+        Plane::Vertical {
+            a,
+            b,
+            c: a * pu + b * pd,
+        }
+    }
 }
 
 impl Vehicle {
+    /// O ponto do chão (`u`, `d`) do referencial do encaixe levado pelo giro `tilt` em torno do centro da pegada.
+    pub fn turned(&self, u: f64, d: f64) -> (f64, f64) {
+        if self.tilt == 0.0 {
+            return (u, d);
+        }
+        let (left, right, near, far) = self.footprint();
+        let (pu, pd) = ((left + right) / 2.0, (near + far) / 2.0);
+        let (sin, cos) = self.tilt.sin_cos();
+        let (du, dd) = (u - pu, d - pd);
+        (pu + du * cos + dd * sin, pd - du * sin + dd * cos)
+    }
+
+    /// Distância mais perto e mais longe da pegada girada.
+    pub fn reach(&self) -> (f64, f64) {
+        let (left, right, near, far) = self.footprint();
+        [(left, near), (right, near), (left, far), (right, far)]
+            .iter()
+            .map(|&(u, d)| self.turned(u, d).1)
+            .fold((f64::MAX, f64::MIN), |(lo, hi), d| (lo.min(d), hi.max(d)))
+    }
+
     /// Pegada no chão: lateral esquerda e direita, distância de perto e de longe.
     pub fn footprint(&self) -> (f64, f64, f64, f64) {
         match self.crossing {
@@ -1517,23 +1679,24 @@ impl Vehicle {
     }
 }
 
-/// Um veículo da gravação no referencial da câmera, ao longo da via ou atravessando conforme o rumo mais próximo.
+/// Um veículo da gravação no referencial da câmera: encaixado ao longo da via ou atravessando, pelo rumo mais próximo,
+/// e girado em torno do centro pelo que falta até o rumo gravado (a conversão e a rua que não é reta com a câmera).
 fn placed(replay: &Replay, id: u64, kind: &Kind, sample: Sample) -> Vehicle {
     let view = &replay.view;
-    let (u, d) = view.to_camera(sample.x, sample.y);
+    // O ponto gravado é o meio do para-choque da frente; o giro é em torno do centro do veículo.
+    let (sin, cos) = sample.angle.to_radians().sin_cos();
+    let half = kind.length / 2.0;
+    let (u, d) = view.to_camera(sample.x - sin * half, sample.y - cos * half);
     let turn = view.relative(sample.angle);
-    let (crossing, facing) = match turn.abs() {
-        a if a <= 45.0 => (Crossing::No, false),
-        a if a >= 135.0 => (Crossing::No, true),
-        _ if turn > 0.0 => (Crossing::Rightward, false),
-        _ => (Crossing::Leftward, false),
+    let (crossing, facing, snapped) = match turn {
+        t if t.abs() <= 45.0 => (Crossing::No, false, 0.0),
+        t if t.abs() >= 135.0 => (Crossing::No, true, 180.0_f64.copysign(t)),
+        t if t > 0.0 => (Crossing::Rightward, false, 90.0),
+        _ => (Crossing::Leftward, false, -90.0),
     };
-    // O ponto gravado é o meio do para-choque da frente.
-    let (u, near) = match crossing {
-        Crossing::No if facing => (u, d),
-        Crossing::No => (u, d - kind.length),
-        Crossing::Rightward => (u - kind.length / 2.0, d - kind.width / 2.0),
-        Crossing::Leftward => (u + kind.length / 2.0, d - kind.width / 2.0),
+    let near = match crossing {
+        Crossing::No => d - half,
+        _ => d - kind.width / 2.0,
     };
     Vehicle {
         id,
@@ -1551,6 +1714,7 @@ fn placed(replay: &Replay, id: u64, kind: &Kind, sample: Sample) -> Vehicle {
         width: kind.width,
         length: kind.length,
         height: kind.height,
+        tilt: (turn - snapped).to_radians(),
     }
 }
 
@@ -1901,6 +2065,7 @@ mod tests {
             width: 1.8,
             length: 4.5,
             height: 1.5,
+            tilt: 0.0,
         };
         // Um painel de 3 m x 8 m a 25 m bem na frente do carro: some a caixa e a placa.
         assert!(plain.pixel_box(&car).is_some());
@@ -1948,6 +2113,69 @@ mod tests {
         assert!((bike.near - (64.0 - 0.4)).abs() < 1e-4 && (bike.u - (-17.5 - 1.05)).abs() < 1e-4);
         assert_eq!(scene.lights_at(0.2), Some((Light::Red, Light::Green)));
         assert_eq!(scene.lights_at(0.7), Some((Light::Green, Light::Green)));
+    }
+
+    #[test]
+    fn a_slanted_face_gives_each_pixel_the_distance_of_its_point() {
+        let scene = scene();
+        let plane = Plane::through((-2.0, 30.0), (3.0, 34.0));
+        for k in 0..=4 {
+            let f = f64::from(k) / 4.0;
+            let (u, d) = (-2.0 + 5.0 * f, 30.0 + 4.0 * f);
+            let (x, y) = scene.project(u, d, 1.2);
+            assert!((scene.depth_at(plane, x, y) - d).abs() < 1e-6, "{f}");
+        }
+    }
+
+    #[test]
+    fn a_turned_vehicle_keeps_its_box_around_every_face_and_its_centre() {
+        let scene = scene();
+        let straight = Vehicle {
+            id: 1,
+            class: Class::Car,
+            color: [200, 0, 0],
+            speed_kmh: 30.0,
+            stopped_s: 0.0,
+            wrong_way: false,
+            facing: false,
+            crossing: Crossing::No,
+            u: 2.0,
+            near: 30.0,
+            width: 1.8,
+            length: 4.5,
+            height: 1.5,
+            tilt: 0.0,
+        };
+        let turned = Vehicle {
+            tilt: 0.4,
+            ..straight.clone()
+        };
+        // O giro é em torno do centro: o centro não sai do lugar e a pegada continua com o mesmo tamanho.
+        let (left, right, near, far) = turned.footprint();
+        let centre = ((left + right) / 2.0, (near + far) / 2.0);
+        assert_eq!(turned.turned(centre.0, centre.1), centre);
+        let (a, b) = (turned.turned(left, near), turned.turned(right, far));
+        assert!(((b.0 - a.0).hypot(b.1 - a.1) - 1.8f64.hypot(4.5)).abs() < 1e-9);
+        let faces = scene.faces(&turned);
+        assert!(faces.iter().any(|face| matches!(face.plane, Plane::Vertical { .. })));
+        let [x, y, w, h] = scene.pixel_box(&turned).unwrap();
+        for face in &faces {
+            for &(fx, fy) in &face.quad {
+                assert!(fx >= x - 1e-6 && fx <= x + w + 1e-6 && fy >= y - 1e-6 && fy <= y + h + 1e-6);
+            }
+        }
+        // Girado, ele ocupa mais largura no quadro; a placa segue legível até o limite do giro.
+        let [_, _, straight_w, _] = scene.pixel_box(&straight).unwrap();
+        assert!(w > straight_w);
+        assert!(
+            scene
+                .plate(&Vehicle {
+                    tilt: 0.2,
+                    ..straight.clone()
+                })
+                .is_some()
+        );
+        assert!(scene.plate(&turned).is_none());
     }
 
     #[test]

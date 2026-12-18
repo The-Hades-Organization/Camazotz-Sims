@@ -603,7 +603,7 @@ fn paint_vehicle(canvas: &mut Canvas<'_>, vehicle: &Vehicle) {
         }
     }
     if let Some(plate) = canvas.scene.plate(vehicle) {
-        draw_plate(&plate, Plane::Depth(vehicle.near), canvas);
+        draw_plate(&plate, canvas.scene.plate_plane(vehicle), canvas);
     }
 }
 
@@ -787,65 +787,74 @@ fn draw_plate(plate: &PlateView, plane: Plane, canvas: &mut Canvas<'_>) {
 
 /// Vidro, faróis ou lanternas na face mais próxima de cada bloco.
 fn draw_details(vehicle: &Vehicle, part: Part, face: &[(f64, f64); 4], plane: Plane, out: &mut Canvas<'_>) {
-    let (x0, x1) = (face[0].0, face[1].0);
-    let (bottom, top) = (face[0].1, face[2].1);
-    let (w, h) = (x1 - x0, bottom - top);
-    if w < 3.0 || h < 2.0 {
+    // A face é um quadrilátero (base à esquerda, base à direita, topo à direita, topo à esquerda): reto na via,
+    // trapézio num veículo girado. Os detalhes vão em frações dela.
+    let (w, h) = (face[1].0 - face[0].0, face[0].1 - face[3].1);
+    if w.abs() < 3.0 || h < 2.0 {
         return;
     }
-    let at = |fx: f64, fy: f64| (x0 + w * fx, bottom - h * fy);
-    let rect = |out: &mut Canvas<'_>, a: (f64, f64), b: (f64, f64), rgb| out.rect(a, b, plane, LIFT, rgb);
+    let at = |fx: f64, fy: f64| {
+        let bottom = (
+            face[0].0 + (face[1].0 - face[0].0) * fx,
+            face[0].1 + (face[1].1 - face[0].1) * fx,
+        );
+        let top = (
+            face[3].0 + (face[2].0 - face[3].0) * fx,
+            face[3].1 + (face[2].1 - face[3].1) * fx,
+        );
+        (bottom.0 + (top.0 - bottom.0) * fy, bottom.1 + (top.1 - bottom.1) * fy)
+    };
+    // De um canto (fração `a`) ao oposto (`b`), como a face: um retângulo na via, um trapézio girado.
+    let area = |out: &mut Canvas<'_>, a: (f64, f64), b: (f64, f64), lift: f64, rgb| {
+        let quad = [at(a.0, b.1), at(b.0, b.1), at(b.0, a.1), at(a.0, a.1)];
+        out.face(&quad, plane, lift, rgb);
+    };
+    let rect = |out: &mut Canvas<'_>, a: (f64, f64), b: (f64, f64), rgb| area(out, a, b, LIFT, rgb);
     let glass = [44, 52, 62];
     let lamp = if vehicle.facing { [250, 245, 200] } else { [210, 30, 30] };
+    // Frações de pelo menos um pixel.
+    let (fw, fh) = (|share: f64| share.max(1.0 / w.abs()), |share: f64| share.max(1.0 / h));
     let lamps = |out: &mut Canvas<'_>, height: f64| {
-        let (lw, lh) = ((w * 0.14).max(1.0), (h * 0.12).max(1.0));
-        let (l, r) = (at(0.04, height), at(0.96, height));
-        out.rect((l.0, l.1 - lh), (l.0 + lw, l.1), plane, 2.0 * LIFT, lamp);
-        out.rect((r.0 - lw, r.1 - lh), (r.0, r.1), plane, 2.0 * LIFT, lamp);
+        let (lw, lh) = (fw(0.14), fh(0.12));
+        area(out, (0.04, height + lh), (0.04 + lw, height), 2.0 * LIFT, lamp);
+        area(out, (0.96 - lw, height + lh), (0.96, height), 2.0 * LIFT, lamp);
     };
     if vehicle.crossing != Crossing::No {
         // De lado: só as janelas laterais (e o piloto da moto).
         match (vehicle.class, part) {
-            (Class::Car, Part::Cabin) => rect(out, at(0.06, 0.85), at(0.94, 0.12), glass),
-            (Class::Bus, _) => rect(out, at(0.04, 0.9), at(0.96, 0.55), glass),
-            (Class::Truck, Part::Cab) => rect(out, at(0.15, 0.92), at(0.85, 0.58), glass),
-            (Class::Motorcycle, _) => rect(out, at(0.35, 1.0), at(0.65, 0.5), [30, 30, 34]),
+            (Class::Car, Part::Cabin) => rect(out, (0.06, 0.85), (0.94, 0.12), glass),
+            (Class::Bus, _) => rect(out, (0.04, 0.9), (0.96, 0.55), glass),
+            (Class::Truck, Part::Cab) => rect(out, (0.15, 0.92), (0.85, 0.58), glass),
+            (Class::Motorcycle, _) => rect(out, (0.35, 1.0), (0.65, 0.5), [30, 30, 34]),
             _ => {}
         }
         return;
     }
     match (vehicle.class, part) {
-        (Class::Car, Part::Cabin) => rect(out, at(0.08, 0.85), at(0.92, 0.1), glass),
+        (Class::Car, Part::Cabin) => rect(out, (0.08, 0.85), (0.92, 0.1), glass),
         (Class::Car, _) => lamps(out, 0.6),
         (Class::Bus, _) => {
             if vehicle.facing {
-                rect(out, at(0.05, 0.92), at(0.95, 0.45), glass);
+                rect(out, (0.05, 0.92), (0.95, 0.45), glass);
             } else {
-                rect(out, at(0.1, 0.9), at(0.9, 0.62), glass);
+                rect(out, (0.1, 0.9), (0.9, 0.62), glass);
             }
             lamps(out, 0.22);
         }
         (Class::Truck, Part::Cab) => {
-            rect(out, at(0.08, 0.92), at(0.92, 0.58), glass);
+            rect(out, (0.08, 0.92), (0.92, 0.58), glass);
             lamps(out, 0.25);
         }
         (Class::Truck, _) => {
             // Porta do baú: a linha do meio e as lanternas embaixo.
-            rect(out, at(0.49, 0.95), at(0.51, 0.1), shade(vehicle.color, 0.6));
+            rect(out, (0.49, 0.95), (0.51, 0.1), shade(vehicle.color, 0.6));
             lamps(out, 0.12);
         }
         (Class::Motorcycle, _) => {
             // Piloto: um bloco escuro estreito sobre a moto, e um farol ou lanterna no meio.
-            rect(out, at(0.2, 1.0), at(0.8, 0.5), [30, 30, 34]);
-            let (lw, lh) = ((w * 0.3).max(1.0), (h * 0.08).max(1.0));
-            let c = at(0.5, 0.3);
-            out.rect(
-                (c.0 - lw / 2.0, c.1 - lh),
-                (c.0 + lw / 2.0, c.1),
-                plane,
-                2.0 * LIFT,
-                lamp,
-            );
+            rect(out, (0.2, 1.0), (0.8, 0.5), [30, 30, 34]);
+            let (lw, lh) = (fw(0.3), fh(0.08));
+            area(out, (0.5 - lw / 2.0, 0.3 + lh), (0.5 + lw / 2.0, 0.3), 2.0 * LIFT, lamp);
         }
     }
 }
