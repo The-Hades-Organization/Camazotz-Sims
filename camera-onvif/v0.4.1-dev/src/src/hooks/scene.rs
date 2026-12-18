@@ -490,6 +490,44 @@ struct Replay {
     ground: Option<Arc<Ground>>,
 }
 
+/// Os objetos fixos da gravação que a câmera do `replay` enxerga, no referencial dela.
+fn recorded_props(replay: &Replay, clip: f64) -> Vec<Prop> {
+    let view = &replay.view;
+    let (sin, cos) = view.heading.to_radians().sin_cos();
+    replay
+        .recording
+        .fixtures
+        .iter()
+        .enumerate()
+        .filter_map(|(number, fixture)| {
+            let (u, d) = view.to_camera(fixture.x, fixture.y);
+            let half = fixture.size / 2.0;
+            if d - half < clip || d > FAR + 20.0 || u.abs() > d * 1.5 + 20.0 {
+                return None;
+            }
+            // A via fica à esquerda do rumo do trânsito; o lado dela no quadro é o sinal da lateral desse vetor.
+            let (left_x, left_y) = {
+                let (s, c) = fixture.heading.to_radians().sin_cos();
+                (-c, s)
+            };
+            let toward_road = (left_x * cos - left_y * sin).signum();
+            let turn = view.relative(fixture.heading).abs();
+            let facing = !(45.0..=135.0).contains(&turn);
+            let seed = hash(&[replay.recording.salt, 61, number as u64]);
+            Some(props::fixture(
+                fixture.kind,
+                u,
+                d,
+                fixture.size,
+                fixture.height,
+                toward_road,
+                facing,
+                seed,
+            ))
+        })
+        .collect()
+}
+
 /// Face de um objeto pronta para o teste de oclusão: o polígono no quadro, o plano, a distância de onde o sólido
 /// começa e o retângulo que a envolve.
 #[derive(Debug, Clone)]
@@ -670,8 +708,8 @@ impl Scene {
             }
         });
         // No chão da rede os objetos montados pela via sintética cairiam fora do lugar.
-        let props = if replay.as_ref().is_some_and(|replay| replay.ground.is_some()) {
-            Arc::default()
+        let props = if let Some(replay) = replay.as_ref().filter(|replay| replay.ground.is_some()) {
+            Arc::new(recorded_props(replay, clip))
         } else {
             props_for(
                 settings,

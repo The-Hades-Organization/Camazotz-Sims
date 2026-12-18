@@ -16,6 +16,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use serde_json::Value;
 
 use crate::hooks::ground::{NetLane, Network};
+use crate::hooks::props::Kind as FixtureKind;
 use crate::hooks::scene::{Class, Light};
 
 const MAGIC: &[u8] = b"CAMREC1\n";
@@ -75,6 +76,18 @@ impl View {
     }
 }
 
+/// Um objeto fixo da gravação, em metros da rede: `heading` é o rumo do trânsito da rua ao lado (o objeto fica à
+/// direita dele).
+#[derive(Debug, Clone)]
+pub struct Fixture {
+    pub kind: FixtureKind,
+    pub x: f64,
+    pub y: f64,
+    pub size: f64,
+    pub height: f64,
+    pub heading: f64,
+}
+
 #[derive(Debug)]
 pub struct Recording {
     step: f64,
@@ -90,6 +103,8 @@ pub struct Recording {
     pub views: Vec<View>,
     /// Faixas e cruzamentos da rede gravada, para o chão da cena (`ground.rs`).
     pub network: Network,
+    /// Prédios, casas, postes, árvores e placas que o gravador espalhou na beira das ruas.
+    pub fixtures: Vec<Fixture>,
 }
 
 impl Recording {
@@ -239,6 +254,27 @@ impl Recording {
                 .filter(|polygon| polygon.len() >= 3)
                 .collect(),
         };
+        let fixtures = list("props")
+            .iter()
+            .filter_map(|item| {
+                let kind = match item.get("k")?.as_str()? {
+                    "b" => FixtureKind::Building,
+                    "h" => FixtureKind::House,
+                    "p" => FixtureKind::Light,
+                    "t" => FixtureKind::Tree,
+                    "s" => FixtureKind::Sign,
+                    _ => return None,
+                };
+                Some(Fixture {
+                    kind,
+                    x: number(item, "x")?,
+                    y: number(item, "y")?,
+                    size: number(item, "s").unwrap_or(1.0).max(0.2),
+                    height: number(item, "h").unwrap_or(3.0).max(0.5),
+                    heading: number(item, "f").unwrap_or(0.0),
+                })
+            })
+            .collect();
         let frame_count = reader.u32()? as usize;
         let mut frames = Vec::with_capacity(frame_count);
         for _ in 0..frame_count {
@@ -273,6 +309,7 @@ impl Recording {
             signals,
             views,
             network,
+            fixtures,
         })
     }
 

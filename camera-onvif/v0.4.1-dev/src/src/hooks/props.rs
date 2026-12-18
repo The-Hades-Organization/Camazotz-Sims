@@ -425,6 +425,60 @@ pub fn pmv(id: &str, u: f64, d: f64, z: f64, width: f64, height: f64, side: f64)
     Prop::new(solids)
 }
 
+/// Placa de trânsito: coluna e a chapa no alto. `facing` diz se a chapa olha para a câmera (fina na distância) ou
+/// para o lado (fina na lateral).
+pub fn sign(u: f64, d: f64, facing: bool, color: [u8; 3]) -> Prop {
+    let (half_u, half_d) = if facing { (0.4, 0.03) } else { (0.03, 0.4) };
+    Prop::new(vec![
+        solid(u - 0.05, u + 0.05, d - 0.05, d + 0.05, 0.0, 2.2, POLE_GRAY, Look::Plain),
+        solid(
+            u - half_u,
+            u + half_u,
+            d - half_d,
+            d + half_d,
+            2.2,
+            3.0,
+            color,
+            Look::Plain,
+        ),
+    ])
+}
+
+/// O que um objeto gravado (`recording.rs`) é.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Building,
+    House,
+    Light,
+    Tree,
+    Sign,
+}
+
+const FACADES: [[u8; 3]; 6] = [
+    [196, 186, 168],
+    [170, 160, 150],
+    [214, 204, 184],
+    [150, 156, 166],
+    [188, 150, 120],
+    [226, 222, 210],
+];
+const SIGNS: [[u8; 3]; 3] = [[200, 40, 36], [30, 80, 170], [230, 200, 40]];
+
+/// Um objeto gravado já no referencial da câmera: centro em (`u`, `d`), `size` metros de lado (prédio e casa) ou de
+/// copa (árvore), `height` de altura. `toward_road` é o lado da via (sinal da lateral) e `facing` diz se a frente do
+/// objeto olha para a câmera.
+#[allow(clippy::too_many_arguments)]
+pub fn fixture(kind: Kind, u: f64, d: f64, size: f64, height: f64, toward_road: f64, facing: bool, seed: u64) -> Prop {
+    let pick = |list: &[[u8; 3]]| list[(hash(&[seed, 1]) % list.len() as u64) as usize];
+    let half = size / 2.0;
+    match kind {
+        Kind::Building | Kind::House => building(u - half, 1.0, d - half, d + half, height, size, pick(&FACADES)),
+        Kind::Light => light(u, d, height, 1.6 * toward_road),
+        Kind::Tree => tree(u, d, height, size, seed),
+        Kind::Sign => sign(u, d, facing, pick(&SIGNS)),
+    }
+}
+
 /// Semáforo: coluna, braço sobre a via e o grupo focal (três lâmpadas) na ponta, voltado para a câmera.
 pub fn signal(u: f64, d: f64, height: f64, arm: f64) -> Prop {
     let end = u + arm;

@@ -94,7 +94,8 @@ def read_net(path):
         count = len(edge_lanes)
         edges[edge.get("id")] = dict(
             id=edge.get("id"), sources=edge.get("from"), to=edge.get("to"), lanes=[], count=count,
-            name=edge.get("name") or "",
+            name=edge.get("name") or "", kind=edge.get("type") or "",
+            speed=max((float(lane.get("speed", 0)) for lane in edge_lanes), default=0.0),
         )
         for position, lane in enumerate(edge_lanes):
             record = dict(
@@ -157,73 +158,115 @@ def write_types(path):
         out.write("  </vTypeDistribution>\n</additional>\n")
 
 
-def grid_blocks(junctions):
-    xs = sorted({round(junction["x"], 1) for junction in junctions})
-    ys = sorted({round(junction["y"], 1) for junction in junctions})
-    return xs, ys
+HIGHWAY_SPEED = 80 / 3.6
+SIDEWALK = 3.5
 
 
-def city_props(junctions, rng, road_half):
-    """Prédios ao longo das faces de cada quarteirão da grade e postes nas calçadas."""
-    xs, ys = grid_blocks([junction for junction in junctions if junction["type"] != "dead_end"])
-    buildings, poles = [], []
-    setback = road_half + 3.5
-    palette = [
-        [168, 156, 140], [150, 150, 158], [190, 180, 160], [120, 110, 100], [176, 120, 96],
-        [200, 196, 188], [110, 120, 136], [150, 132, 110], [96, 98, 104], [210, 200, 170],
-    ]
-    for x0, x1 in zip(xs, xs[1:]):
-        for y0, y1 in zip(ys, ys[1:]):
-            bx0, bx1, by0, by1 = x0 + setback, x1 - setback, y0 + setback, y1 - setback
-            if bx1 - bx0 < 20 or by1 - by0 < 20:
+def is_highway(edge):
+    """Rodovia ou via expressa: sem prédio, casa, placa nem árvore na beira."""
+    return any(word in edge["kind"] for word in ("motorway", "trunk")) or edge["speed"] >= HIGHWAY_SPEED
+
+
+class Clearance:
+    """Distância de um ponto até o asfalto mais próximo (faixas e cruzamentos), por uma grade de 10 m."""
+
+    CELL = 10.0
+
+    def __init__(self, lanes, junctions):
+        self.cells = defaultdict(list)
+        for lane in lanes:
+            for a, b in zip(lane["shape"], lane["shape"][1:]):
+                self.file(a, b, lane["width"] / 2)
+        for junction in junctions:
+            ring = junction["shape"]
+            for a, b in zip(ring, ring[1:] + ring[:1]):
+                self.file(a, b, 0.0)
+
+    def file(self, a, b, half):
+        reach = half + 30.0
+        for cx in range(int((min(a[0], b[0]) - reach) // self.CELL), int((max(a[0], b[0]) + reach) // self.CELL) + 1):
+            for cy in range(int((min(a[1], b[1]) - reach) // self.CELL), int((max(a[1], b[1]) + reach) // self.CELL) + 1):
+                self.cells[(cx, cy)].append((a, b, half))
+
+    def __call__(self, x, y):
+        best = 30.0
+        for (ax, ay), (bx, by), half in self.cells.get((int(x // self.CELL), int(y // self.CELL)), ()):
+            length2 = (bx - ax) ** 2 + (by - ay) ** 2
+            t = 0.0 if length2 == 0 else max(0.0, min(1.0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / length2))
+            best = min(best, math.hypot(ax + (bx - ax) * t - x, ay + (by - ay) * t - y) - half)
+        return best
+
+
+def street_props(edges, junctions, rng):
+    """Casas, prédios, postes, árvores e placas do lado direito de cada rua (os dois lados quando ela tem mão dupla),
+    fora das rodovias e sempre a uma distância segura do asfalto. Não querem ser fiéis: só dar à imagem o que
+    atrapalha o analítico de verdade."""
+    lanes = [lane for edge in edges.values() for lane in edge["lanes"]]
+    clear = Clearance(lanes, junctions)
+    props, footprints = [], []
+
+    def free(x, y, radius):
+        return all(math.hypot(x - fx, y - fy) > radius + fr for fx, fy, fr in footprints)
+
+    def add(kind, x, y, size, height, heading, radius):
+        footprints.append((x, y, radius))
+        props.append(dict(k=kind, x=round(x, 2), y=round(y, 2), s=round(size, 2), h=round(height, 1), f=round(heading, 1)))
+
+    for edge in sorted(edges.values(), key=lambda edge: edge["id"]):
+        if not edge["lanes"] or is_highway(edge):
+            continue
+        right = min(edge["lanes"], key=lambda lane: lane["index"])
+        points = right["shape"]
+        half = right["width"] / 2
+        walked = 0.0
+        total = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+        if total < 20:
+            continue
+        next_light, next_tree, next_lot = rng.uniform(5, 30), rng.uniform(3, 15), rng.uniform(0, 6)
+        sign_at = total - rng.uniform(12, 25) if total > 40 and rng.random() < 0.6 else None
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            length = math.hypot(bx - ax, by - ay)
+            if length == 0:
                 continue
-            depth = min(18.0, (by1 - by0) / 2 - 1, (bx1 - bx0) / 2 - 1)
-            # Fachadas ao sul e ao norte do quarteirão, em lotes de 12 a 30 m.
-            for face in ("south", "north", "west", "east"):
-                horizontal = face in ("south", "north")
-                start, end = (bx0, bx1) if horizontal else (by0 + depth, by1 - depth)
-                cursor = start
-                while end - cursor > 8:
-                    width = min(rng.uniform(12, 30), end - cursor)
-                    if rng.random() < 0.12:
-                        cursor += width
-                        continue
-                    height = rng.choice([6, 9, 12, 15, 21, 30, 42]) * rng.uniform(0.9, 1.1)
-                    color = rng.choice(palette)
-                    if face == "south":
-                        box = (cursor, by0, cursor + width, by0 + depth)
-                    elif face == "north":
-                        box = (cursor, by1 - depth, cursor + width, by1)
-                    elif face == "west":
-                        box = (bx0, cursor, bx0 + depth, cursor + width)
-                    else:
-                        box = (bx1 - depth, cursor, bx1, cursor + width)
-                    buildings.append(dict(box=[round(v, 2) for v in box], height=round(height, 1), color=color))
-                    cursor += width + rng.uniform(0, 3)
-    # Postes de iluminação dos dois lados de cada rua, a cada ~35 m, fora dos cruzamentos.
-    edge = road_half + 1.0
-    for y in ys:
-        for x0, x1 in zip(xs, xs[1:]):
-            x = x0 + 20
-            while x < x1 - 20:
-                poles.append(dict(x=round(x, 2), y=round(y - edge, 2), kind="light", toward=[0, 1]))
-                poles.append(dict(x=round(x + 17, 2), y=round(y + edge, 2), kind="light", toward=[0, -1]))
-                x += 35
-    for x in xs:
-        for y0, y1 in zip(ys, ys[1:]):
-            y = y0 + 20
-            while y < y1 - 20:
-                poles.append(dict(x=round(x - edge, 2), y=round(y, 2), kind="light", toward=[1, 0]))
-                poles.append(dict(x=round(x + edge, 2), y=round(y + 17, 2), kind="light", toward=[-1, 0]))
-                y += 35
-    # Algumas árvores nas calçadas.
-    trees = []
-    for y in ys:
-        for x0, x1 in zip(xs, xs[1:]):
-            if rng.random() < 0.5:
-                side = rng.choice([-1, 1])
-                trees.append(dict(x=round(rng.uniform(x0 + 25, x1 - 25), 2), y=round(y + side * (road_half + 1.6), 2)))
-    return buildings, poles, trees
+            ux, uy = (bx - ax) / length, (by - ay) / length
+            nx, ny = uy, -ux
+            heading = math.degrees(math.atan2(ux, uy)) % 360
+
+            def at(along, out):
+                return ax + ux * along + nx * out, ay + uy * along + ny * out
+
+            for along in [i * 1.0 for i in range(int(length))]:
+                here = walked + along
+                if here < 8 or here > total - 8:
+                    continue
+                if here >= next_light:
+                    x, y = at(along, half + 0.6)
+                    if clear(x, y) > 0.5 and free(x, y, 0.3):
+                        add("p", x, y, 0.3, rng.uniform(7.5, 9.5), heading, 0.3)
+                    next_light = here + rng.uniform(28, 40)
+                if here >= next_tree:
+                    if rng.random() < 0.55:
+                        crown = rng.uniform(3.0, 6.0)
+                        x, y = at(along, half + SIDEWALK - 1.0)
+                        if clear(x, y) > 1.0 and free(x, y, 0.8):
+                            add("t", x, y, crown, rng.uniform(5.0, 10.0), heading, 0.8)
+                    next_tree = here + rng.uniform(9, 18)
+                if sign_at is not None and here >= sign_at:
+                    x, y = at(along, half + 0.4)
+                    if clear(x, y) > 0.3 and free(x, y, 0.3):
+                        add("s", x, y, 0.8, 3.0, heading, 0.3)
+                    sign_at = None
+                if here >= next_lot:
+                    tall = rng.random() < 0.3
+                    size = rng.uniform(12, 18) if tall else rng.uniform(7, 11)
+                    radius = size / 2 * 1.42
+                    x, y = at(along + size / 2, half + SIDEWALK + 1.0 + radius)
+                    if rng.random() > 0.15 and clear(x, y) > radius + 0.5 and free(x, y, radius):
+                        height = rng.choice([12, 18, 24, 33, 45]) if tall else rng.uniform(3.5, 7.0)
+                        add("b" if tall else "h", x, y, size, height * rng.uniform(0.9, 1.1), heading, radius)
+                    next_lot = here + size + rng.uniform(1, 5)
+            walked += length
+    return props
 
 
 def walk_back(points, distance):
@@ -515,8 +558,7 @@ def main():
 
     signals = signal_timelines(lanes, links, read_tls(tls_out, args.aquecimento, end), args.aquecimento, end)
     pairs = opposite(edges)
-    road_half = args.faixas * 3.5
-    buildings, poles, trees = city_props(junctions, rng, road_half) if generated else ([], [], [])
+    props = street_props(edges, junctions, rng)
     if args.cameras_de:
         views = borrowed_views(args.cameras_de, edges, place)
     else:
@@ -543,9 +585,7 @@ def main():
         signals=signals,
         views=views,
         location=place,
-        buildings=buildings,
-        poles=poles,
-        trees=trees,
+        props=props,
     )
     encoded = json.dumps(header, separators=(",", ":")).encode()
     with open(args.saida, "wb") as out:
@@ -561,7 +601,7 @@ def main():
     print(
         f"{args.saida}: {len(frames)} quadros de {args.passo} s, {len(vehicle_types)} veículos, "
         f"{total} posições, {len(views)} câmeras ({', '.join(view['name'] + '@' + view['junction'] for view in views)}), "
-        f"{len(buildings)} prédios, {len(signals)} semáforos, {os.path.getsize(args.saida) / 1e6:.1f} MB"
+        f"{len(props)} objetos, {len(signals)} semáforos, {os.path.getsize(args.saida) / 1e6:.1f} MB"
     )
     if not args.manter:
         shutil.rmtree(work, ignore_errors=True)

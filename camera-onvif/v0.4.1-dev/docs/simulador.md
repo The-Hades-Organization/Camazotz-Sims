@@ -322,8 +322,11 @@ Com a gravação:
   (`stopped_flow` não sai).
 
 Sobre o chão da rede os objetos do preset e de `CAMERA_SCENE_PROPS` não entram: eles são montados pela via reta e
-cairiam fora do lugar. Os prédios que o gravador põe na grade ainda não são desenhados, então a cena gravada fica sem
-prédio, poste nem galho por enquanto. O veículo é desenhado no rumo real dele; a placa só é lida quando ele está a
+cairiam fora do lugar. No lugar deles entram os que o gravador espalha pela beira de cada rua: casas e prédios depois
+da calçada, postes de luz no meio-fio, árvores na calçada e uma placa antes de alguns cruzamentos. Não querem ser
+fiéis, só pôr na imagem o que atrapalha o analítico (encobrem veículo e placa, como os do preset). Rodovia fica
+limpa: via `motorway`/`trunk` do OpenStreetMap ou com 80 km/h ou mais. Nada fica a menos de 0,5 m do asfalto, e o
+prédio fica longe o bastante para caber girado em qualquer rumo. O veículo é desenhado no rumo real dele; a placa só é lida quando ele está a
 menos de 20° do eixo da câmera.
 
 ## App analítico embarcado
