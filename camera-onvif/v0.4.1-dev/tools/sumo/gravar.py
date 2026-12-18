@@ -93,7 +93,8 @@ def read_net(path):
         edge_lanes = [lane for lane in edge.iter("lane") if "pedestrian" != lane.get("allow")]
         count = len(edge_lanes)
         edges[edge.get("id")] = dict(
-            id=edge.get("id"), sources=edge.get("from"), to=edge.get("to"), lanes=[], count=count
+            id=edge.get("id"), sources=edge.get("from"), to=edge.get("to"), lanes=[], count=count,
+            name=edge.get("name") or "",
         )
         for position, lane in enumerate(edge_lanes):
             record = dict(
@@ -128,7 +129,12 @@ def read_net(path):
         lane = f"{connection.get('from')}_{connection.get('fromLane')}"
         links[lane].append((tl, int(connection.get("linkIndex")), connection.get("dir")))
     tls_nodes = {tl.get("id") for tl in root.iter("tlLogic")}
-    return edges, lanes, lane_index, junctions, links, tls_nodes
+    location = root.find("location")
+    place = dict(
+        offset=[float(value) for value in location.get("netOffset").split(",")],
+        proj=location.get("projParameter"),
+    ) if location is not None else None
+    return edges, lanes, lane_index, junctions, links, tls_nodes, place
 
 
 def opposite(edges):
@@ -220,27 +226,51 @@ def city_props(junctions, rng, road_half):
     return buildings, poles, trees
 
 
-def pick_views(edges, junctions, tls_nodes, count, rng):
-    """Pontos de câmera: sobre o eixo da rua, 45 m antes de um cruzamento com semáforo, olhando para ele."""
-    centers = {junction["id"]: (junction["x"], junction["y"]) for junction in junctions}
+def walk_back(points, distance):
+    """O ponto a `distance` metros do fim da polilinha, voltando por ela; `None` se ela for mais curta."""
+    left = distance
+    for (ax, ay), (bx, by) in zip(reversed(points[:-1]), reversed(points[1:])):
+        length = math.hypot(bx - ax, by - ay)
+        if length >= left and length > 0:
+            return bx + (ax - bx) * left / length, by + (ay - by) * left / length
+        left -= length
+    return None
+
+
+def crossings(edges):
+    """Cruzamentos de verdade: pontos onde a rede encontra três ou mais vizinhos distintos."""
+    around = defaultdict(set)
+    for edge in edges.values():
+        around[edge["sources"]].add(edge["to"])
+        around[edge["to"]].add(edge["sources"])
+    return {node for node, others in around.items() if len(others) >= 3}
+
+
+def pick_views(edges, junctions, tls_nodes, count, rng, street=None):
+    """Pontos de câmera: sobre o eixo da rua, até 53 m antes de um cruzamento, olhando para ele; primeiro os com
+    semáforo. Com `street`, só nas ruas com esse trecho no nome."""
+    real = crossings(edges) | set(tls_nodes)
     candidates = []
     for edge in edges.values():
-        if edge["to"] not in tls_nodes or not edge["lanes"]:
+        if edge["to"] not in real or not edge["lanes"]:
+            continue
+        if street and street.lower() not in edge["name"].lower():
             continue
         lane = edge["lanes"][-1]
-        if lane["length"] < 90:
-            continue
         axis = offset_polyline(lane["shape"], lane["width"] / 2)
-        (ax, ay), (bx, by) = axis[-2], axis[-1]
-        length = math.hypot(bx - ax, by - ay)
-        if length < 50:
+        length = sum(math.dist(a, b) for a, b in zip(axis, axis[1:]))
+        if length < 30:
             continue
-        ux, uy = (bx - ax) / length, (by - ay) / length
-        back = 45.0 + 8.0
-        x, y = bx - ux * back, by - uy * back
-        heading = math.degrees(math.atan2(ux, uy)) % 360
-        candidates.append(dict(junction=edge["to"], edge=edge["id"], x=round(x, 2), y=round(y, 2), heading=round(heading, 2)))
+        back = min(45.0 + 8.0, length - 2.0)
+        x, y = walk_back(axis, back)
+        bx, by = axis[-1]
+        heading = math.degrees(math.atan2(bx - x, by - y)) % 360
+        candidates.append(dict(
+            junction=edge["to"], edge=edge["id"], x=round(x, 2), y=round(y, 2), heading=round(heading, 2),
+            signal=edge["to"] in tls_nodes,
+        ))
     rng.shuffle(candidates)
+    candidates.sort(key=lambda candidate: not candidate.pop("signal"))
     chosen, used = [], set()
     for candidate in candidates:
         if candidate["junction"] in used:
@@ -269,6 +299,49 @@ def turn(a, b):
     return (b - a + 180.0) % 360.0 - 180.0
 
 
+def read_header(path):
+    with open(path, "rb") as source:
+        if source.read(len(MAGIC)) != MAGIC:
+            sys.exit(f"{path}: não é uma gravação .camrec")
+        (size,) = struct.unpack("<I", source.read(4))
+        return json.loads(source.read(size))
+
+
+def borrowed_views(path, edges, place):
+    """Os pontos de câmera de outra gravação, levados para esta rede (as duas precisam da mesma projeção), cada um
+    preso à rua desta rede que passa mais perto dele no mesmo rumo."""
+    other = read_header(path)
+    there = other.get("location")
+    if not there or not place or there["proj"] != place["proj"]:
+        sys.exit(f"{path}: a rede de lá não tem a mesma projeção desta, não dá para levar as câmeras")
+    shift = (place["offset"][0] - there["offset"][0], place["offset"][1] - there["offset"][1])
+    views = []
+    for view in other["views"]:
+        x, y = view["x"] + shift[0], view["y"] + shift[1]
+        best = None
+        for edge in edges.values():
+            if not edge["lanes"]:
+                continue
+            lane = edge["lanes"][-1]
+            axis = offset_polyline(lane["shape"], lane["width"] / 2)
+            for (ax, ay), (bx, by) in zip(axis, axis[1:]):
+                length = math.hypot(bx - ax, by - ay)
+                if length == 0 or abs(turn(view["heading"], math.degrees(math.atan2(bx - ax, by - ay)))) > 30:
+                    continue
+                along = max(0.0, min(length, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / length))
+                gap = math.hypot(ax + (bx - ax) * along / length - x, ay + (by - ay) * along / length - y)
+                if best is None or gap < best[0]:
+                    best = (gap, edge)
+        if best is None or best[0] > 25:
+            print(f"{view['name']}: nenhuma rua desta rede passa perto no mesmo rumo, câmera fora", file=sys.stderr)
+            continue
+        views.append(dict(
+            name=view["name"], junction=best[1]["to"], edge=best[1]["id"], x=round(x, 2), y=round(y, 2),
+            heading=view["heading"],
+        ))
+    return views
+
+
 def describe_views(views, edges, junctions, signals, pairs):
     """O que a cena da câmera precisa para tocar a gravação no lugar da via sintética: faixas de cada sentido, a
     faixa de distância do cruzamento e as faixas da transversal, e o semáforo de cada rua."""
@@ -280,13 +353,13 @@ def describe_views(views, edges, junctions, signals, pairs):
         heading = math.radians(view["heading"])
         fx, fy = math.sin(heading), math.cos(heading)
         reach = [(x - view["x"]) * fx + (y - view["y"]) * fy for x, y in shapes[view["junction"]]]
-        cross = None
-        for other in edges.values():
-            if other["to"] != view["junction"] or not other["lanes"]:
-                continue
-            if abs(abs(turn(view["heading"], heading_of(other["lanes"][0]["shape"]))) - 90.0) < 30.0:
-                cross = other
-                break
+        arriving = [
+            (abs(abs(turn(view["heading"], heading_of(other["lanes"][0]["shape"]))) - 90.0), other["id"])
+            for other in edges.values()
+            if other["to"] == view["junction"] and other["lanes"] and other["id"] != view["edge"]
+        ]
+        nearest = min(arriving, default=None)
+        cross = edges[nearest[1]] if nearest and nearest[0] < 45.0 else None
         cross_back = edges.get(pairs.get(cross["id"]) or "") if cross else None
         view.update(
             lanes_out=edge["count"],
@@ -367,6 +440,8 @@ def main():
     parser.add_argument("--passo", type=float, default=0.5, help="segundos entre posições gravadas (0.5)")
     parser.add_argument("--chegadas", type=float, default=0.9, help="segundos entre veículos novos (0.9)")
     parser.add_argument("--cameras", type=int, default=10, help="pontos de câmera (10)")
+    parser.add_argument("--rua", help="só põe câmera nas ruas com este trecho no nome")
+    parser.add_argument("--cameras-de", help="usa os pontos de câmera de outra gravação (mesma projeção)")
     parser.add_argument("--semente", type=int, default=42)
     parser.add_argument("--manter", help="pasta para guardar os arquivos intermediários do SUMO")
     args = parser.parse_args()
@@ -401,7 +476,7 @@ def main():
     fcd = os.path.join(work, "fcd.xml")
     tls_out = os.path.join(work, "tls.xml")
     tls_add = os.path.join(work, "tls.add.xml")
-    edges, lanes, lane_index, junctions, links, tls_nodes = read_net(net)
+    edges, lanes, lane_index, junctions, links, tls_nodes, place = read_net(net)
     with open(tls_add, "w") as out:
         out.write("<additional>\n")
         for node in sorted(tls_nodes):
@@ -442,7 +517,10 @@ def main():
     pairs = opposite(edges)
     road_half = args.faixas * 3.5
     buildings, poles, trees = city_props(junctions, rng, road_half) if generated else ([], [], [])
-    views = pick_views(edges, junctions, tls_nodes, args.cameras, rng)
+    if args.cameras_de:
+        views = borrowed_views(args.cameras_de, edges, place)
+    else:
+        views = pick_views(edges, junctions, tls_nodes, args.cameras, rng, args.rua)
     describe_views(views, edges, junctions, signals, pairs)
     header = dict(
         version=1,
@@ -464,6 +542,7 @@ def main():
         junctions=[[[round(x, 2), round(y, 2)] for x, y in junction["shape"]] for junction in junctions],
         signals=signals,
         views=views,
+        location=place,
         buildings=buildings,
         poles=poles,
         trees=trees,

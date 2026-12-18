@@ -15,6 +15,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use serde_json::Value;
 
+use crate::hooks::ground::{NetLane, Network};
 use crate::hooks::scene::{Class, Light};
 
 const MAGIC: &[u8] = b"CAMREC1\n";
@@ -87,6 +88,8 @@ pub struct Recording {
     /// Mudanças de cada semáforo: (segundos desde o início, cor), em ordem.
     signals: Vec<Vec<(f64, Light)>>,
     pub views: Vec<View>,
+    /// Faixas e cruzamentos da rede gravada, para o chão da cena (`ground.rs`).
+    pub network: Network,
 }
 
 impl Recording {
@@ -210,6 +213,32 @@ impl Recording {
                 }
             })
             .collect::<Vec<_>>();
+        let point = |value: &Value| Some((value.get(0)?.as_f64()?, value.get(1)?.as_f64()?));
+        let polyline = |value: Option<&Value>| {
+            value
+                .and_then(Value::as_array)
+                .map_or_else(Vec::new, |points| points.iter().filter_map(point).collect::<Vec<_>>())
+        };
+        let flag = |value: &Value, name: &str| value.get(name).and_then(Value::as_bool).unwrap_or(false);
+        let network = Network {
+            lanes: list("lanes")
+                .iter()
+                .map(|lane| NetLane {
+                    shape: polyline(lane.get("shape")),
+                    width: number(lane, "width").filter(|width| *width > 0.0).unwrap_or(3.2),
+                    index: count(lane, "index"),
+                    count: count(lane, "count").max(1),
+                    opposite: flag(lane, "opposite"),
+                    signal: flag(lane, "signal"),
+                })
+                .filter(|lane| lane.shape.len() >= 2)
+                .collect(),
+            junctions: list("junctions")
+                .iter()
+                .map(|polygon| polyline(Some(polygon)))
+                .filter(|polygon| polygon.len() >= 3)
+                .collect(),
+        };
         let frame_count = reader.u32()? as usize;
         let mut frames = Vec::with_capacity(frame_count);
         for _ in 0..frame_count {
@@ -243,6 +272,7 @@ impl Recording {
             frames,
             signals,
             views,
+            network,
         })
     }
 

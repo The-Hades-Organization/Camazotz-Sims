@@ -9,6 +9,7 @@ mod hooks {
     pub mod alpr;
     pub mod analytic;
     pub mod event_stream;
+    pub mod ground;
     pub mod rtsp;
     pub mod onvif;
     pub mod pmv;

@@ -28,6 +28,7 @@ use openh264::OpenH264API;
 use openh264::encoder::{BitRate, Encoder, EncoderConfig, FrameRate, FrameType, IntraFramePeriod, RateControlMode};
 use openh264::formats::YUVSlices;
 
+use crate::hooks::ground::Surface;
 use crate::hooks::pmv;
 use crate::hooks::props::{Look, Solid};
 use crate::hooks::ptz::Ptz;
@@ -430,6 +431,16 @@ pub fn background(scene: &Scene) -> Frame {
         for (x, pixel) in row.iter_mut().enumerate() {
             let noise = (unit(hash(&[(x as i64 - anchor_x) as u64, cell_y, 77])) - 0.5) * 10.0;
             let u = (x as f64 + 0.5 - scene.center_x) * pixel_m;
+            if let Some(spot) = scene.ground_at(u, d, pixel_m) {
+                let (surface, grain) = match spot.surface {
+                    Surface::Asphalt => (asphalt, 0.6),
+                    Surface::Sidewalk => (sidewalk, 0.8),
+                    Surface::Off => (grass, 1.5),
+                };
+                let painted = blend(blend(surface, white, spot.white), yellow, spot.yellow);
+                *pixel = blend(painted.map(|c| c + noise * grain), haze, fog);
+                continue;
+            }
             let on_main = u >= asphalt_left && u <= asphalt_right;
             let base = if cross.is_some() {
                 // A transversal: asfalto de ponta a ponta, com a divisa amarela fora do cruzamento.

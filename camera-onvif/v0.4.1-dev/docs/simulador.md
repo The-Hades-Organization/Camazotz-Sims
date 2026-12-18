@@ -292,7 +292,16 @@ python3 tools/sumo/gravar.py --saida cidade.camrec --duracao 1800 --cameras 10
 
 Sem `--rede`, o gravador gera uma grade de 5x5 cruzamentos com semáforo, quarteirões de 180 m, duas faixas por sentido
 e nove tipos de veículo (hatch, sedã, SUV, picape, van, moto, ônibus, caminhão e VUC). Cada ponto de câmera fica no
-eixo de uma rua, 53 m antes de um cruzamento, olhando para ele. Meia hora de gravação dá uns 11 MB.
+eixo de uma rua, até 53 m antes de um cruzamento (primeiro os com semáforo), olhando para ele. Meia hora de gravação
+dá uns 11 MB.
+
+Com `--rede` vale qualquer rede do SUMO: uma tirada do OpenStreetMap pelo `netconvert`, ou a de um recorte do
+Attlas. Duas opções ajudam numa rede real:
+
+| Opção | Efeito |
+|---|---|
+| `--rua "Adalberto Simão Nader"` | Só põe câmera nas ruas com esse trecho no nome |
+| `--cameras-de outra.camrec` | Usa os pontos de câmera de outra gravação, cada um preso à rua mais próxima no mesmo rumo. As duas redes precisam da mesma projeção. Serve para comparar duas redes do mesmo lugar pela mesma câmera |
 
 | Variável | Efeito | Padrão |
 |---|---|---|
@@ -301,8 +310,10 @@ eixo de uma rua, 53 m antes de um cruzamento, olhando para ele. Meia hora de gra
 
 Com a gravação:
 
-- faixas, cruzamento e semáforo vêm do ponto de câmera: a câmera fica no eixo da rua, com as faixas de quem vem à
-  esquerda, e a transversal fica onde está o cruzamento da rede;
+- o chão é o da rede (`src/src/hooks/ground.rs`): cada faixa no desenho dela, os cruzamentos pelo contorno, calçada
+  de 3,5 m do lado de fora, bordas, divisas tracejadas (contínuas nos 15 m antes do cruzamento), a divisa amarela com
+  o sentido contrário e, antes de semáforo, a faixa de pedestres e a linha de retenção. Gravação antiga, sem a rede no
+  cabeçalho, volta à via reta com a transversal no cruzamento;
 - os veículos são os do SUMO no instante `t mod duração`: param no vermelho, fazem fila, convertem e trocam de faixa;
 - o id e a placa são do veículo, não da câmera: o mesmo veículo passa com a mesma placa por todas as câmeras que tocam
   o arquivo. Cada volta da gravação dá ids novos;
@@ -310,9 +321,10 @@ Com a gravação:
 - ninguém para no acostamento nem anda na contramão. O carro parado na fila do vermelho não conta como parado
   (`stopped_flow` não sai).
 
-Os objetos fixos continuam sendo os do preset e de `CAMERA_SCENE_PROPS`: os prédios que o gravador põe na grade ainda
-não são desenhados. O veículo é desenhado ao longo da via ou atravessando, pelo rumo mais próximo, então na conversão
-ele vira de uma vez no meio da curva. Uma rede com ruas que não se cruzam em ângulo reto sai torta pelo mesmo motivo.
+Sobre o chão da rede os objetos do preset e de `CAMERA_SCENE_PROPS` não entram: eles são montados pela via reta e
+cairiam fora do lugar. Os prédios que o gravador põe na grade ainda não são desenhados, então a cena gravada fica sem
+prédio, poste nem galho por enquanto. O veículo é desenhado no rumo real dele; a placa só é lida quando ele está a
+menos de 20° do eixo da câmera.
 
 ## App analítico embarcado
 

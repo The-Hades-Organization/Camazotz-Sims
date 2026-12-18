@@ -52,6 +52,7 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
 
+use crate::hooks::ground::{Ground, Spot};
 use crate::hooks::props::{self, Prop, Road, Solid};
 use crate::hooks::recording::{Kind, Recording, Sample, View};
 
@@ -485,6 +486,8 @@ pub struct Scene {
 struct Replay {
     recording: Arc<Recording>,
     view: View,
+    /// O chão da rede em volta da câmera; `None` quando a gravação não traz a rede (a via sintética fica).
+    ground: Option<Arc<Ground>>,
 }
 
 /// Face de um objeto pronta para o teste de oclusão: o polígono no quadro, o plano, a distância de onde o sólido
@@ -560,7 +563,12 @@ impl Scene {
                 let view = recording
                     .view_for(settings.recording_view.as_deref(), instance)?
                     .clone();
-                Some(Replay { recording, view })
+                let ground = Ground::around(&recording.network, view.x, view.y, FAR + 30.0).map(Arc::new);
+                Some(Replay {
+                    recording,
+                    view,
+                    ground,
+                })
             });
         // Com a gravação, a via e o cruzamento são os do ponto de câmera: a câmera fica no eixo da rua.
         let adjusted;
@@ -661,13 +669,18 @@ impl Scene {
                 },
             }
         });
-        let props = props_for(
-            settings,
-            instance,
-            seed,
-            road,
-            cross.as_ref().map(|cross| (cross.near, cross.far)),
-        );
+        // No chão da rede os objetos montados pela via sintética cairiam fora do lugar.
+        let props = if replay.as_ref().is_some_and(|replay| replay.ground.is_some()) {
+            Arc::default()
+        } else {
+            props_for(
+                settings,
+                instance,
+                seed,
+                road,
+                cross.as_ref().map(|cross| (cross.near, cross.far)),
+            )
+        };
         Self {
             seed,
             width,
@@ -705,7 +718,7 @@ impl Scene {
 
     /// Cor do semáforo da via e da transversal no instante `t`, quando há transversal.
     pub fn lights_at(&self, t: f64) -> Option<(Light, Light)> {
-        if let Some(Replay { recording, view }) = &self.replay {
+        if let Some(Replay { recording, view, .. }) = &self.replay {
             let light = |signal: Option<usize>| signal.map_or(Light::Green, |signal| recording.light(signal, t));
             return self
                 .cross
@@ -713,6 +726,16 @@ impl Scene {
                 .map(|_| (light(view.signal_main), light(view.signal_cross)));
         }
         self.cross.as_ref().map(|cross| cross.signal.lights(t))
+    }
+
+    /// O chão da rede gravada no ponto a `u` metros para o lado e `d` à frente, com as linhas na largura de um pixel
+    /// de `pixel_m` metros; `None` fora da gravação ou sem a rede (vale a via sintética).
+    pub fn ground_at(&self, u: f64, d: f64, pixel_m: f64) -> Option<Spot> {
+        let replay = self.replay.as_ref()?;
+        let ground = replay.ground.as_ref()?;
+        let (sin, cos) = replay.view.heading.to_radians().sin_cos();
+        let (x, y) = (replay.view.x + u * cos + d * sin, replay.view.y - u * sin + d * cos);
+        Some(ground.at(x, y, pixel_m))
     }
 
     pub fn asphalt_left(&self) -> f64 {
@@ -876,7 +899,7 @@ impl Scene {
                 let (left, right, near, far) = vehicle.footprint();
                 let on_road = right > self.asphalt_left() - 1.0 && left < self.asphalt_right() + 1.0;
                 let on_cross = band.is_some_and(|(a, b)| far > a - 2.0 && near < b + 2.0);
-                (on_road || on_cross) && far > self.clip_distance() && near < FAR
+                (replay.ground.is_some() || on_road || on_cross) && far > self.clip_distance() && near < FAR
             })
             .collect();
         found.sort_by(|a, b| b.near.total_cmp(&a.near));
