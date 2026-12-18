@@ -30,7 +30,7 @@ fn source() -> Option<PathBuf> {
         return Some(PathBuf::from(path));
     }
     let local = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../Camazotz/targets/target-01/behavior/runs/r4/behavior.jsonl");
+        .join("../../../../Camazotz/targets/target-01/behavior/runs/r4/behavior.jsonl");
     local.exists().then_some(local)
 }
 

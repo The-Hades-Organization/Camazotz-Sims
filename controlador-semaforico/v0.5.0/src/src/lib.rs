@@ -4,13 +4,16 @@
 
 pub mod api;
 pub mod clock;
+pub mod config;
 pub mod device;
 pub mod dynamic;
 pub mod engine;
 pub mod events;
 pub mod frame;
 pub mod hooks;
+pub mod persist;
 pub mod store;
+pub mod traffic;
 
 use camazotz_sim::Identity;
 use camazotz_sim::cli::SimulateOptions;
@@ -72,7 +75,9 @@ fn decode_hex(text: &str) -> Option<Vec<u8>> {
 
 /// As identidades das instâncias, pelas mesmas regras do simulador (`--serial`/`--mac`, `--identity-file`,
 /// `--identity-seed`). Um serial não dado fica `None`: o modelo usa o que o simulador pôs no rascunho.
-pub fn identities(options: &SimulateOptions) -> Result<(Vec<InstanceIdentity>, usize), String> {
+///
+/// `serials` (`CTL_SERIALS`) troca o serial de cada instância, na ordem; um só vale para todas.
+pub fn identities(options: &SimulateOptions, serials: &[String]) -> Result<(Vec<InstanceIdentity>, usize), String> {
     let seed = options.identity_seed;
     let count = options.instances.map_or(1, usize::from);
     let list: Vec<Identity> = if let Some(path) = &options.identity_file {
@@ -86,7 +91,7 @@ pub fn identities(options: &SimulateOptions) -> Result<(Vec<InstanceIdentity>, u
         (0..count).map(|index| Identity::derived(seed, index)).collect()
     };
     let count = count.max(list.len());
-    let list = list
+    let mut list: Vec<InstanceIdentity> = list
         .iter()
         .map(|identity| InstanceIdentity {
             serial: identity
@@ -96,5 +101,24 @@ pub fn identities(options: &SimulateOptions) -> Result<(Vec<InstanceIdentity>, u
             mac: identity.mac(),
         })
         .collect();
+    if !serials.is_empty() {
+        while list.len() < count {
+            let index = list.len();
+            list.push(InstanceIdentity {
+                serial: None,
+                mac: Identity::derived(seed, index).mac(),
+            });
+        }
+        for (index, identity) in list.iter_mut().enumerate() {
+            let serial = if serials.len() == 1 {
+                serials.first()
+            } else {
+                serials.get(index)
+            };
+            if let Some(serial) = serial {
+                identity.serial = Some(serial.as_str().into());
+            }
+        }
+    }
     Ok((list, count))
 }

@@ -5,10 +5,12 @@ use serde_json::{Map, Value, json};
 use crate::clock::SourceWrite;
 use crate::device::{Cx, DeviceError};
 use crate::dynamic;
-use crate::engine::VIRTUAL_CONTROLLERS;
+use crate::engine::plan::{self, MAX_STAGES};
+use crate::engine::{SIGNAL_GROUPS, VIRTUAL_CONTROLLERS};
 use crate::events;
 use crate::frame::Request;
 use crate::store::conform;
+use crate::traffic::Traffic;
 
 /// O que a rota responde; o dispositivo monta o quadro.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,6 +54,31 @@ const USER_EXISTS: DeviceError = DeviceError {
     code: 832,
     message: "Usuário já existe",
 };
+// Textos da v0.4.1-dev para casos que o dispositivo de referência não mostrou.
+const CANNOT_CREATE: DeviceError = DeviceError {
+    code: 400,
+    message: "Não foi possível criar",
+};
+const LIMIT: DeviceError = DeviceError {
+    code: 400,
+    message: "Não é possível criar novos itens pois o limite foi excedido",
+};
+const CANNOT_REMOVE: DeviceError = DeviceError {
+    code: 403,
+    message: "Não foi possível remover",
+};
+const LAST_USER: DeviceError = DeviceError {
+    code: 400,
+    message: "Não é possível remover o último usuário que é administrador",
+};
+const BLOCKED: DeviceError = DeviceError {
+    code: 831,
+    message: "Credencial inválida, tente novamente em alguns instantes",
+};
+/// Quanto dura o bloqueio depois de `CTL_LOGIN_RETRIES` erros seguidos (v0.4.1-dev).
+const BLOCK_MS: i64 = 30_000;
+/// Rotas que o dispositivo responde sem credencial: o aperto de mão do lado central (BEHAVIOR.md §7).
+const ANONYMOUS: [&[u8]; 3] = [b"/Device", b"/GPS", b"/BaseController"];
 
 /// Máximos de `/Defines`.
 const MAX_PLANS: u32 = 99;
@@ -100,8 +127,8 @@ impl Collection {
 
 /// Responde um pedido.
 pub fn dispatch(cx: &mut Cx<'_>, req: &Request<'_>) -> Response {
-    if !authorized(cx, req.login, req.pass) {
-        return Response::AuthEcho;
+    if let Some(refusal) = check_credentials(cx, req) {
+        return refusal;
     }
     let Ok(url) = std::str::from_utf8(req.url) else {
         return Response::NotImplemented;
@@ -148,10 +175,38 @@ fn with_body(body: &[u8], f: impl FnOnce(&Value) -> Answer) -> Answer {
     }
 }
 
-/// Credenciais: vazias (aperto de mão) ou um usuário com a mesma senha (BEHAVIOR.md §7).
+/// Credenciais (BEHAVIOR.md §7): o aperto de mão (`GET /Device`, `/GPS`, `/BaseController`) vai sem credencial; o
+/// resto precisa de um usuário com a mesma senha, e uma credencial errada recebe o eco do pedido. Com
+/// `CTL_LOGIN_RETRIES` (v0.4.1-dev; o dispositivo medido tem o bloqueio desligado), tantos erros seguidos bloqueiam a
+/// instância por 30 s com 831.
+fn check_credentials(cx: &mut Cx<'_>, req: &Request<'_>) -> Option<Response> {
+    let handshake = req.method == b"000" && ANONYMOUS.contains(&req.url);
+    if handshake && req.login.is_empty() && req.pass.is_empty() {
+        return None;
+    }
+    let retries = cx.shared.config.login_retries;
+    if retries > 0 && cx.host_ms < cx.inst.blocked_until {
+        return Some(Response::Error(BLOCKED));
+    }
+    if authorized(cx, req.login, req.pass) {
+        cx.inst.login_failures = 0;
+        return None;
+    }
+    if retries > 0 {
+        cx.inst.login_failures += 1;
+        if cx.inst.login_failures >= retries {
+            cx.inst.login_failures = 0;
+            cx.inst.blocked_until = cx.host_ms + BLOCK_MS;
+            return Some(Response::Error(BLOCKED));
+        }
+    }
+    Some(Response::AuthEcho)
+}
+
+/// Um usuário com este login e esta senha.
 fn authorized(cx: &Cx<'_>, login: &[u8], pass: &[u8]) -> bool {
-    if login.is_empty() && pass.is_empty() {
-        return true;
+    if login.is_empty() {
+        return false;
     }
     (1..=MAX_USERS).any(|id| {
         cx.doc(&format!("/Users/{id}")).is_some_and(|user| {
@@ -200,6 +255,12 @@ fn get(cx: &mut Cx<'_>, s: &[&str]) -> Answer {
     let shared = cx.shared;
     let engine = &shared.engine;
     match s {
+        // Sob `CTL_EXTRA_ROUTES` as rotas da v0.4.1-dev vêm antes das medidas (`/DetectorData`, `/RealTime/...`).
+        _ if shared.config.extra_routes
+            && let Some(answer) = extra_get(cx, s) =>
+        {
+            answer
+        }
         ["Device"] => Ok(body(&device(cx))),
         ["BaseController"] => {
             let state = engine.base_controller_state(cx);
@@ -213,37 +274,17 @@ fn get(cx: &mut Cx<'_>, s: &[&str]) -> Answer {
             let list: Vec<Value> = (1..=VIRTUAL_CONTROLLERS).map(|vc| engine.real_time(cx, vc)).collect();
             Ok(body(&Value::Array(list)))
         }
-        ["RealTime", "Detectors"] => {
-            let configured = configured(cx);
-            Ok(body(&dynamic::realtime_detectors(
-                cx.inst.seed,
-                cx.elapsed_ms(),
-                &configured,
-            )))
-        }
+        ["RealTime", "Detectors"] => Ok(body(&Traffic::new(cx).realtime())),
         ["RealTime", vc] => {
             let vc = vc_of(vc).map_err(|_| Fail::NotImplemented)?;
             Ok(body(&engine.real_time(cx, vc)))
         }
         ["SignalGroupsStates"] => Ok(body(&engine.signal_groups_states(cx))),
-        ["DetectorStates"] => {
-            let configured = configured(cx);
-            Ok(body(&dynamic::detector_states(
-                cx.inst.seed,
-                cx.elapsed_ms(),
-                &configured,
-            )))
-        }
+        ["DetectorStates"] => Ok(body(&Traffic::new(cx).states())),
         ["DetectorRaw", "latest"] => {
-            let configured = configured(cx);
-            let (seed, elapsed, utc) = (cx.inst.seed, cx.elapsed_ms(), cx.utc());
-            Ok(body(&dynamic::detector_raw(
-                seed,
-                elapsed,
-                utc,
-                &configured,
-                &mut cx.inst.raw_tick,
-            )))
+            let traffic = Traffic::new(cx);
+            let utc = cx.utc();
+            Ok(body(&traffic.raw_latest(utc, &mut cx.inst.raw_tick)))
         }
         ["ModuleStates"] => Ok(body(&dynamic::module_states(cx.inst.seed, cx.elapsed_ms()))),
         ["HealthCheckup"] => {
@@ -255,9 +296,11 @@ fn get(cx: &mut Cx<'_>, s: &[&str]) -> Answer {
         }
         ["Cabinet"] => {
             let config = stored_value(cx, "/Cabinet/Config");
-            let state = stored_value(cx, "/Cabinet/State");
+            let state = cabinet_state(cx);
             Ok(body(&json!({"Config": config, "State": state})))
         }
+        ["Cabinet", "State"] => Ok(body(&cabinet_state(cx))),
+        ["ControllerHealth"] => Ok(body(&controller_health(cx))),
         ["Clock", "State"] => Ok(body(&cx.inst.clock.state(
             &shared.clock_defaults,
             cx.host_ms,
@@ -370,9 +413,9 @@ fn get(cx: &mut Cx<'_>, s: &[&str]) -> Answer {
         }
         // r2#14/31/51/54/56: 501 neste firmware.
         ["PowerInfo"] | ["RealTimeControls"] | ["Histories", ..] | ["Map", ..] => Err(Fail::NotImplemented),
-        ["GPS" | "Defines" | "ControllerHealth" | "ModuleConfigs" | "Network" | "DetectorData"]
+        ["GPS" | "Defines" | "ModuleConfigs" | "Network" | "DetectorData"]
         | ["ControllerHealth", "RetainFault"]
-        | ["Cabinet", "Config" | "State"]
+        | ["Cabinet", "Config"]
         | ["Clock", "Config"]
         | ["DetectorConfigs", "Detectors" | "GlobalConfig"]
         | ["CriticalConfig", _] => stored(cx, &format!("/{}", s.join("/"))),
@@ -409,9 +452,142 @@ fn free_group() -> Value {
         {"T":0,"S":0,"C":0}, {"T":0,"S":0,"C":0}, {"T":0,"S":0,"C":0}, {"T":0,"S":0,"C":0}, {"T":0,"S":0,"C":0}]})
 }
 
-fn configured(cx: &Cx<'_>) -> [bool; dynamic::DETECTORS] {
-    let doc = cx.doc("/DetectorConfigs/Detectors");
-    dynamic::configured(doc.as_ref().map(|d| &d.value))
+/// `/Cabinet/State` com a porta de `CTL_FAULTS=door` (v0.4.1-dev).
+fn cabinet_state(cx: &Cx<'_>) -> Value {
+    let mut state = stored_value(cx, "/Cabinet/State");
+    if cx.shared.config.faults.door
+        && let Some(door) = state.get_mut("DoorIsOpen")
+    {
+        *door = Value::Bool(true);
+    }
+    state
+}
+
+/// `/ControllerHealth` com os focos verdes sem corrente de `CTL_FAULTS=lamp:<g>` (v0.4.1-dev).
+fn controller_health(cx: &Cx<'_>) -> Value {
+    let mut health = stored_value(cx, "/ControllerHealth");
+    let faults = &cx.shared.config.faults;
+    if let Some(groups) = health.get_mut("SignalGroups").and_then(Value::as_array_mut) {
+        for (g, group) in groups.iter_mut().enumerate() {
+            if faults.lamp(g)
+                && let Some(green) = group.pointer_mut("/SignalHeads/2/NoCurrent")
+            {
+                *green = Value::Bool(true);
+            }
+        }
+    }
+    health
+}
+
+/// Rotas que o dispositivo de referência não mostrou (`CTL_EXTRA_ROUTES`, v0.4.1-dev). `None`: a rota segue o caminho
+/// medido.
+fn extra_get(cx: &mut Cx<'_>, s: &[&str]) -> Option<Answer> {
+    let page = |offset: &str, count: &str| Some((offset.parse::<u32>().ok()?, count.parse::<u32>().ok()?.min(20)));
+    let shared = cx.shared;
+    let answer = match s {
+        ["DetectorData"] => Ok(body(&Traffic::new(cx).data())),
+        ["DetectorRaw", window @ ("5s" | "10s" | "30s")] => {
+            let seconds = window.trim_end_matches('s').parse().unwrap_or(5);
+            let traffic = Traffic::new(cx);
+            let mut object = Map::new();
+            object.insert(
+                (*window).to_owned(),
+                Value::String(traffic.raw_window(cx.utc(), seconds)),
+            );
+            Ok(body(&Value::Object(object)))
+        }
+        ["Histories", "Commands"] => Ok(body(&command_history(cx, 0, 20))),
+        ["Histories", "Commands", offset, count] => {
+            let (offset, count) = page(offset, count)?;
+            Ok(body(&command_history(cx, offset, count)))
+        }
+        ["Events"] => {
+            let elapsed = cx.elapsed_ms();
+            let list = cx.inst.events.page(elapsed, shared.boot_ms, 0, 20);
+            Ok(body(
+                &json!({"LastEvent": cx.inst.events.last_id(elapsed), "EventList": list}),
+            ))
+        }
+        ["Events", "EventList", offset, count] => {
+            let (offset, count) = page(offset, count)?;
+            Ok(body(&cx.inst.events.page(
+                cx.elapsed_ms(),
+                shared.boot_ms,
+                offset,
+                count,
+            )))
+        }
+        ["RealTime", "TrafficPlans"] => {
+            let list: Vec<Value> = (1..=VIRTUAL_CONTROLLERS)
+                .map(|vc| shared.engine.real_time(cx, vc))
+                .collect();
+            Ok(body(&Value::Array(list)))
+        }
+        ["RealTime", "TrafficPlans", vc] => {
+            let vc = vc_of(vc).ok()?;
+            Ok(body(&shared.engine.real_time(cx, vc)))
+        }
+        ["CriticalConfig"] => {
+            let mut object = Map::new();
+            for name in [
+                "FaultIsolation",
+                "GlobalSafetyParameters",
+                "GreenConflictTable",
+                "GroupFaultRecovery",
+                "SignalGroups",
+                "SignalHeadFaultsByType",
+                "StartupSequence",
+            ] {
+                object.insert(name.to_owned(), stored_value(cx, &format!("/CriticalConfig/{name}")));
+            }
+            let demands: Vec<Value> = (1..=VIRTUAL_CONTROLLERS)
+                .map(|vc| stored_value(cx, &format!("/CriticalConfig/SpecialDemands/{vc}")))
+                .collect();
+            object.insert("SpecialDemands".to_owned(), Value::Array(demands));
+            Ok(body(&Value::Object(object)))
+        }
+        _ => return None,
+    };
+    Some(answer)
+}
+
+/// `/Histories/Commands/{offset}/{count}` (`CTL_EXTRA_ROUTES`, v0.4.1-dev): uma entrada por troca de cor, do mais novo
+/// para o mais antigo, com as lâmpadas de cada grupo (`[R, Y, G, PR]`, 0 apagada, 1 piscando, 2 acesa). Cobre os
+/// estágios que o motor lembra (os últimos 16 de cada VC); sem plano rodando, só a entrada do estado atual.
+fn command_history(cx: &mut Cx<'_>, offset: u32, count: u32) -> Value {
+    let shared = cx.shared;
+    let from = cx.host_ms - 3_600_000;
+    let timeline = shared.engine.timeline(cx, from);
+    let pedestrian: Vec<bool> = cx
+        .doc("/CriticalConfig/SignalGroups")
+        .and_then(|doc| doc.value.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .map(|g| g.get("GroupType").and_then(Value::as_i64) == Some(1))
+        .collect();
+    let mut instants: Vec<i64> = timeline.changes().into_iter().filter(|t| *t > from).collect();
+    instants.dedup_by_key(|t| t.div_euclid(1000));
+    if instants.is_empty() {
+        instants.push(cx.host_ms.max(shared.boot_ms));
+    }
+    let list: Vec<Value> = instants
+        .into_iter()
+        .skip(usize::try_from(offset).unwrap_or(usize::MAX))
+        .take(usize::try_from(count).unwrap_or(0))
+        .map(|t| {
+            let command: Vec<Value> = (0..SIGNAL_GROUPS)
+                .map(|g| {
+                    let levels = match timeline.owner[g] {
+                        Some(_) => plan::lamp_levels(timeline.code(g, t), pedestrian.get(g).copied().unwrap_or(false)),
+                        None => [plan::OFF; 4],
+                    };
+                    json!(levels)
+                })
+                .collect();
+            json!({"Timestamp": t.div_euclid(1000), "Command": command})
+        })
+        .collect();
+    Value::Array(list)
 }
 
 fn virtual_controller(cx: &mut Cx<'_>, vc: usize) -> Value {
@@ -608,6 +784,9 @@ fn put(cx: &mut Cx<'_>, s: &[&str], body: &Value) -> Answer {
             };
             let mut value = replace(cx, &path, template, body, false);
             set_id(&mut value, id);
+            if kind == Collection::TrafficPlans {
+                normalize_plan(&mut value);
+            }
             cx.put(&path, value);
             engine.on_config_written(cx, &path);
             Ok(Response::Success)
@@ -658,6 +837,12 @@ fn set_id(value: &mut Value, id: u32) {
 // --------------------------------------------------------------------------------------------------------------- POST
 
 fn post(cx: &mut Cx<'_>, s: &[&str], body: &Value) -> Answer {
+    let collection = matches!(s, ["VirtualControllers", _, kind] if Collection::parse(kind).is_some())
+        || matches!(s, ["DetectorGroups" | "Users"]);
+    if collection && !body.is_object() {
+        // v0.4.1-dev: criar exige um objeto.
+        return Err(CANNOT_CREATE.into());
+    }
     match s {
         ["VirtualControllers", vc, kind] if Collection::parse(kind).is_some() => {
             let vc = vc_of(vc)?;
@@ -665,7 +850,7 @@ fn post(cx: &mut Cx<'_>, s: &[&str], body: &Value) -> Answer {
             if kind == Collection::PeriodicEvents && periodic_clash(cx, vc, body) {
                 return Err(SAME_SLOT.into());
             }
-            let id = free_id(cx, kind.max(), |id| item_path(vc, kind, id)).ok_or(Fail::Device(CANNOT_EDIT))?;
+            let id = free_id(cx, kind.max(), |id| item_path(vc, kind, id)).ok_or(Fail::Device(LIMIT))?;
             let template = match kind {
                 Collection::TrafficPlans => Some(PLAN_TEMPLATE),
                 Collection::PeriodicEvents => Some(PERIODIC_TEMPLATE),
@@ -675,13 +860,16 @@ fn post(cx: &mut Cx<'_>, s: &[&str], body: &Value) -> Answer {
             // r1 seq 1313: o Id do corpo é ignorado; o novo é o menor livre.
             let mut value = replace(cx, &path, template, body, false);
             set_id(&mut value, id);
+            if kind == Collection::TrafficPlans {
+                normalize_plan(&mut value);
+            }
             cx.put(&path, value);
             cx.shared.engine.on_config_written(cx, &path);
             Ok(Response::Created(id))
         }
         ["DetectorGroups"] => {
             // r1 seq 1324: o primeiro slot livre (Id 5 com 1–4 ocupados).
-            let id = free_id(cx, MAX_GROUPS, |id| format!("/DetectorGroups/{id}")).ok_or(Fail::Device(CANNOT_EDIT))?;
+            let id = free_id(cx, MAX_GROUPS, |id| format!("/DetectorGroups/{id}")).ok_or(Fail::Device(LIMIT))?;
             let mut value = conform(&free_group(), Some(body), false);
             set_id(&mut value, id);
             cx.put(&format!("/DetectorGroups/{id}"), value);
@@ -697,7 +885,7 @@ fn post(cx: &mut Cx<'_>, s: &[&str], body: &Value) -> Answer {
                 // r1 seq 1336: mesmo Username → 832.
                 return Err(USER_EXISTS.into());
             }
-            let id = free_id(cx, MAX_USERS, |id| format!("/Users/{id}")).ok_or(Fail::Device(CANNOT_EDIT))?;
+            let id = free_id(cx, MAX_USERS, |id| format!("/Users/{id}")).ok_or(Fail::Device(LIMIT))?;
             let path = format!("/Users/{id}");
             let mut value = replace(cx, &path, Some(USER_TEMPLATE), body, true);
             set_id(&mut value, id);
@@ -733,23 +921,84 @@ fn periodic_clash(cx: &Cx<'_>, vc: usize, body: &Value) -> bool {
 // ------------------------------------------------------------------------------------------------------------- DELETE
 
 fn delete(cx: &mut Cx<'_>, s: &[&str]) -> Answer {
+    let shared = cx.shared;
     let path = match s {
         ["VirtualControllers", vc, kind, id] if Collection::parse(kind).is_some() => {
             let vc = vc_of(vc)?;
             let kind = Collection::parse(kind).unwrap_or(Collection::TrafficPlans);
-            let id = id_of(id, kind.max()).ok_or(Fail::Device(CANNOT_EDIT))?;
+            let id = id_of(id, kind.max()).ok_or(Fail::Device(CANNOT_REMOVE))?;
+            if kind == Collection::TrafficPlans
+                && shared
+                    .engine
+                    .real_time(cx, vc)
+                    .get("CurrentPlanId")
+                    .and_then(Value::as_u64)
+                    == Some(u64::from(id))
+            {
+                // v0.4.1-dev: o plano em execução não é removido.
+                return Err(CANNOT_REMOVE.into());
+            }
             item_path(vc, kind, id)
         }
         ["DetectorGroups", id] => format!(
             "/DetectorGroups/{}",
-            id_of(id, MAX_GROUPS).ok_or(Fail::Device(CANNOT_EDIT))?
+            id_of(id, MAX_GROUPS).ok_or(Fail::Device(CANNOT_REMOVE))?
         ),
-        ["Users", id] => format!("/Users/{}", id_of(id, MAX_USERS).ok_or(Fail::Device(CANNOT_EDIT))?),
+        ["Users", id] => {
+            let id = id_of(id, MAX_USERS).ok_or(Fail::Device(CANNOT_REMOVE))?;
+            let users = (1..=MAX_USERS)
+                .filter(|u| cx.doc(&format!("/Users/{u}")).is_some())
+                .count();
+            if users <= 1 && cx.doc(&format!("/Users/{id}")).is_some() {
+                return Err(LAST_USER.into());
+            }
+            format!("/Users/{id}")
+        }
         // r2#64: DELETE num recurso único é 501.
         _ => return Err(Fail::NotImplemented),
     };
+    if cx.doc(&path).is_none() {
+        // v0.4.1-dev: remover o que não existe é recusado (o dispositivo só foi visto removendo o que existia).
+        return Err(CANNOT_REMOVE.into());
+    }
     cx.delete(&path);
     let shared = cx.shared;
     shared.engine.on_config_written(cx, &path);
     Ok(Response::Success)
+}
+
+/// Recalcula `Duration` de cada estágio em uso e `CycleTime` a partir dos intervalos, como a v0.4.1-dev (e, segundo
+/// ela, o firmware) faz ao gravar. Os estágios além de `StageCount` guardam memória não inicializada e ficam como
+/// vieram (BEHAVIOR.md §2.6).
+fn normalize_plan(plan: &mut Value) {
+    let count = plan
+        .get("StageCount")
+        .and_then(Value::as_u64)
+        .and_then(|c| usize::try_from(c).ok())
+        .unwrap_or(0)
+        .min(MAX_STAGES);
+    let mut cycle = 0;
+    if let Some(stages) = plan.get_mut("Stages").and_then(Value::as_array_mut) {
+        for stage in stages.iter_mut().take(count) {
+            let used = stage
+                .get("IntervalCount")
+                .and_then(Value::as_u64)
+                .and_then(|c| usize::try_from(c).ok())
+                .unwrap_or(0);
+            let duration: i64 = stage
+                .get("Intervals")
+                .and_then(Value::as_array)
+                .map(|list| list.iter().take(used).filter_map(|i| i.get("Duration")?.as_i64()).sum())
+                .unwrap_or(0);
+            if let Some(field) = stage.get_mut("Duration") {
+                *field = Value::from(duration);
+            }
+            cycle += duration;
+        }
+    }
+    if cycle > 0
+        && let Some(field) = plan.get_mut("CycleTime")
+    {
+        *field = Value::from(cycle);
+    }
 }

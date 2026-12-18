@@ -2,6 +2,11 @@
 //!
 //! Layout: `SOH "01" "06" ackId(2) ORIGEM\0 DESTINO\0 MÉTODO\0 URL\0 LOGIN\0 SENHA\0 CLEN(5)\0 CORPO\0 DATA\0 HORA\0 EOT`.
 //! Na resposta a origem é o serial, o destino é a origem do pedido e método, URL, login e senha voltam como vieram.
+//!
+//! A revisão 03 (da v0.4.1-dev; não observada no dispositivo de referência) leva a mesma mensagem, de `"06"` até a hora,
+//! cifrada com XOR pelo CRC32 do quadro: `SOH "03" LEN(5)\0 <mensagem ^ crc> CRC(4) EOT`. [`unwrap_rev03`] devolve o
+//! quadro equivalente na revisão 01 e [`wrap_rev03`] faz o caminho de volta. A revisão 02 (cifra própria) não é
+//! atendida.
 
 use crate::clock::Civil;
 
@@ -198,6 +203,89 @@ fn push_date_time(out: &mut Vec<u8>, local: &Civil) {
     out.extend_from_slice(text.as_bytes());
 }
 
+/// Bytes antes da mensagem na revisão 03: SOH, revisão (2), tamanho (5) e `\0`.
+const REV03_HEADER: usize = 9;
+/// Polinômio do CRC32 da revisão 03 (sem reflexão, valor inicial 0), o mesmo do lado central.
+const CRC32_POLYNOMIAL: u32 = 0x04c1_1db7;
+
+/// O buffer começa com um quadro da revisão 03?
+pub fn is_rev03(buf: &[u8]) -> bool {
+    buf.starts_with(&[SOH, b'0', b'3'])
+}
+
+/// Resultado de ler um quadro da revisão 03.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Rev03 {
+    /// O quadro equivalente na revisão 01 e quantos bytes o original ocupa.
+    Complete(Vec<u8>, usize),
+    Incomplete,
+    Invalid(usize),
+}
+
+/// Decifra o primeiro quadro (revisão 03) de `buf`.
+pub fn unwrap_rev03(buf: &[u8]) -> Rev03 {
+    if buf.len() < REV03_HEADER {
+        return Rev03::Incomplete;
+    }
+    let Some(len) = parse_clen(&buf[3..8]).filter(|_| buf[8] == 0) else {
+        return Rev03::Invalid(skip_to_next(buf));
+    };
+    let total = REV03_HEADER + len + 4 + 1;
+    if buf.len() < total {
+        return Rev03::Incomplete;
+    }
+    if buf[total - 1] != EOT {
+        return Rev03::Invalid(skip_to_next(buf));
+    }
+    let crc = &buf[REV03_HEADER + len..REV03_HEADER + len + 4];
+    let mut plain = Vec::with_capacity(len + 4);
+    plain.extend_from_slice(&[SOH, b'0', b'1']);
+    plain.extend(xor(&buf[REV03_HEADER..REV03_HEADER + len], crc));
+    plain.push(EOT);
+    Rev03::Complete(plain, total)
+}
+
+/// Converte um quadro da revisão 01 (como o que [`reply`] monta) para a revisão 03.
+pub fn wrap_rev03(frame01: &[u8]) -> Vec<u8> {
+    let message = frame01.get(3..frame01.len().saturating_sub(1)).unwrap_or_default();
+    let mut header = Vec::with_capacity(REV03_HEADER + message.len());
+    header.extend_from_slice(&[SOH, b'0', b'3']);
+    header.extend_from_slice(format!("{:05}", message.len().min(99_999)).as_bytes());
+    header.push(0);
+    let mut signed = header.clone();
+    signed.extend_from_slice(message);
+    let crc = crc32(&signed).to_be_bytes();
+    let mut out = header;
+    out.extend(xor(message, &crc));
+    out.extend_from_slice(&crc);
+    out.push(EOT);
+    out
+}
+
+/// CRC32 da revisão 03.
+fn crc32(data: &[u8]) -> u32 {
+    let mut crc: u32 = 0;
+    for &byte in data {
+        crc ^= u32::from(byte) << 24;
+        for _ in 0..8 {
+            crc = if crc & 0x8000_0000 != 0 {
+                (crc << 1) ^ CRC32_POLYNOMIAL
+            } else {
+                crc << 1
+            };
+        }
+    }
+    crc
+}
+
+/// XOR byte a byte com a chave repetida (cifra e decifra).
+fn xor(data: &[u8], key: &[u8]) -> Vec<u8> {
+    if key.is_empty() {
+        return data.to_vec();
+    }
+    data.iter().zip(key.iter().cycle()).map(|(a, b)| a ^ b).collect()
+}
+
 /// Monta um pedido (para testes e ferramentas): o mesmo layout, com `origin`/`dest` do lado central.
 pub fn request(ack: &[u8; 2], method: &str, url: &str, login: &str, pass: &str, body: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(body.len() + 96);
@@ -322,5 +410,36 @@ mod tests {
         let a = request(b"aa", "000", "/GPS", "0", "0", b"");
         let junk = [b"xyz".to_vec(), a].concat();
         assert_eq!(parse(&junk), Parse::Invalid(3));
+    }
+
+    #[test]
+    fn given_rev03_request_when_unwrapping_then_it_reads_like_rev01_and_the_reply_wraps_back() {
+        // Ida e volta da v0.4.1-dev: o quadro 03 decifrado é o 01, e a resposta volta cifrada na revisão 03.
+        let plain = request(
+            b"0F",
+            "002",
+            "/BaseController",
+            "0",
+            "0",
+            br#"{"Config":{"ForceSafeMode":false}}"#,
+        );
+        let wrapped = wrap_rev03(&plain);
+        assert_eq!(&wrapped[..3], b"\x0103");
+        assert_eq!(*wrapped.last().unwrap(), EOT);
+        assert_ne!(&wrapped[9..20], &plain[3..14]);
+        let Rev03::Complete(back, len) = unwrap_rev03(&wrapped) else {
+            panic!("rev03 not complete");
+        };
+        assert_eq!(len, wrapped.len());
+        assert_eq!(back, plain);
+        let Parse::Complete(req, _) = parse(&back) else {
+            panic!("rev01 not complete");
+        };
+        assert_eq!(req.url, b"/BaseController");
+        assert_eq!(unwrap_rev03(&wrapped[..wrapped.len() - 1]), Rev03::Incomplete);
+        let mut garbage = wrapped.clone();
+        let last = garbage.len() - 1;
+        garbage[last] = b'x';
+        assert!(matches!(unwrap_rev03(&garbage), Rev03::Invalid(_)));
     }
 }

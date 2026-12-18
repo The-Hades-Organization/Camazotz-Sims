@@ -35,6 +35,9 @@ pub const CABINET_LIGHT_ON: u16 = 843;
 pub const CABINET_LIGHT_OFF: u16 = 844;
 pub const DETECTOR_RECOVERED: u16 = 901;
 pub const DETECTOR_HEALTH_LOST: u16 = 903;
+/// Falhas injetadas (`CTL_FAULTS`), com os textos da v0.4.1-dev (não observados no dispositivo de referência).
+pub const DOOR_OPENED: u16 = 841;
+pub const LAMP_NO_CURRENT: u16 = 1000;
 
 /// Mensagem fixa de um código (texto exato do dispositivo).
 pub fn message(code: u16) -> &'static str {
@@ -50,6 +53,7 @@ pub fn message(code: u16) -> &'static str {
         CLOCK_SOURCE => "Fonte do relogio alterada para 1.",
         SAFE_MODE_ON => "Modo Seguro: Ativado",
         SAFE_MODE_OFF => "Modo Seguro: Desativado",
+        DOOR_OPENED => "A porta foi aberta",
         842 => "Gabinete: Porta Fechada",
         CABINET_LIGHT_ON => "Gabinete: Luz Acesa",
         CABINET_LIGHT_OFF => "Gabinete: Luz Apagada",
@@ -75,10 +79,12 @@ impl Event {
 /// O log de uma instância.
 #[derive(Debug, Default)]
 pub struct EventLog {
-    /// Eventos guardados ainda dentro do anel, por Id crescente.
+    /// Eventos guardados ainda dentro do anel, por Id crescente (inclusive os retomados de antes do boot).
     stored: Vec<Event>,
-    /// Quantos eventos guardados já houve (inclusive os que saíram do anel).
+    /// Quantos eventos guardados já houve desde o boot (inclusive os que saíram do anel).
     appended: u32,
+    /// Último Id antes do boot (estado retomado de `--state-dir`); os Ids deste boot continuam dele.
+    base: u32,
 }
 
 /// Quantos eventos virtuais ocorreram até `elapsed_ms` depois do boot.
@@ -122,6 +128,7 @@ impl EventLog {
         u32::try_from(virtual_count(elapsed_ms))
             .unwrap_or(u32::MAX)
             .saturating_add(self.appended)
+            .saturating_add(self.base)
     }
 
     /// Acrescenta um evento agora e devolve o Id dele.
@@ -156,10 +163,42 @@ impl EventLog {
         if let Some(event) = self.stored.get(at).filter(|e| e.id == id) {
             return Some(event.clone());
         }
-        // Guardados antes deste Id: os que saíram do anel (todos mais antigos) e os que ainda estão nele.
-        let pruned = self.appended - u32::try_from(self.stored.len()).unwrap_or(0);
-        let before = u64::from(pruned) + at as u64;
-        Some(virtual_event(id, u64::from(id) - 1 - before, boot_ms))
+        if id <= self.base {
+            // De antes do boot e fora do que foi guardado.
+            return None;
+        }
+        // Guardados deste boot antes deste Id: os que saíram do anel (todos mais antigos) e os que ainda estão nele.
+        let first_now = self.stored.partition_point(|e| e.id <= self.base);
+        let kept_now = u32::try_from(self.stored.len() - first_now).unwrap_or(0);
+        let pruned = self.appended.saturating_sub(kept_now);
+        let before = u64::from(pruned) + (at.saturating_sub(first_now)) as u64;
+        Some(virtual_event(id, u64::from(id - self.base) - 1 - before, boot_ms))
+    }
+
+    /// Retoma o log de antes do boot: `history` (Id crescente) e o último Id. Os eventos já registrados neste boot (a
+    /// rajada de boot) passam a vir depois deles.
+    pub fn restore(&mut self, history: Vec<Event>, last: u32) {
+        for event in &mut self.stored {
+            event.id = event.id.saturating_add(last);
+        }
+        let mut stored: Vec<Event> = history.into_iter().filter(|e| e.id <= last).collect();
+        stored.sort_by_key(|e| e.id);
+        stored.append(&mut self.stored);
+        self.stored = stored;
+        self.base = last;
+        let newest = self.stored.last().map_or(0, |e| e.id);
+        let oldest = newest.saturating_sub(RING);
+        let gone = self.stored.partition_point(|e| e.id <= oldest);
+        self.stored.drain(..gone);
+    }
+
+    /// Os últimos `RING` eventos (guardados e virtuais), do mais antigo para o mais novo, e o último Id: o que vai para
+    /// `--state-dir`.
+    pub fn snapshot(&self, elapsed_ms: i64, boot_ms: i64) -> (Vec<Event>, u32) {
+        let last = self.last_id(elapsed_ms);
+        let first = last.saturating_sub(RING) + 1;
+        let list = (first..=last).filter_map(|id| self.get(id, last, boot_ms)).collect();
+        (list, last)
     }
 
     /// `GET /Events/{offset}/{count}`: do mais novo para o mais antigo, pulando `offset`.
@@ -177,6 +216,11 @@ impl EventLog {
     /// Eventos guardados (para testes e medição).
     pub fn stored_len(&self) -> usize {
         self.stored.len()
+    }
+
+    /// Quantos eventos foram guardados neste boot (muda a cada registro; marca de estado sujo).
+    pub fn appended(&self) -> u32 {
+        self.appended
     }
 }
 
@@ -257,5 +301,35 @@ mod tests {
         // O boot saiu do anel e da memória.
         assert_eq!(log.stored_len(), 1);
         assert_eq!(log.page(elapsed, BOOT_MS, RING, 20), Value::Array(vec![]));
+    }
+
+    #[test]
+    fn given_saved_log_when_restored_after_reboot_then_ids_continue_and_history_is_paged() {
+        // Antes do reinício: boot, luz acesa, 12 s de rajadas virtuais.
+        let mut before = booted();
+        before.append_code(2000, BOOT_MS / 1000 + 2, CABINET_LIGHT_ON);
+        let (history, last) = before.snapshot(12_000, BOOT_MS);
+        assert_eq!(last, 4 + 2 * 8 + 2 * 2);
+        assert_eq!(history.len(), last as usize);
+        // Depois: a rajada de boot nova vem depois do histórico, e o 843 antigo segue lá.
+        let mut after = booted();
+        after.restore(history, last);
+        assert_eq!(after.last_id(0), last + 3);
+        let page = after.page(0, BOOT_MS, 0, 30);
+        let ids: Vec<u64> = page
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["Id"].as_u64().unwrap())
+            .collect();
+        assert_eq!(ids[0], u64::from(last) + 3);
+        assert_eq!(page[0]["Code"], BOOT);
+        assert!(page.as_array().unwrap().iter().any(|e| e["Code"] == CABINET_LIGHT_ON));
+        // As rajadas do boot novo seguem numeradas depois de tudo.
+        let id = after.append_code(5500, BOOT_MS / 1000 + 5, NETWORK_UP);
+        assert_eq!(id, last + 3 + 8 + 1);
+        let burst = after.page(5500, BOOT_MS, 1, 1);
+        assert_eq!(burst[0]["Code"], DETECTOR_HEALTH_LOST);
+        assert_eq!(burst[0]["Id"], last + 3 + 8);
     }
 }

@@ -55,6 +55,8 @@ impl Baseline {
 #[derive(Debug, Default)]
 pub struct Overlay {
     changed: HashMap<Box<str>, Option<Arc<Doc>>>,
+    /// Conta as escritas (marca de estado sujo para `--state-dir`).
+    generation: u64,
 }
 
 impl Overlay {
@@ -67,10 +69,28 @@ impl Overlay {
 
     pub fn put(&mut self, path: &str, value: Value) {
         self.changed.insert(path.into(), Some(Doc::new(value)));
+        self.generation += 1;
     }
 
     pub fn delete(&mut self, path: &str) {
         self.changed.insert(path.into(), None);
+        self.generation += 1;
+    }
+
+    /// Quantas escritas a instância já fez.
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+
+    /// Os documentos próprios, por caminho (`None` = apagado), em ordem de caminho.
+    pub fn entries(&self) -> Vec<(&str, Option<&Value>)> {
+        let mut list: Vec<(&str, Option<&Value>)> = self
+            .changed
+            .iter()
+            .map(|(path, doc)| (&**path, doc.as_ref().map(|d| &d.value)))
+            .collect();
+        list.sort_by_key(|(path, _)| *path);
+        list
     }
 
     /// Quantos documentos esta instância tem próprios (para medir).

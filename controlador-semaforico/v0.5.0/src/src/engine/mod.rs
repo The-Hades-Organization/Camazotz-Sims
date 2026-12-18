@@ -10,7 +10,7 @@
 mod measured;
 pub mod plan;
 
-pub use measured::{EngineState, MeasuredEngine};
+pub use measured::{EngineState, MeasuredEngine, flash_on};
 
 use serde_json::Value;
 
@@ -59,6 +59,37 @@ pub trait Engine: Send + Sync {
     fn on_safe_mode(&self, cx: &mut Cx<'_>, before: bool, after: bool);
     /// Um documento de configuração que o motor lê foi escrito (planos, tabela de conflitos, grupos...).
     fn on_config_written(&self, _cx: &mut Cx<'_>, _path: &str) {}
+    /// Cores dos grupos de `from_ms` até agora (detectores coerentes com as cores e o histórico de comandos).
+    fn timeline(&self, _cx: &mut Cx<'_>, _from_ms: i64) -> Timeline {
+        Timeline::default()
+    }
+}
+
+/// Cores dos grupos num intervalo de tempo: por VC, trechos `(início em ms, código de cada grupo)` em ordem de tempo.
+#[derive(Debug, Clone, Default)]
+pub struct Timeline {
+    /// VC (0–3) que comanda cada grupo; `None` para grupo não usado (apagado).
+    pub owner: [Option<usize>; SIGNAL_GROUPS],
+    pub vcs: Vec<Vec<(i64, [u8; SIGNAL_GROUPS])>>,
+}
+
+impl Timeline {
+    /// Código do grupo `g` no instante `t` ([`plan::DARK`] para grupo não usado ou antes do primeiro trecho).
+    pub fn code(&self, g: usize, t: i64) -> u8 {
+        let Some(segments) = self.owner[g].and_then(|n| self.vcs.get(n)) else {
+            return plan::DARK;
+        };
+        let at = segments.partition_point(|(start, _)| *start <= t);
+        at.checked_sub(1).map_or(plan::DARK, |i| segments[i].1[g])
+    }
+
+    /// Instantes em que alguma cor muda, do mais novo para o mais antigo.
+    pub fn changes(&self) -> Vec<i64> {
+        let mut out: Vec<i64> = self.vcs.iter().flatten().map(|(t, _)| *t).collect();
+        out.sort_unstable_by(|a, b| b.cmp(a));
+        out.dedup();
+        out
+    }
 }
 
 /// Grupos de cada VC: `Enable` e `VirtualControllerId` de `/CriticalConfig/SignalGroups`.

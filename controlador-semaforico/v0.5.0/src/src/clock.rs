@@ -64,6 +64,8 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
 #[derive(Debug, Clone, Default)]
 pub struct ClockState {
     adjusted: Option<Box<[Source; SOURCES]>>,
+    /// Conta as escritas de fonte (marca de estado sujo para `--state-dir`).
+    writes: u32,
 }
 
 /// Contabilidade de uma fonte: `LastUpdateUTCEpoch`, `SourceOk` e `DeviationFromMain` (s).
@@ -141,6 +143,7 @@ impl ClockState {
             return SourceWrite::Refused;
         };
         let main = self.utc(host_ms);
+        self.writes += 1;
         let sources = self.adjusted.get_or_insert_with(|| Box::new(defaults.initial()));
         let mut moved = false;
         if let Some(epoch) = body.get("CurrentUTCEpoch").and_then(Value::as_i64) {
@@ -160,6 +163,38 @@ impl ClockState {
             sources[index].ok = ok;
         }
         SourceWrite::Accepted { moved }
+    }
+
+    /// Quantas escritas de fonte a instância já fez.
+    pub fn writes(&self) -> u32 {
+        self.writes
+    }
+
+    /// Contabilidade das fontes para `--state-dir`: `[[LastUpdateUTCEpoch, SourceOk, DeviationFromMain]; 4]`, ou
+    /// `null` se nunca foi escrita.
+    pub fn snapshot(&self) -> Value {
+        match &self.adjusted {
+            Some(sources) => Value::Array(sources.iter().map(|s| json!([s.last, s.ok, s.deviation])).collect()),
+            None => Value::Null,
+        }
+    }
+
+    /// Retoma o que [`ClockState::snapshot`] gravou.
+    pub fn restore(&mut self, value: &Value) {
+        let Some(list) = value.as_array().filter(|l| l.len() == SOURCES) else {
+            return;
+        };
+        let mut sources = [Source {
+            last: 0,
+            ok: false,
+            deviation: 0,
+        }; SOURCES];
+        for (slot, item) in sources.iter_mut().zip(list) {
+            slot.last = item.get(0).and_then(Value::as_i64).unwrap_or(0);
+            slot.ok = item.get(1).and_then(Value::as_bool).unwrap_or(false);
+            slot.deviation = item.get(2).and_then(Value::as_i64).unwrap_or(0);
+        }
+        self.adjusted = Some(Box::new(sources));
     }
 
     /// Corpo de `GET /Clock/State`.

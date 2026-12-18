@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use camazotz_sim::cli::{SimulateOptions, Source, Sources, run};
 use clap::Parser;
+use controlador_semaforico::config::{self, Config};
 use controlador_semaforico::device::Device;
 use controlador_semaforico::hooks::{DeviceHooks, now_ms};
 use controlador_semaforico::{BASELINE, RECORDING, SPEC, identities, load_baseline};
@@ -38,9 +39,9 @@ async fn main() -> ExitCode {
         recording: args.recording.map_or(Source::Embedded(RECORDING), Source::File),
         manifest: MANIFEST,
     };
-    let device = match (load_baseline(BASELINE, RECORDING), identities(&args.options)) {
-        (Ok(base), Ok((identities, count))) => Device::new(base, identities, count, now_ms()),
-        (Err(err), _) | (_, Err(err)) => {
+    let device = match build(&args.options) {
+        Ok(device) => device,
+        Err(err) => {
             eprintln!("error: {err}");
             return ExitCode::FAILURE;
         }
@@ -53,4 +54,18 @@ async fn main() -> ExitCode {
             err.exit_code()
         }
     }
+}
+
+/// O modelo com a configuração de fora: perfil de partida, senha, seriais e `--state-dir`.
+fn build(options: &SimulateOptions) -> Result<Device, String> {
+    let config = Config::from_options(options)?;
+    let mut base = load_baseline(BASELINE, RECORDING)?;
+    if !config.start_safe_mode {
+        config::apply_running_profile(&mut base);
+    }
+    if let Some(password) = &config.password {
+        config::apply_password(&mut base, password);
+    }
+    let (identities, count) = identities(options, &config.serials)?;
+    Ok(Device::with_config(base, identities, count, now_ms(), config))
 }

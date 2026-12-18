@@ -29,7 +29,7 @@ async fn start(extra: &[&str]) -> u16 {
     let mut argv = vec!["sim", "--listen", &listen, "--log", "/dev/null", "--timing", "none"];
     argv.extend_from_slice(extra);
     let args = Args::parse_from(argv);
-    let (ids, count) = identities(&args.options).unwrap();
+    let (ids, count) = identities(&args.options, &[]).unwrap();
     let device = Device::new(load_baseline(BASELINE, RECORDING).unwrap(), ids, count, now_ms());
     let hooks = Arc::new(DeviceHooks::new(device));
     // O futuro do simulador é grande: roda numa thread própria com pilha folgada, como no `main` do executável.

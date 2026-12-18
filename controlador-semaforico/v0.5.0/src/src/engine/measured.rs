@@ -9,8 +9,8 @@ use std::rc::Rc;
 
 use serde_json::{Value, json};
 
-use super::plan::{self, DARK, GREEN, MAX_STAGES, Plan, RED, Schedule, Stage, YELLOW};
-use super::{Engine, LAMPS_UP_MS, SIGNAL_GROUPS, VIRTUAL_CONTROLLERS, conflict_table_empty, used_groups};
+use super::plan::{self, DARK, MAX_STAGES, Plan, RED, Schedule, Stage};
+use super::{Engine, LAMPS_UP_MS, SIGNAL_GROUPS, Timeline, VIRTUAL_CONTROLLERS, conflict_table_empty, used_groups};
 use crate::device::{Cx, DeviceError};
 use crate::dynamic::mix;
 use crate::events;
@@ -32,6 +32,9 @@ const EPISODE_GRID_MS: i64 = 5000;
 const FIRST_EPISODE_MS: i64 = 10_000;
 /// Proteção contra laço sem fim (configuração degenerada).
 const MAX_STEPS: u32 = 200_000;
+/// Estágios terminados que cada VC lembra, para reconstruir as cores do último minuto (detectores e histórico de
+/// comandos). Com estágios de 9 s (o mínimo da correção), 16 cobrem mais de 2 minutos.
+const MAX_SPANS: usize = 16;
 
 /// Valores de fábrica quando o documento não existe.
 const SAFETY_GREEN_DS: i64 = 40;
@@ -93,6 +96,21 @@ struct Vc {
     /// Instante do 775 com P = 0 que segue um PUT de desforçamento.
     unforce_end: Option<i64>,
     emergency: Option<Emergency>,
+    /// Últimos estágios terminados, do mais antigo para o mais novo (até [`MAX_SPANS`]).
+    spans: Vec<Span>,
+}
+
+/// Um estágio terminado: o bastante para recalcular a cor de cada grupo em qualquer instante dele.
+#[derive(Debug, Clone, Copy)]
+struct Span {
+    plan: u8,
+    stage: u8,
+    /// Grupos que seguiram verdes no estágio seguinte (sem limpeza para eles, §2.4).
+    keep: [bool; SIGNAL_GROUPS],
+    start: i64,
+    main_start: i64,
+    main_end: i64,
+    end: i64,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -252,12 +270,53 @@ impl Core {
             .and_then(|d| d.value.pointer("/Config/ForceSafeMode").and_then(Value::as_bool))
             .unwrap_or(true);
         let boot = cx.shared.boot_ms;
+        let mut vcs: [Vc; VIRTUAL_CONTROLLERS] = Default::default();
+        // Estado retomado de `--state-dir`: um forçamento ou uma emergência que estavam ligados voltam a valer desde o
+        // boot (não observado; o dispositivo guarda os dois registros em `virtctr/{vc}/info.DAT`, §8).
+        for (n, vc) in vcs.iter_mut().enumerate() {
+            let read = |part: &str| {
+                cx.doc(&format!("/VirtualControllers/{}/{part}", n + 1))
+                    .map(|d| d.value.clone())
+            };
+            let plan_of = |v: &Value, key: &str| {
+                v.get(key)
+                    .and_then(Value::as_u64)
+                    .and_then(|p| u8::try_from(p).ok())
+                    .unwrap_or(0)
+            };
+            if let Some(forcing) = read("PlanForcing")
+                && forcing.get("ForcingActive").and_then(Value::as_bool) == Some(true)
+            {
+                vc.forcing = Some(Forcing {
+                    put: boot,
+                    plan: plan_of(&forcing, "ForcedPlanId"),
+                    duration_ms: forcing
+                        .get("ForcedPlanDuration")
+                        .and_then(Value::as_i64)
+                        .unwrap_or(0)
+                        .max(0)
+                        .saturating_mul(1000),
+                    registered: None,
+                });
+            }
+            if let Some(emergency) = read("EmergencyPlan")
+                && emergency.get("Enable").and_then(Value::as_bool) == Some(true)
+            {
+                vc.emergency = Some(Emergency {
+                    enabled: boot,
+                    plan: plan_of(&emergency, "TrafficPlanId"),
+                    episode: 0,
+                    next: (boot.div_euclid(1000) + 1) * 1000,
+                    on: false,
+                });
+            }
+        }
         Self {
             at: boot,
             safe: stored_safe || conflict_table_empty(cx),
             start: boot + BOOT_INIT_MS,
             started: false,
-            vcs: Default::default(),
+            vcs,
         }
     }
 }
@@ -522,7 +581,7 @@ fn enter_stage(
     }
     vc.main_done = false;
     let first = stage.first();
-    let kept = (0..SIGNAL_GROUPS).any(|g| prev_greens[g] && first[g] == GREEN);
+    let kept = (0..SIGNAL_GROUPS).any(|g| prev_greens[g] && plan::is_green(first[g]));
     if !kept {
         vc.green_since = vc.main_start;
     }
@@ -537,6 +596,7 @@ fn stage_end(vc: &mut Vc, env: &mut Env<'_, '_>, n: usize, t: i64, now: i64) {
     let k = vc.stage;
     vc.stage_times[k] = ds(t - vc.stage_start);
     let greens = plan.stages[k].greens();
+    let finished = span_of(vc, t, vc.main_end);
     let next = k + 1;
     let count = plan.stages.len();
     if let Some(target) = a_target(vc, env, n).filter(|p| p.id != plan.id) {
@@ -548,17 +608,44 @@ fn stage_end(vc: &mut Vc, env: &mut Env<'_, '_>, n: usize, t: i64, now: i64) {
             // Entrada com verdes diferentes nunca foi observada (§10 gap 5): o plano novo começa no estágio 1, depois da
             // limpeza do estágio corrente, como um começo de ciclo.
             start_cycle(vc, env, n, t, &target, greens);
+            push_span(vc, finished, greens, target.stages[0].first());
             return;
         }
     }
     if next < count {
         enter_stage(vc, &plan, next, t, None, greens);
+        push_span(vc, finished, greens, plan.stages[next].first());
         return;
     }
     // Regra B: só no fim do ciclo o plano desejado (agenda, ou A) assume.
     let plan = desired(vc, env, n, t).unwrap_or(plan);
     start_cycle(vc, env, n, t, &plan, greens);
+    push_span(vc, finished, greens, plan.stages[0].first());
     fast_forward(vc, env, n, t, now, &plan);
+}
+
+/// O estágio corrente como [`Span`] terminado em `end`, com o fim efetivo do principal `main_end`.
+fn span_of(vc: &Vc, end: i64, main_end: i64) -> Span {
+    Span {
+        plan: vc.plan,
+        stage: u8::try_from(vc.stage).unwrap_or(u8::MAX),
+        keep: [false; SIGNAL_GROUPS],
+        start: vc.stage_start,
+        main_start: vc.main_start,
+        main_end: main_end.min(end),
+        end,
+    }
+}
+
+/// Guarda um estágio terminado; `greens` são os verdes dele e `next` o primeiro intervalo do estágio que entrou.
+fn push_span(vc: &mut Vc, mut span: Span, greens: [bool; SIGNAL_GROUPS], next: &[u8; SIGNAL_GROUPS]) {
+    for g in 0..SIGNAL_GROUPS {
+        span.keep[g] = greens[g] && plan::is_green(next[g]);
+    }
+    if vc.spans.len() >= MAX_SPANS {
+        vc.spans.remove(0);
+    }
+    vc.spans.push(span);
 }
 
 /// Pula ciclos nominais inteiros quando nada pode acontecer até `now` (instância sem pedidos por muito tempo).
@@ -603,7 +690,7 @@ fn fast_forward(vc: &mut Vc, env: &mut Env<'_, '_>, n: usize, t: i64, now: i64, 
     let tail = plan.stages.last().map_or([false; SIGNAL_GROUPS], |s| s.greens());
     enter_stage(vc, plan, 0, start, None, tail);
     if let Some(stage) = plan.stages.last()
-        && (0..SIGNAL_GROUPS).any(|g| tail[g] && plan.stages[0].first()[g] == GREEN)
+        && (0..SIGNAL_GROUPS).any(|g| tail[g] && plan::is_green(plan.stages[0].first()[g]))
     {
         vc.green_since = start - (stage.main.duration + stage.post_ds()) * 100;
     }
@@ -621,6 +708,9 @@ fn switch_a(vc: &mut Vc, env: &mut Env<'_, '_>, n: usize, t: i64) {
     let Some(k) = target.stage_with_greens(&greens, &env.used[n]) else {
         return;
     };
+    // O estágio cortado não tem limpeza: o principal acaba no corte.
+    let cut = span_of(vc, t, t);
+    push_span(vc, cut, [false; SIGNAL_GROUPS], &[DARK; SIGNAL_GROUPS]);
     vc.stage_times[vc.stage] = ds(t - vc.stage_start);
     vc.last_cycle = vc.stage_times;
     vc.stage_times = [0; MAX_STAGES];
@@ -634,8 +724,21 @@ fn switch_a(vc: &mut Vc, env: &mut Env<'_, '_>, n: usize, t: i64) {
 
 // --------------------------------------------------------------------------------------------------- leitura
 
+/// Grupos de pedestre (`GroupType` 1 em `/CriticalConfig/SignalGroups`; v0.4.1-dev): a troca é vermelho piscante.
+fn pedestrian_groups(cx: &Cx<'_>) -> [bool; SIGNAL_GROUPS] {
+    let mut out = [false; SIGNAL_GROUPS];
+    if let Some(doc) = cx.doc("/CriticalConfig/SignalGroups")
+        && let Some(list) = doc.value.as_array()
+    {
+        for (slot, group) in out.iter_mut().zip(list) {
+            *slot = group.get("GroupType").and_then(Value::as_i64) == Some(1);
+        }
+    }
+    out
+}
+
 /// Amarelo do pisca aceso agora? Oscilador livre de 500 ms desde o boot, com fase própria por instância.
-fn flash_on(cx: &Cx<'_>) -> bool {
+pub fn flash_on(cx: &Cx<'_>) -> bool {
     let phase = cx.shared.boot_ms + i64::try_from(mix(cx.inst.seed) % 1000).unwrap_or(0);
     (cx.host_ms - phase).rem_euclid(FLASH_PERIOD_MS) < FLASH_ON_MS
 }
@@ -684,21 +787,129 @@ fn running_codes(vc: &Vc, env: &mut Env<'_, '_>, n: usize, t: i64) -> [u8; SIGNA
     let Some(stage) = plan.stages.get(vc.stage) else {
         return [DARK; SIGNAL_GROUPS];
     };
-    if t < vc.main_start {
-        return Stage::status_in(&stage.pre, (t - vc.stage_start) / 100).map_or(stage.main.status, |s| *s);
-    }
-    if !vc.main_done {
-        return stage.main.status;
-    }
-    let mut codes = Stage::status_in(&stage.post, (t - vc.main_end) / 100).map_or(stage.main.status, |s| *s);
+    let main_end = if vc.main_done { Some(vc.main_end) } else { None };
     // Sem limpeza para quem continua verde no estágio seguinte (§2.4).
-    let following = next_first(vc, env, n, t, &plan);
+    let mut keep = [false; SIGNAL_GROUPS];
+    if main_end.is_some() {
+        let following = next_first(vc, env, n, t, &plan);
+        for g in 0..SIGNAL_GROUPS {
+            keep[g] = plan::is_green(stage.main.status[g]) && plan::is_green(following[g]);
+        }
+    }
+    stage_codes(stage, vc.stage_start, vc.main_start, main_end, keep, t)
+}
+
+/// Códigos de um estágio no instante `t`: intervalos anteriores ao principal, o principal e, depois de `main_end`
+/// (quando já acabou), a limpeza, menos para os grupos de `keep`.
+fn stage_codes(
+    stage: &Stage,
+    stage_start: i64,
+    main_start: i64,
+    main_end: Option<i64>,
+    keep: [bool; SIGNAL_GROUPS],
+    t: i64,
+) -> [u8; SIGNAL_GROUPS] {
+    if t < main_start {
+        return Stage::status_in(&stage.pre, (t - stage_start) / 100).map_or(stage.main.status, |s| *s);
+    }
+    let Some(main_end) = main_end.filter(|end| t >= *end) else {
+        return stage.main.status;
+    };
+    let mut codes = Stage::status_in(&stage.post, (t - main_end) / 100).map_or(stage.main.status, |s| *s);
     for g in 0..SIGNAL_GROUPS {
-        if stage.main.status[g] == GREEN && following[g] == GREEN {
-            codes[g] = GREEN;
+        if keep[g] {
+            codes[g] = stage.main.status[g];
         }
     }
     codes
+}
+
+/// Instantes em que as cores de um estágio mudam entre `start` e `end` (o começo, cada intervalo).
+fn stage_boundaries(stage: &Stage, start: i64, main_start: i64, main_end: Option<i64>, end: i64) -> Vec<i64> {
+    let mut out = vec![start];
+    let mut at = start;
+    for interval in &stage.pre {
+        at += interval.duration * 100;
+        out.push(at);
+    }
+    out.push(main_start);
+    if let Some(main_end) = main_end {
+        out.push(main_end);
+        let mut at = main_end;
+        for interval in &stage.post {
+            at += interval.duration * 100;
+            out.push(at);
+        }
+    }
+    out.retain(|t| (start..end).contains(t));
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// Cores de um VC de `from` até `now`: trechos `(início, códigos)` em ordem de tempo. Fora dos estágios lembrados o VC
+/// estava piscando ([`plan::FLASHING`]), exceto no vermelho geral da partida.
+fn vc_segments(core: &Core, env: &mut Env<'_, '_>, n: usize, from: i64, now: i64) -> Vec<(i64, [u8; SIGNAL_GROUPS])> {
+    let mut out: Vec<(i64, [u8; SIGNAL_GROUPS])> = Vec::new();
+    let all_red_from = core.start + env.blink_ms;
+    let all_red_to = all_red_from + env.all_red_ms;
+    let idle = |t: i64| {
+        if (all_red_from..all_red_to).contains(&t) {
+            [RED; SIGNAL_GROUPS]
+        } else {
+            [plan::FLASHING; SIGNAL_GROUPS]
+        }
+    };
+    // Base: piscando desde `from` (ordenado antes de tudo), com o vermelho geral da última partida.
+    out.push((i64::MIN, idle(from)));
+    if all_red_from > from && all_red_from < now {
+        out.push((all_red_from, [RED; SIGNAL_GROUPS]));
+    }
+    if all_red_to > from && all_red_to < now {
+        out.push((all_red_to, idle(all_red_to)));
+    }
+    let vc = &core.vcs[n];
+    for span in &vc.spans {
+        if span.end <= from {
+            continue;
+        }
+        let Some(plan) = env.plan(n, span.plan) else {
+            continue;
+        };
+        let Some(stage) = plan.stages.get(usize::from(span.stage)) else {
+            continue;
+        };
+        let main_end = (span.main_end < span.end).then_some(span.main_end);
+        for t in stage_boundaries(stage, span.start, span.main_start, main_end, span.end) {
+            out.push((
+                t,
+                stage_codes(stage, span.start, span.main_start, main_end, span.keep, t),
+            ));
+        }
+        // Depois do estágio: piscando até o próximo trecho conhecido (modo seguro, plano apagado).
+        out.push((span.end, idle(span.end)));
+    }
+    if mode(core, env, n, now) == MODE_RUNNING
+        && let Some(plan) = env.plan(n, vc.plan)
+        && let Some(stage) = plan.stages.get(vc.stage)
+    {
+        let main_end = vc.main_done.then_some(vc.main_end);
+        for t in stage_boundaries(stage, vc.stage_start, vc.main_start, main_end, now + 1) {
+            out.push((t, running_codes(vc, env, n, t)));
+        }
+    }
+    // Um trecho mais novo vale sobre o mais antigo a partir do seu início.
+    out.sort_by_key(|(t, _)| *t);
+    let mut merged: Vec<(i64, [u8; SIGNAL_GROUPS])> = Vec::with_capacity(out.len());
+    for (t, codes) in out {
+        let t = t.max(from);
+        match merged.last_mut() {
+            Some(last) if last.0 == t => last.1 = codes,
+            Some(last) if last.1 == codes => {}
+            _ => merged.push((t, codes)),
+        }
+    }
+    merged
 }
 
 /// `MeasuredEngine`: o motor medido, compartilhado por todas as instâncias.
@@ -744,7 +955,7 @@ impl Engine for MeasuredEngine {
                     MODE_DISABLED => continue,
                     MODE_RUNNING => running_codes(&core.vcs[n], env, n, t),
                     MODE_STARTUP if t >= core.start + env.blink_ms => [RED; SIGNAL_GROUPS],
-                    _ => [if flash { YELLOW } else { DARK }; SIGNAL_GROUPS],
+                    _ => [plan::FLASHING; SIGNAL_GROUPS],
                 };
                 for g in 0..SIGNAL_GROUPS {
                     if used[g] {
@@ -752,13 +963,21 @@ impl Engine for MeasuredEngine {
                     }
                 }
             }
+            let pedestrian = pedestrian_groups(env.cx);
+            let faults = &env.cx.shared.config.faults;
             let list: Vec<Value> = (0..SIGNAL_GROUPS)
                 .map(|g| {
-                    let state = if up { plan::desired(codes[g]) } else { [false; 4] };
+                    let state = if up {
+                        plan::desired(codes[g], pedestrian[g], flash)
+                    } else {
+                        [false; 4]
+                    };
+                    // Realimentação: todas as lâmpadas acesas (§2.1); com `CTL_FAULTS=lamp:<g>`, o verde sem corrente.
+                    let green_fed = up && !faults.lamp(g);
                     json!({
                         "Id": g + 1,
                         "DesiredState": state,
-                        "CurrentState": [up, up, up, up],
+                        "CurrentState": [up, up, green_fed, up],
                         "AnalogRead": [0, 0, 0, 0],
                         "IsConnected": up,
                         "AnalogSignalHeadType": 0,
@@ -813,7 +1032,9 @@ impl Engine for MeasuredEngine {
     fn base_controller_state(&self, cx: &mut Cx<'_>) -> Value {
         // r1: Mode 0 em modo seguro; r3/r4: 2 com o motor saindo do modo seguro ou rodando.
         let safe = self.in_safe_mode(cx);
-        json!({"Mode": if safe { 0 } else { 2 }, "Health": 0, "SafeModeSwitchActive": false, "InternalModeSwitchActive": true})
+        // `Health` 2 com um foco sem corrente injetado (v0.4.1-dev; o medido foi sempre 0).
+        let health = if cx.shared.config.faults.lamps.is_empty() { 0 } else { 2 };
+        json!({"Mode": if safe { 0 } else { 2 }, "Health": health, "SafeModeSwitchActive": false, "InternalModeSwitchActive": true})
     }
 
     fn plan_forcing(&self, cx: &mut Cx<'_>, vc: usize, stored: &Value) -> Value {
@@ -940,6 +1161,26 @@ impl Engine for MeasuredEngine {
         });
     }
 
+    fn timeline(&self, cx: &mut Cx<'_>, from_ms: i64) -> Timeline {
+        self.with(cx, |core, env| {
+            let now = env.cx.host_ms;
+            let mut timeline = Timeline::default();
+            for n in 0..VIRTUAL_CONTROLLERS {
+                if !env.is_used(n) {
+                    timeline.vcs.push(Vec::new());
+                    continue;
+                }
+                for g in 0..SIGNAL_GROUPS {
+                    if env.used[n][g] {
+                        timeline.owner[g] = Some(n);
+                    }
+                }
+                timeline.vcs.push(vc_segments(core, env, n, from_ms, now));
+            }
+            timeline
+        })
+    }
+
     fn on_real_time_controls(&self, _cx: &mut Cx<'_>, _body: &Value) -> Result<(), DeviceError> {
         // §4 e §10 gaps 1–2: AdvanceStage e os setpoints foram aceitos sem efeito em r3 e r4 (o esticamento único de
         // um estágio na r4 não tem explicação). Aceito sem efeito até a lacuna ser fechada.
@@ -986,6 +1227,10 @@ impl Engine for MeasuredEngine {
                 for v in &mut core.vcs {
                     if v.running {
                         v.stage_times[v.stage] = ds(t - v.stage_start);
+                        // O estágio é cortado no PUT, sem limpeza (r3#13686).
+                        let main_end = if v.main_done { v.main_end } else { t };
+                        let cut = span_of(v, t, main_end);
+                        push_span(v, cut, [false; SIGNAL_GROUPS], &[DARK; SIGNAL_GROUPS]);
                     }
                     v.running = false;
                 }

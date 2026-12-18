@@ -16,22 +16,57 @@ pub const MAX_STAGES: usize = 16;
 const MAX_INTERVALS: usize = 8;
 /// Eventos periódicos por VC (`Defines.Scheduling.PeriodicEvent`).
 const MAX_PERIODIC: u32 = 99;
+/// Eventos agendados por VC (`Defines.Scheduling.ScheduledEvent`).
+const MAX_SCHEDULED: u32 = 99;
 
-/// Códigos de `GroupStatus` (§2.1): 3 verde, 4 vermelho, 5 amarelo.
+/// Códigos de `GroupStatus` medidos (§2.1): 3 verde, 4 vermelho, 5 amarelo.
 pub const GREEN: u8 = 3;
 pub const RED: u8 = 4;
 pub const YELLOW: u8 = 5;
-/// Sem cor: o grupo fica apagado (códigos desconhecidos e grupos não usados).
-pub const DARK: u8 = 0;
+/// Amarelo piscante: o código 0 de um plano, e o que o motor usa no modo seguro, no boot e na partida.
+pub const FLASHING: u8 = 0;
+/// Apagado: um código sem lâmpada (6–64, 67–74, 77–127); o motor usa este para "sem cor".
+pub const DARK: u8 = 127;
 
-/// `DesiredState` de um código, na ordem `[Red, Yellow, Green, PedestrianRed]`.
-pub fn desired(code: u8) -> [bool; 4] {
+/// Nível de uma lâmpada: apagada, piscando ou acesa (a codificação de `/Histories/Commands`).
+pub const OFF: u8 = 0;
+pub const BLINK: u8 = 1;
+pub const ON: u8 = 2;
+
+/// Lâmpadas de um código na ordem `[Red, Yellow, Green, PedestrianRed]`, como níveis [`OFF`]/[`BLINK`]/[`ON`].
+///
+/// Os códigos 3, 4 e 5 são os medidos. Os demais vêm da v0.4.1-dev (não observados no dispositivo): 1, 66 e 76
+/// vermelho; 2 troca (amarelo, ou vermelho piscante num grupo de pedestre); 65 e 75 verde; 0 amarelo piscante; 128–255
+/// acionamento livre, um dígito em base 3 por lâmpada (0 apagada, 1 acesa, 2 piscando), do vermelho ao pedestre
+/// paralelo.
+pub fn lamp_levels(code: u8, pedestrian: bool) -> [u8; 4] {
     match code {
-        GREEN => [false, false, true, false],
-        RED => [true, false, false, false],
-        YELLOW => [false, true, false, false],
-        _ => [false; 4],
+        FLASHING => [OFF, BLINK, OFF, OFF],
+        1 | RED | 66 | 76 => [ON, OFF, OFF, OFF],
+        2 | YELLOW if pedestrian => [BLINK, OFF, OFF, OFF],
+        2 | YELLOW => [OFF, ON, OFF, OFF],
+        GREEN | 65 | 75 => [OFF, OFF, ON, OFF],
+        128..=255 => {
+            let value = code - 128;
+            let digit = |d: u8| match d % 3 {
+                1 => ON,
+                2 => BLINK,
+                _ => OFF,
+            };
+            [digit(value), digit(value / 3), digit(value / 9), digit(value / 27)]
+        }
+        _ => [OFF; 4],
     }
+}
+
+/// `DesiredState` de um código no instante em que o pisca está aceso (`flash`) ou apagado.
+pub fn desired(code: u8, pedestrian: bool, flash: bool) -> [bool; 4] {
+    lamp_levels(code, pedestrian).map(|level| level == ON || (level == BLINK && flash))
+}
+
+/// Verde aceso (fluxo livre para os detectores, e "verdes do estágio" nas regras de troca).
+pub fn is_green(code: u8) -> bool {
+    matches!(code, GREEN | 65 | 75)
 }
 
 /// Um intervalo: duração em decissegundos e o código de cada grupo.
@@ -60,7 +95,7 @@ impl Stage {
 
     /// Grupos verdes no intervalo principal.
     pub fn greens(&self) -> [bool; SIGNAL_GROUPS] {
-        self.main.status.map(|c| c == GREEN)
+        self.main.status.map(is_green)
     }
 
     /// Código de cada grupo no primeiro intervalo do estágio (o que aparece quando ele começa).
@@ -186,16 +221,66 @@ pub struct Periodic {
     pub plan: u8,
 }
 
-/// Agenda de um VC: `Strategy.PlanSelection` e os eventos periódicos habilitados.
+/// Um evento agendado (`ScheduleEvents`): o plano vale de `start` até `end` (UTC, s).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Scheduled {
+    pub start: i64,
+    pub end: i64,
+    pub plan: u8,
+}
+
+/// Agenda de um VC: `Strategy.PlanSelection`, os eventos periódicos e os agendados habilitados.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Schedule {
     pub periodic: Vec<Periodic>,
     pub default_plan: u8,
+    /// `EnableManualPlan` com `ManualPlanId`: vale sobre a agenda (v0.4.1-dev; não observado).
+    pub manual_plan: u8,
+    /// Eventos agendados (`EnableScheduledEvent`); valem sobre os periódicos (v0.4.1-dev; a lista medida é vazia).
+    pub scheduled: Vec<Scheduled>,
+    /// Hora local − UTC (s), para os eventos agendados, que são em UTC.
+    pub tz_s: i64,
 }
 
 impl Schedule {
     /// Lê a agenda do VC. Sem `EnablePeriodicEvent`, só o plano padrão vale.
     pub fn load(cx: &Cx<'_>, vc: usize) -> Self {
+        let mut schedule = Self::load_periodic(cx, vc);
+        let strategy = cx.doc(&format!("/VirtualControllers/{vc}/Strategy"));
+        let selection = strategy.as_ref().and_then(|s| s.value.get("PlanSelection").cloned());
+        let flag = |key: &str| selection.as_ref().and_then(|s| s.get(key)).and_then(Value::as_bool);
+        let plan_of = |v: Option<&Value>| {
+            v.and_then(Value::as_u64)
+                .and_then(|p| u8::try_from(p).ok())
+                .unwrap_or(0)
+        };
+        if flag("EnableManualPlan").unwrap_or(false) {
+            schedule.manual_plan = plan_of(selection.as_ref().and_then(|s| s.get("ManualPlanId")));
+        }
+        if flag("EnableScheduledEvent").unwrap_or(false) {
+            for id in 1..=MAX_SCHEDULED {
+                let Some(doc) = cx.doc(&format!("/VirtualControllers/{vc}/ScheduleEvents/{id}")) else {
+                    continue;
+                };
+                let value = &doc.value;
+                if !value.get("Enabled").and_then(Value::as_bool).unwrap_or(true) {
+                    continue;
+                }
+                let int = |key: &str| value.get(key).and_then(Value::as_i64);
+                if let (Some(start), Some(end)) = (int("Start"), int("End")) {
+                    schedule.scheduled.push(Scheduled {
+                        start,
+                        end,
+                        plan: plan_of(value.get("TrafficPlanId")),
+                    });
+                }
+            }
+        }
+        schedule.tz_s = cx.timezone_min() * 60;
+        schedule
+    }
+
+    fn load_periodic(cx: &Cx<'_>, vc: usize) -> Self {
         let strategy = cx.doc(&format!("/VirtualControllers/{vc}/Strategy"));
         let selection = strategy.as_ref().and_then(|s| s.value.get("PlanSelection").cloned());
         let flag = |key: &str| selection.as_ref().and_then(|s| s.get(key)).and_then(Value::as_bool);
@@ -216,12 +301,34 @@ impl Schedule {
                 }
             }
         }
-        Self { periodic, default_plan }
+        Self {
+            periodic,
+            default_plan,
+            ..Self::default()
+        }
     }
 
-    /// Plano da agenda no instante local `local_s`: o último evento habilitado em ou antes da hora do dia, num dia da
-    /// semana marcado (domingo = 0), procurando para trás até uma semana. Sem evento, o plano padrão.
+    /// Plano da agenda no instante local `local_s`: o plano manual, senão o evento agendado em curso (o que começou por
+    /// último), senão o periódico ([`Schedule::periodic_at`]).
     pub fn plan_at(&self, local_s: i64) -> u8 {
+        if self.manual_plan > 0 {
+            return self.manual_plan;
+        }
+        let utc = local_s - self.tz_s;
+        if let Some(event) = self
+            .scheduled
+            .iter()
+            .filter(|e| e.start <= utc && utc < e.end)
+            .max_by_key(|e| e.start)
+        {
+            return event.plan;
+        }
+        self.periodic_at(local_s)
+    }
+
+    /// O último evento periódico habilitado em ou antes da hora do dia, num dia da semana marcado (domingo = 0),
+    /// procurando para trás até uma semana. Sem evento, o plano padrão.
+    pub fn periodic_at(&self, local_s: i64) -> u8 {
         let day = local_s.div_euclid(86_400);
         let second = local_s.rem_euclid(86_400);
         for back in 0..=7 {
@@ -254,6 +361,13 @@ impl Schedule {
             }
             if best != i64::MAX {
                 break;
+            }
+        }
+        for event in &self.scheduled {
+            for at in [event.start + self.tz_s, event.end + self.tz_s] {
+                if at > local_s {
+                    best = best.min(at);
+                }
             }
         }
         best
@@ -309,8 +423,8 @@ mod tests {
         let used = [true, true, false, false, false, false, false, false];
         let only_g2 = [false, true, false, false, false, false, false, false];
         assert_eq!(plan.stage_with_greens(&only_g2, &used), Some(1));
-        assert_eq!(desired(GREEN), [false, false, true, false]);
-        assert_eq!(desired(77), [false; 4]);
+        assert_eq!(desired(GREEN, false, false), [false, false, true, false]);
+        assert_eq!(desired(77, false, true), [false; 4]);
     }
 
     #[test]
@@ -331,6 +445,7 @@ mod tests {
                 ev(22, 0, all, 5),
             ],
             default_plan: 0,
+            ..Schedule::default()
         };
         let friday_1010 = 1_797_599_400 - 10_800; // 13:10Z = 10:10 local
         assert_eq!(Civil::weekday_from_epoch(friday_1010), 5);
@@ -341,5 +456,60 @@ mod tests {
         let day = friday_1010.div_euclid(86_400) * 86_400;
         assert_eq!(schedule.plan_at(day + 60), 5);
         assert_eq!(schedule.next_change(day + 60), day + 8 * 60);
+    }
+}
+
+#[cfg(test)]
+mod codes {
+    use super::*;
+
+    #[test]
+    fn given_lamp_codes_when_mapping_then_measured_and_extended_codes_light_the_right_lamps() {
+        // Medidos (§2.1): 3 verde, 4 vermelho, 5 amarelo, na ordem [R, Y, G, PR].
+        assert_eq!(desired(GREEN, false, false), [false, false, true, false]);
+        assert_eq!(desired(RED, false, false), [true, false, false, false]);
+        assert_eq!(desired(YELLOW, false, false), [false, true, false, false]);
+        // Pedestre: a troca é vermelho piscante.
+        assert_eq!(desired(YELLOW, true, true), [true, false, false, false]);
+        assert_eq!(desired(YELLOW, true, false), [false; 4]);
+        // Código 0: amarelo piscante, aceso só com o pisca.
+        assert_eq!(desired(FLASHING, false, true), [false, true, false, false]);
+        assert_eq!(desired(FLASHING, false, false), [false; 4]);
+        // v0.4.1-dev: 175 = vermelho piscante, amarelo apagado, verde piscante, pedestre paralelo aceso.
+        assert_eq!(lamp_levels(175, false), [BLINK, OFF, BLINK, ON]);
+        assert_eq!(lamp_levels(DARK, false), [OFF; 4]);
+        assert!(is_green(65) && is_green(75) && !is_green(RED));
+    }
+
+    #[test]
+    fn given_manual_and_scheduled_events_when_selecting_then_they_take_precedence_over_periodic() {
+        let schedule = Schedule {
+            periodic: vec![Periodic {
+                second_of_day: 0,
+                weekdays: [true; 7],
+                plan: 1,
+            }],
+            default_plan: 0,
+            manual_plan: 0,
+            scheduled: vec![Scheduled {
+                start: 1_000_000,
+                end: 2_000_000,
+                plan: 3,
+            }],
+            tz_s: -10_800,
+        };
+        let local = |utc: i64| utc - 10_800;
+        assert_eq!(schedule.plan_at(local(999_999)), 1);
+        assert_eq!(schedule.plan_at(local(1_000_000)), 3);
+        assert_eq!(schedule.plan_at(local(2_000_000)), 1);
+        // A próxima mudança é a meia-noite local (evento periódico) antes do fim do agendado.
+        assert_eq!(schedule.next_change(local(1_500_000)), 18 * 86_400);
+        // Entre a última meia-noite e o fim do agendado, a próxima mudança é o fim (em hora local).
+        assert_eq!(schedule.next_change(local(1_998_500)), local(2_000_000));
+        let manual = Schedule {
+            manual_plan: 4,
+            ..schedule
+        };
+        assert_eq!(manual.plan_at(local(1_500_000)), 4);
     }
 }
