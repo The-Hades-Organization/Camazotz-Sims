@@ -55,7 +55,7 @@ use serde_json::{Value, json};
 
 use crate::hooks::analytic::{Request, contains, polygon, region_enabled, respond, strings};
 use crate::hooks::ptz::Ptz;
-use crate::hooks::scene::{Class, PlateView, Scene, SceneSettings, Vehicle, hash, unit};
+use crate::hooks::scene::{Class, MIN_PLATE_VISIBLE, PlateView, Scene, SceneSettings, Vehicle, hash, unit};
 use crate::hooks::video::{Frame, render_still};
 
 /// Segundos fora de todas as regiões que fecham a passagem (a base da caixa oscila na borda do polígono).
@@ -230,9 +230,12 @@ impl Passage {
     }
 }
 
-/// A ponta do veículo perto da câmera inteira no quadro: a face com a placa aparece de cima a baixo.
+/// A ponta do veículo perto da câmera inteira no quadro, sem objeto da cena tapando a placa: a face com a placa
+/// aparece de cima a baixo.
 fn in_view(scene: &Scene, vehicle: &Vehicle) -> bool {
-    vehicle.near >= scene.clip_distance() && scene.project(vehicle.u, vehicle.near, 0.0).1 <= scene.height
+    vehicle.near >= scene.clip_distance()
+        && scene.project(vehicle.u, vehicle.near, 0.0).1 <= scene.height
+        && scene.plate_visibility(vehicle) >= MIN_PLATE_VISIBLE
 }
 
 /// Região cadastrada pronta para o teste de contato.
@@ -578,6 +581,10 @@ fn plate_outcome(
     let inside = rect[0] >= x0 && rect[1] >= y0 && rect[2] <= x0 + w && rect[3] <= y0 + h;
     if !in_view || !inside {
         return PlateOutcome::Miss("OTHER");
+    }
+    // Poste, galho ou PMV na frente da placa no melhor quadro: o detector não acha a placa.
+    if sensor.plate_visibility(vehicle) < MIN_PLATE_VISIBLE {
+        return PlateOutcome::Miss("NOT_DETECTED");
     }
     if char_height < settings.min_char_px {
         return PlateOutcome::Miss("TOO_FAR");

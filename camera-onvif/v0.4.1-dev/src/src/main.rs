@@ -9,9 +9,13 @@ mod hooks {
     pub mod alpr;
     pub mod analytic;
     pub mod event_stream;
+    pub mod ground;
     pub mod rtsp;
     pub mod onvif;
+    pub mod pmv;
+    pub mod props;
     pub mod ptz;
+    pub mod recording;
     pub mod scene;
     pub mod snapshot;
     pub mod video;
