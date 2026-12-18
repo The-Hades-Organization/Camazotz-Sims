@@ -41,7 +41,7 @@ pub struct Spot {
 }
 
 const SIDEWALK_M: f64 = 3.5;
-const CELL_M: f64 = 6.0;
+const CELL_M: f64 = 3.0;
 /// Folga nas emendas das curvas, para não abrir fresta entre dois trechos da mesma faixa.
 const JOINT_M: f64 = 0.25;
 /// Tracejado das divisas: 3 m pintados a cada 10 m, contínuo nos últimos metros antes do cruzamento.
@@ -63,6 +63,9 @@ enum Item {
     Junction(usize),
 }
 
+/// Contorno de um cruzamento com os cantos da caixa que o envolve.
+type Outline = (Vec<(f64, f64)>, (f64, f64), (f64, f64));
+
 pub struct Ground {
     origin: (f64, f64),
     columns: usize,
@@ -70,7 +73,8 @@ pub struct Ground {
     cells: Vec<Vec<Item>>,
     segments: Vec<Segment>,
     lanes: Vec<(NetLane, f64)>,
-    junctions: Vec<Vec<(f64, f64)>>,
+    /// Contorno de cada cruzamento e a caixa que o envolve, testada antes do contorno.
+    junctions: Vec<Outline>,
 }
 
 impl std::fmt::Debug for Ground {
@@ -118,11 +122,7 @@ impl Ground {
                     length,
                     start,
                 });
-                ground.file(
-                    (from.0.min(to.0) - reach, from.1.min(to.1) - reach),
-                    (from.0.max(to.0) + reach, from.1.max(to.1) + reach),
-                    || Item::Segment(segment),
-                );
+                ground.file_along(from, to, reach, segment);
                 start += length;
             }
             ground.lanes.push((lane.clone(), start));
@@ -139,9 +139,36 @@ impl Ground {
                 .iter()
                 .fold((f64::MIN, f64::MIN), |a, p| (a.0.max(p.0), a.1.max(p.1)));
             ground.file(low, high, || Item::Junction(number));
-            ground.junctions.push(polygon.clone());
+            ground.junctions.push((polygon.clone(), low, high));
         }
         (!ground.lanes.is_empty()).then_some(ground)
+    }
+
+    /// Põe o trecho só nas células que ficam a até `reach` metros dele (a caixa de um trecho em diagonal pega
+    /// muitas células que ele nem toca).
+    fn file_along(&mut self, from: (f64, f64), to: (f64, f64), reach: f64, segment: usize) {
+        let column = |x: f64| ((x - self.origin.0) / CELL_M).floor().max(0.0) as usize;
+        let row = |y: f64| ((y - self.origin.1) / CELL_M).floor().max(0.0) as usize;
+        let (c0, c1) = (
+            column(from.0.min(to.0) - reach),
+            column(from.0.max(to.0) + reach).min(self.columns - 1),
+        );
+        let (r0, r1) = (
+            row(from.1.min(to.1) - reach),
+            row(from.1.max(to.1) + reach).min(self.rows - 1),
+        );
+        let limit = reach + CELL_M * std::f64::consts::FRAC_1_SQRT_2;
+        for r in r0..=r1 {
+            for c in c0..=c1 {
+                let center = (
+                    self.origin.0 + (c as f64 + 0.5) * CELL_M,
+                    self.origin.1 + (r as f64 + 0.5) * CELL_M,
+                );
+                if distance_to_segment(center, from, to) <= limit {
+                    self.cells[r * self.columns + c].push(Item::Segment(segment));
+                }
+            }
+        }
     }
 
     fn file(&mut self, low: (f64, f64), high: (f64, f64), item: impl Fn() -> Item) {
@@ -176,7 +203,9 @@ impl Ground {
         for item in &self.cells[row as usize * self.columns + column as usize] {
             match *item {
                 Item::Junction(number) => {
-                    if inside(&self.junctions[number], (x, y)) {
+                    let (polygon, low, high) = &self.junctions[number];
+                    let boxed = x >= low.0 && x <= high.0 && y >= low.1 && y <= high.1;
+                    if boxed && inside(polygon, (x, y)) {
                         spot.surface = Surface::Asphalt;
                     }
                 }
@@ -247,6 +276,17 @@ fn lane_paint(lane: &NetLane, length: f64, lateral: f64, s: f64, pixel_m: f64) -
         white = white.max(cover(-half, 0.08));
     }
     (white, yellow)
+}
+
+fn distance_to_segment(point: (f64, f64), from: (f64, f64), to: (f64, f64)) -> f64 {
+    let (dx, dy) = (to.0 - from.0, to.1 - from.1);
+    let length2 = dx * dx + dy * dy;
+    let t = if length2 == 0.0 {
+        0.0
+    } else {
+        (((point.0 - from.0) * dx + (point.1 - from.1) * dy) / length2).clamp(0.0, 1.0)
+    };
+    (from.0 + dx * t - point.0).hypot(from.1 + dy * t - point.1)
 }
 
 /// Ponto dentro do polígono, pela regra do número de cruzamentos.

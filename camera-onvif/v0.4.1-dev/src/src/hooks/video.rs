@@ -575,11 +575,36 @@ pub fn render_still(scene: &Scene, t: f64) -> Frame {
 
 /// O quadro que a câmera mostra no instante `t`, como o vídeo (com o relógio, se ligado): a foto (`snapshot.rs`).
 pub fn render_view(scene: &Scene, t: f64) -> Frame {
-    let mut out = render_still(scene, t);
+    let mut out = (*cached_background(scene)).clone();
+    paint_scene(scene, t, &mut out);
     if VideoSettings::get().osd {
         draw_clock(&mut out, t);
     }
     out
+}
+
+/// O fundo da cena, guardado pelo enquadramento: fotos seguidas da mesma câmera (e da mesma posição do PTZ) não
+/// redesenham o chão e os objetos fixos a cada pedido. Guarda os últimos `KEPT` enquadramentos.
+fn cached_background(scene: &Scene) -> Arc<Frame> {
+    const KEPT: usize = 16;
+    type Cache = Mutex<Vec<(u64, Arc<Frame>)>>;
+    static CACHE: OnceLock<Cache> = OnceLock::new();
+    let key = scene.framing_key();
+    let cache = CACHE.get_or_init(Cache::default);
+    if let Some(found) = lock_cache(cache).iter().find(|(stored, _)| *stored == key) {
+        return found.1.clone();
+    }
+    let painted = Arc::new(background(scene));
+    let mut entries = lock_cache(cache);
+    if entries.len() >= KEPT {
+        entries.remove(0);
+    }
+    entries.push((key, painted.clone()));
+    painted
+}
+
+fn lock_cache<T>(cache: &Mutex<T>) -> MutexGuard<'_, T> {
+    cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 /// O que muda com `t` sobre o fundo (que já traz os objetos fixos e a profundidade deles): LEDs dos PMVs, lâmpadas

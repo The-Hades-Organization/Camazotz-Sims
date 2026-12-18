@@ -488,6 +488,8 @@ struct Replay {
     view: View,
     /// O chão da rede em volta da câmera; `None` quando a gravação não traz a rede (a via sintética fica).
     ground: Option<Arc<Ground>>,
+    /// Seno e cosseno do rumo da câmera, contados uma vez para o chão pixel a pixel.
+    turn: (f64, f64),
 }
 
 /// Os objetos fixos da gravação que a câmera do `replay` enxerga, no referencial dela.
@@ -602,10 +604,12 @@ impl Scene {
                     .view_for(settings.recording_view.as_deref(), instance)?
                     .clone();
                 let ground = Ground::around(&recording.network, view.x, view.y, FAR + 30.0).map(Arc::new);
+                let turn = view.heading.to_radians().sin_cos();
                 Some(Replay {
                     recording,
                     view,
                     ground,
+                    turn,
                 })
             });
         // Com a gravação, a via e o cruzamento são os do ponto de câmera: a câmera fica no eixo da rua.
@@ -768,10 +772,23 @@ impl Scene {
 
     /// O chão da rede gravada no ponto a `u` metros para o lado e `d` à frente, com as linhas na largura de um pixel
     /// de `pixel_m` metros; `None` fora da gravação ou sem a rede (vale a via sintética).
+    /// O que distingue o fundo desta cena do de outra: a instância e o enquadramento (resolução, centro, horizonte e
+    /// foco, que o PTZ e `window` mudam).
+    pub fn framing_key(&self) -> u64 {
+        hash(&[
+            self.seed,
+            self.width.to_bits(),
+            self.height.to_bits(),
+            self.center_x.to_bits(),
+            self.horizon.to_bits(),
+            self.focal.to_bits(),
+        ])
+    }
+
     pub fn ground_at(&self, u: f64, d: f64, pixel_m: f64) -> Option<Spot> {
         let replay = self.replay.as_ref()?;
         let ground = replay.ground.as_ref()?;
-        let (sin, cos) = replay.view.heading.to_radians().sin_cos();
+        let (sin, cos) = replay.turn;
         let (x, y) = (replay.view.x + u * cos + d * sin, replay.view.y - u * sin + d * cos);
         Some(ground.at(x, y, pixel_m))
     }
