@@ -278,6 +278,42 @@ CAMERA_SCENE_PROPS='[{"type":"pmv","pmv":"fleet-002","side":"right","offset":1.5
   {"type":"branch","side":"left","offset":-2,"d":28,"z":3.2,"width":5}]'
 ```
 
+### Tráfego gravado no SUMO
+
+`tools/sumo/gravar.py` roda o SUMO uma vez, fora do cluster, e grava num arquivo `.camrec` a posição de cada veículo
+a cada meio segundo, o tipo dele, a linha do tempo dos semáforos e os pontos de câmera. A câmera toca o arquivo em
+laço no lugar do tráfego sintético (`src/src/hooks/recording.rs`): nenhum SUMO fica ligado, e o custo da câmera não
+muda.
+
+```
+pip install eclipse-sumo
+python3 tools/sumo/gravar.py --saida cidade.camrec --duracao 1800 --cameras 10
+```
+
+Sem `--rede`, o gravador gera uma grade de 5x5 cruzamentos com semáforo, quarteirões de 180 m, duas faixas por sentido
+e nove tipos de veículo (hatch, sedã, SUV, picape, van, moto, ônibus, caminhão e VUC). Cada ponto de câmera fica no
+eixo de uma rua, 53 m antes de um cruzamento, olhando para ele. Meia hora de gravação dá uns 11 MB.
+
+| Variável | Efeito | Padrão |
+|---|---|---|
+| `CAMERA_SCENE_RECORDING` | Caminho do `.camrec`. Arquivo que não abre fica no log, e a câmera volta ao tráfego sintético | sem gravação |
+| `CAMERA_SCENE_RECORDING_VIEW` | Ponto de câmera, por nome (`cam-03`) ou número a partir de 1 | o da instância |
+
+Com a gravação:
+
+- faixas, cruzamento e semáforo vêm do ponto de câmera: a câmera fica no eixo da rua, com as faixas de quem vem à
+  esquerda, e a transversal fica onde está o cruzamento da rede;
+- os veículos são os do SUMO no instante `t mod duração`: param no vermelho, fazem fila, convertem e trocam de faixa;
+- o id e a placa são do veículo, não da câmera: o mesmo veículo passa com a mesma placa por todas as câmeras que tocam
+  o arquivo. Cada volta da gravação dá ids novos;
+- o semáforo do preset mostra o estado gravado da rua da câmera;
+- ninguém para no acostamento nem anda na contramão. O carro parado na fila do vermelho não conta como parado
+  (`stopped_flow` não sai).
+
+Os objetos fixos continuam sendo os do preset e de `CAMERA_SCENE_PROPS`: os prédios que o gravador põe na grade ainda
+não são desenhados. O veículo é desenhado ao longo da via ou atravessando, pelo rumo mais próximo, então na conversão
+ele vira de uma vez no meio da curva. Uma rede com ruas que não se cruzam em ângulo reto sai torta pelo mesmo motivo.
+
 ## App analítico embarcado
 
 `src/src/hooks/analytic.rs` responde, na porta HTTP da câmera, à API do app analítico em `/local/<app>/api/` (com

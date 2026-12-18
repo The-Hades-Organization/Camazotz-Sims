@@ -33,6 +33,7 @@ cp target/release/camera-onvif ../bin/camera-onvif
 | `src/src/hooks/scene.rs` | Cena de trânsito, função de (câmera, instante), com a placa fictícia de cada veículo; variáveis `CAMERA_SCENE_*`, `CAMERA_VIDEO_SIZE` e `CAMERA_VIDEO_FPS` | Sim |
 | `src/src/hooks/video.rs` | Desenho da cena (com teste de profundidade), dos objetos e da placa, codificação H.264 e empacotamento RTP; quadro sem horário para o recorte de placa (`render_still`); demais variáveis `CAMERA_VIDEO_*` | Sim |
 | `src/src/hooks/props.rs` | Objetos fixos da cena (prédios, postes, galhos, PMVs, semáforos): o preset `intersection` e a leitura de `CAMERA_SCENE_PROPS` | Sim |
+| `src/src/hooks/recording.rs` | Leitura da gravação do SUMO (`.camrec`) que a cena toca no lugar do tráfego sintético (`CAMERA_SCENE_RECORDING`) | Sim |
 | `src/src/hooks/pmv.rs` | Leitura da matriz de LEDs no simulador de PMVs; variáveis `CAMERA_SCENE_PMV_URL` e `CAMERA_SCENE_PMV_POLL_S` | Sim |
 | `src/src/hooks/analytic.rs` | API do app analítico e produtor Kafka; variáveis `CAMERA_ANALYTIC_*` | Sim |
 | `src/src/hooks/alpr.rs` | Leitor de placas embarcado: passagens, sessão, buffer de recortes, leitura da placa e JPEG; variáveis `CAMERA_ALPR*` | Sim |

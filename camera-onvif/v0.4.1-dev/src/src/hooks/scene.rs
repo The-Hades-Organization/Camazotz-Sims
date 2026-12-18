@@ -31,6 +31,14 @@
 //! | `CAMERA_SCENE_SIGNAL_S` | Verde da via e verde da transversal, em segundos, `via,transversal` (padrão `35,25`); cada troca tem 3 s de amarelo |
 //! | `CAMERA_SCENE_PROPS` | Objetos fixos em JSON (prédios, postes, galhos, árvores, PMVs, semáforos), somados aos do preset (ver `props.rs`) |
 //! | `CAMERA_SCENE_PMV_ID` | Id, no simulador de PMVs, do PMV que o preset põe na margem direita (sem ela, o preset fica sem PMV) |
+//! | `CAMERA_SCENE_RECORDING` | Caminho de uma gravação do SUMO (`.camrec`, ver `recording.rs`): o tráfego da gravação toma o lugar do sintético |
+//! | `CAMERA_SCENE_RECORDING_VIEW` | Ponto de câmera da gravação, por nome (`cam-03`) ou número a partir de 1 (padrão: o da instância) |
+//!
+//! Com a gravação, faixas, cruzamento e semáforo vêm do ponto de câmera dela e os veículos são os do SUMO no instante
+//! `t mod duração`: param no vermelho, fazem fila e conversões, e o mesmo veículo, com a mesma placa, passa por todas
+//! as câmeras que tocam o arquivo. A rede é de ruas retas: o veículo é desenhado ao longo da via ou atravessando,
+//! conforme o rumo mais próximo (na conversão, ele vira de uma vez no meio da curva). Nada para no acostamento e
+//! ninguém anda na contramão.
 //!
 //! Com a transversal, os veículos não param no vermelho: um veículo que cruzaria a interseção fora do verde da sua
 //! rua simplesmente não entra na cena. O fluxo chega em pelotões, nunca há dois veículos no cruzamento ao mesmo
@@ -45,6 +53,7 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::hooks::props::{self, Prop, Road, Solid};
+use crate::hooks::recording::{Kind, Recording, Sample, View};
 
 /// Altura da câmera, em metros.
 const CAMERA_HEIGHT: f64 = 10.0;
@@ -105,6 +114,8 @@ pub struct SceneSettings {
     pub signal_green: (f64, f64),
     pub props_json: Option<String>,
     pub pmv_id: Option<String>,
+    pub recording: Option<String>,
+    pub recording_view: Option<String>,
 }
 
 impl Default for SceneSettings {
@@ -128,6 +139,8 @@ impl Default for SceneSettings {
             signal_green: (35.0, 25.0),
             props_json: None,
             pmv_id: None,
+            recording: None,
+            recording_view: None,
         }
     }
 }
@@ -196,6 +209,8 @@ impl SceneSettings {
                 }),
             props_json: var("CAMERA_SCENE_PROPS"),
             pmv_id: var("CAMERA_SCENE_PMV_ID").map(|id| id.trim().to_owned()),
+            recording: var("CAMERA_SCENE_RECORDING").map(|path| path.trim().to_owned()),
+            recording_view: var("CAMERA_SCENE_RECORDING_VIEW").map(|view| view.trim().to_owned()),
         }
     }
 
@@ -457,6 +472,14 @@ pub struct Scene {
     props: Arc<Vec<Prop>>,
     /// Faces dos objetos já projetadas e cortadas ao quadro, montadas na primeira consulta de oclusão.
     shades: Arc<OnceLock<Vec<Shade>>>,
+    /// Gravação do SUMO tocada no lugar do tráfego sintético, com o ponto de câmera desta cena.
+    replay: Option<Replay>,
+}
+
+#[derive(Debug, Clone)]
+struct Replay {
+    recording: Arc<Recording>,
+    view: View,
 }
 
 /// Face de um objeto pronta para o teste de oclusão: o polígono no quadro, o plano, a distância de onde o sólido
@@ -524,14 +547,47 @@ fn props_for(
 impl Scene {
     pub fn new(settings: &SceneSettings, instance: usize) -> Self {
         let seed = mix(0x7a3c_51d9 ^ instance as u64);
+        let replay = settings
+            .recording
+            .as_deref()
+            .and_then(Recording::load)
+            .and_then(|recording| {
+                let view = recording
+                    .view_for(settings.recording_view.as_deref(), instance)?
+                    .clone();
+                Some(Replay { recording, view })
+            });
+        // Com a gravação, a via e o cruzamento são os do ponto de câmera: a câmera fica no eixo da rua.
+        let adjusted;
+        let settings = match &replay {
+            Some(Replay { view, .. }) => {
+                adjusted = SceneSettings {
+                    lanes: (view.lanes_in + view.lanes_out).clamp(1, 6),
+                    two_way: view.lanes_in > 0,
+                    cross_at: view.cross_at,
+                    cross_lanes: view.cross_lanes.clamp(1, 4),
+                    ..settings.clone()
+                };
+                &adjusted
+            }
+            None => settings,
+        };
         let (width, height) = (settings.width as f64, settings.height as f64);
         // Cada câmera da frota fica num lugar um pouco diferente: horizonte, zoom e desvio lateral da via.
         let horizon = height * (0.13 + 0.06 * unit(hash(&[seed, 1])));
         let focal = height * (0.95 + 0.15 * unit(hash(&[seed, 2])));
-        let offset = -1.5 + 3.0 * unit(hash(&[seed, 3]));
         let count = settings.lanes.max(1);
+        let (offset, inbound_count) = match &replay {
+            Some(Replay { view, .. }) => {
+                let inbound = view.lanes_in.min(count);
+                ((count as f64 / 2.0 - inbound as f64) * LANE_WIDTH, inbound)
+            }
+            None => (
+                -1.5 + 3.0 * unit(hash(&[seed, 3])),
+                if settings.two_way { count / 2 } else { 0 },
+            ),
+        };
         let lanes_left = offset - count as f64 * LANE_WIDTH / 2.0;
-        let inbound_count = if settings.two_way { count / 2 } else { 0 };
         let base = settings.speed_kmh / 3.6;
         let lanes: Vec<Lane> = (0..count)
             .map(|index| {
@@ -628,6 +684,7 @@ impl Scene {
             cross,
             props,
             shades: Arc::default(),
+            replay,
         }
     }
 
@@ -643,6 +700,13 @@ impl Scene {
 
     /// Cor do semáforo da via e da transversal no instante `t`, quando há transversal.
     pub fn lights_at(&self, t: f64) -> Option<(Light, Light)> {
+        if let Some(Replay { recording, view }) = &self.replay {
+            let light = |signal: Option<usize>| signal.map_or(Light::Green, |signal| recording.light(signal, t));
+            return self
+                .cross
+                .as_ref()
+                .map(|_| (light(view.signal_main), light(view.signal_cross)));
+        }
         self.cross.as_ref().map(|cross| cross.signal.lights(t))
     }
 
@@ -688,7 +752,9 @@ impl Scene {
 
     /// Placa fictícia e estável do veículo: depende só da instância (pela semente) e do id.
     pub fn plate_text(&self, id: u64) -> String {
-        plate_text(hash(&[self.seed, 50, id]))
+        // Na gravação a placa é do veículo, não da câmera: a mesma em todas as câmeras que tocam o arquivo.
+        let seed = self.replay.as_ref().map_or(self.seed, |replay| replay.recording.salt);
+        plate_text(hash(&[seed, 50, id]))
     }
 
     /// A placa na face mais próxima do veículo (traseira de quem se afasta, frente de quem vem), em pixels; `None`
@@ -737,6 +803,9 @@ impl Scene {
 
     /// Os veículos visíveis no instante `t` (segundos desde a época), do mais longe para o mais perto.
     pub fn vehicles_at(&self, t: f64) -> Vec<Vehicle> {
+        if let Some(replay) = &self.replay {
+            return self.replayed(replay, t);
+        }
         let mut found = Vec::new();
         let wrong_way = self.wrong_way_at(t);
         for lane in &self.lanes {
@@ -763,6 +832,26 @@ impl Scene {
             }
         }
         found.retain(|vehicle| vehicle.near + vehicle.length > self.clip_distance() && vehicle.near < FAR);
+        found.sort_by(|a, b| b.near.total_cmp(&a.near));
+        found
+    }
+
+    /// Os veículos da gravação à vista no instante `t`, do mais longe para o mais perto: os da via e os da
+    /// transversal (os das outras ruas ficam atrás dos prédios).
+    fn replayed(&self, replay: &Replay, t: f64) -> Vec<Vehicle> {
+        let band = self.cross_band();
+        let mut found: Vec<Vehicle> = replay
+            .recording
+            .vehicles_at(t)
+            .into_iter()
+            .map(|(id, kind, sample)| placed(replay, id, kind, sample))
+            .filter(|vehicle| {
+                let (left, right, near, far) = vehicle.footprint();
+                let on_road = right > self.asphalt_left() - 1.0 && left < self.asphalt_right() + 1.0;
+                let on_cross = band.is_some_and(|(a, b)| far > a - 2.0 && near < b + 2.0);
+                (on_road || on_cross) && far > self.clip_distance() && near < FAR
+            })
+            .collect();
         found.sort_by(|a, b| b.near.total_cmp(&a.near));
         found
     }
@@ -1428,6 +1517,43 @@ impl Vehicle {
     }
 }
 
+/// Um veículo da gravação no referencial da câmera, ao longo da via ou atravessando conforme o rumo mais próximo.
+fn placed(replay: &Replay, id: u64, kind: &Kind, sample: Sample) -> Vehicle {
+    let view = &replay.view;
+    let (u, d) = view.to_camera(sample.x, sample.y);
+    let turn = view.relative(sample.angle);
+    let (crossing, facing) = match turn.abs() {
+        a if a <= 45.0 => (Crossing::No, false),
+        a if a >= 135.0 => (Crossing::No, true),
+        _ if turn > 0.0 => (Crossing::Rightward, false),
+        _ => (Crossing::Leftward, false),
+    };
+    // O ponto gravado é o meio do para-choque da frente.
+    let (u, near) = match crossing {
+        Crossing::No if facing => (u, d),
+        Crossing::No => (u, d - kind.length),
+        Crossing::Rightward => (u - kind.length / 2.0, d - kind.width / 2.0),
+        Crossing::Leftward => (u + kind.length / 2.0, d - kind.width / 2.0),
+    };
+    Vehicle {
+        id,
+        class: kind.class,
+        color: kind
+            .class
+            .color(unit(hash(&[replay.recording.salt, 51, id % 10_000_000]))),
+        speed_kmh: sample.speed * 3.6,
+        stopped_s: 0.0,
+        wrong_way: false,
+        facing,
+        crossing,
+        u,
+        near,
+        width: kind.width,
+        length: kind.length,
+        height: kind.height,
+    }
+}
+
 /// Retângulo `[x0, y0, x1, y1]` que envolve os pontos; `None` sem pontos.
 fn bounds<'a>(points: impl IntoIterator<Item = &'a (f64, f64)>) -> Option<[f64; 4]> {
     let mut found = None::<[f64; 4]>;
@@ -1793,6 +1919,47 @@ mod tests {
         let [_, _, full_w, _] = plain.pixel_box(&half).unwrap();
         assert!(cut_w < full_w * 0.9, "{cut_w} vs {full_w}");
         assert!(scene.plate_visibility(&half) < MIN_PLATE_VISIBLE);
+    }
+
+    fn replay(view: Option<&str>, instance: usize) -> Scene {
+        let path = std::env::temp_dir().join(format!("camsim-scene-test-{}.camrec", std::process::id()));
+        std::fs::write(&path, crate::hooks::recording::tests::sample_bytes()).unwrap();
+        let settings = SceneSettings {
+            recording: Some(path.to_string_lossy().into_owned()),
+            recording_view: view.map(str::to_owned),
+            ..SceneSettings::default()
+        };
+        Scene::new(&settings, instance)
+    }
+
+    #[test]
+    fn a_recording_takes_the_place_of_the_synthetic_traffic() {
+        let scene = replay(None, 1);
+        assert_eq!(scene.median, Some(0.0));
+        assert_eq!(scene.cross_band(), Some((57.0, 71.0)));
+        let found = scene.vehicles_at(0.25);
+        assert_eq!(found.len(), 2);
+        let car = found.iter().find(|vehicle| vehicle.class == Class::Car).unwrap();
+        assert_eq!((car.crossing, car.facing), (Crossing::No, false));
+        assert!((car.u - 1.75).abs() < 1e-6 && (car.near - (32.5 - 4.6)).abs() < 1e-4);
+        assert!(scene.pixel_box(car).is_some());
+        let bike = found.iter().find(|vehicle| vehicle.class == Class::Motorcycle).unwrap();
+        assert_eq!(bike.crossing, Crossing::Rightward);
+        assert!((bike.near - (64.0 - 0.4)).abs() < 1e-4 && (bike.u - (-17.5 - 1.05)).abs() < 1e-4);
+        assert_eq!(scene.lights_at(0.2), Some((Light::Red, Light::Green)));
+        assert_eq!(scene.lights_at(0.7), Some((Light::Green, Light::Green)));
+    }
+
+    #[test]
+    fn a_recorded_vehicle_has_the_same_plate_in_every_camera() {
+        let (one, other) = (replay(None, 1), replay(Some("cam-01"), 7));
+        let car = one
+            .vehicles_at(0.25)
+            .into_iter()
+            .find(|vehicle| vehicle.class == Class::Car)
+            .unwrap();
+        assert_eq!(one.plate_text(car.id), other.plate_text(car.id));
+        assert_eq!(other.vehicles_at(0.25)[0].id, one.vehicles_at(0.25)[0].id);
     }
 
     #[test]

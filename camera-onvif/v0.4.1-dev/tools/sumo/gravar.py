@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Grava uma simulação do SUMO num arquivo `.camrec` que o simulador de câmeras toca em laço.
 
-O SUMO roda uma vez, aqui, e não no cluster: o arquivo leva a rede (faixas, cruzamentos e semáforos), as posições de
-cada veículo a cada `--passo` segundos, os estados dos semáforos, os prédios e postes da cidade e os pontos de câmera.
-Cada câmera do simulador escolhe um ponto (`CAMERA_SCENE_RECORDING_VIEW`) e desenha o que dali se vê.
+O SUMO roda uma vez, aqui, e não no cluster: o arquivo leva as posições de cada veículo a cada `--passo` segundos, os
+estados dos semáforos e os pontos de câmera, cada um com as faixas da rua, o cruzamento à frente e o semáforo de cada
+rua. Cada câmera do simulador escolhe um ponto (`CAMERA_SCENE_RECORDING_VIEW`) e desenha o que dali se vê. A rede, os
+prédios e os postes também vão no arquivo, para uma câmera que desenhe a cidade inteira; a de hoje usa os do preset.
 
 Sem `--rede`, gera uma grade de quarteirões com semáforos (`netgenerate`). Com `--rede`, usa a rede dada (por exemplo
 a que o `ms-net-clip-builder` compila ou uma do OpenStreetMap); prédios só saem na grade gerada aqui.
@@ -258,6 +259,46 @@ def pick_views(edges, junctions, tls_nodes, count, rng):
     return chosen
 
 
+def heading_of(points):
+    (ax, ay), (bx, by) = points[-2], points[-1]
+    return math.degrees(math.atan2(bx - ax, by - ay)) % 360
+
+
+def turn(a, b):
+    """Diferença de rumo de `a` para `b`, em graus, de -180 a 180."""
+    return (b - a + 180.0) % 360.0 - 180.0
+
+
+def describe_views(views, edges, junctions, signals, pairs):
+    """O que a cena da câmera precisa para tocar a gravação no lugar da via sintética: faixas de cada sentido, a
+    faixa de distância do cruzamento e as faixas da transversal, e o semáforo de cada rua."""
+    shapes = {junction["id"]: junction["shape"] for junction in junctions}
+    by_lane = {signal["lane"]: number for number, signal in enumerate(signals)}
+    for view in views:
+        edge = edges[view["edge"]]
+        back = edges.get(pairs.get(view["edge"]) or "")
+        heading = math.radians(view["heading"])
+        fx, fy = math.sin(heading), math.cos(heading)
+        reach = [(x - view["x"]) * fx + (y - view["y"]) * fy for x, y in shapes[view["junction"]]]
+        cross = None
+        for other in edges.values():
+            if other["to"] != view["junction"] or not other["lanes"]:
+                continue
+            if abs(abs(turn(view["heading"], heading_of(other["lanes"][0]["shape"]))) - 90.0) < 30.0:
+                cross = other
+                break
+        cross_back = edges.get(pairs.get(cross["id"]) or "") if cross else None
+        view.update(
+            lanes_out=edge["count"],
+            lanes_in=back["count"] if back else 0,
+            cross_near=round(min(reach), 2),
+            cross_far=round(max(reach), 2),
+            cross_lanes=(cross["count"] + (cross_back["count"] if cross_back else 0)) if cross else 0,
+            signal_main=by_lane.get(f"{view['edge']}_0"),
+            signal_cross=by_lane.get(f"{cross['id']}_0") if cross else None,
+        )
+
+
 def read_tls(path, begin, end):
     changes = defaultdict(list)
     if not os.path.exists(path):
@@ -342,7 +383,7 @@ def main():
         run([
             binary(home, "netgenerate"), "--grid", f"--grid.number={args.grade}",
             f"--grid.length={args.quarteirao}", f"--grid.attach-length={args.quarteirao * 0.6}",
-            f"--default.lanenumber={args.faixas}", "--default.lanewidth=3.3", "--default.speed=13.89",
+            f"--default.lanenumber={args.faixas}", "--default.lanewidth=3.5", "--default.speed=13.89",
             "--tls.guess", "--tls.guess.threshold=0", "--no-turnarounds", f"--seed={args.semente}",
             "--junctions.corner-detail=5", "-o", net,
         ])
@@ -399,9 +440,10 @@ def main():
 
     signals = signal_timelines(lanes, links, read_tls(tls_out, args.aquecimento, end), args.aquecimento, end)
     pairs = opposite(edges)
-    road_half = args.faixas * 3.3
+    road_half = args.faixas * 3.5
     buildings, poles, trees = city_props(junctions, rng, road_half) if generated else ([], [], [])
     views = pick_views(edges, junctions, tls_nodes, args.cameras, rng)
+    describe_views(views, edges, junctions, signals, pairs)
     header = dict(
         version=1,
         step=args.passo,

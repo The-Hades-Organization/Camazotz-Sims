@@ -14,6 +14,7 @@ mod hooks {
     pub mod pmv;
     pub mod props;
     pub mod ptz;
+    pub mod recording;
     pub mod scene;
     pub mod snapshot;
     pub mod video;
