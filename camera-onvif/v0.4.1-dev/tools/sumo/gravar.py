@@ -1,0 +1,450 @@
+#!/usr/bin/env python3
+"""Grava uma simulação do SUMO num arquivo `.camrec` que o simulador de câmeras toca em laço.
+
+O SUMO roda uma vez, aqui, e não no cluster: o arquivo leva a rede (faixas, cruzamentos e semáforos), as posições de
+cada veículo a cada `--passo` segundos, os estados dos semáforos, os prédios e postes da cidade e os pontos de câmera.
+Cada câmera do simulador escolhe um ponto (`CAMERA_SCENE_RECORDING_VIEW`) e desenha o que dali se vê.
+
+Sem `--rede`, gera uma grade de quarteirões com semáforos (`netgenerate`). Com `--rede`, usa a rede dada (por exemplo
+a que o `ms-net-clip-builder` compila ou uma do OpenStreetMap); prédios só saem na grade gerada aqui.
+
+Uso (com o SUMO instalado, por exemplo `pip install eclipse-sumo`):
+
+    python3 gravar.py --saida cidade.camrec --duracao 1800 --cameras 10
+"""
+
+import argparse
+import json
+import math
+import os
+import random
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from collections import defaultdict
+
+MAGIC = b"CAMREC1\n"
+
+# Tipos de veículo: classe do analítico, forma no desenho, tamanho (comprimento, largura, altura) em metros, peso na
+# mistura e o que o SUMO usa para dirigir.
+TYPES = [
+    ("hatch", "car", "hatch", (3.9, 1.72, 1.48), 26, dict(vClass="passenger", accel=2.6, decel=4.5, maxSpeed=40)),
+    ("sedan", "car", "sedan", (4.6, 1.78, 1.45), 24, dict(vClass="passenger", accel=2.6, decel=4.5, maxSpeed=45)),
+    ("suv", "car", "suv", (4.6, 1.85, 1.72), 16, dict(vClass="passenger", accel=2.4, decel=4.5, maxSpeed=45)),
+    ("pickup", "car", "pickup", (5.3, 1.9, 1.8), 8, dict(vClass="passenger", accel=2.2, decel=4.5, maxSpeed=40)),
+    ("van", "car", "van", (5.2, 2.0, 2.3), 6, dict(vClass="delivery", accel=1.8, decel=4.0, maxSpeed=35)),
+    ("moto", "motorcycle", "moto", (2.1, 0.8, 1.4), 10, dict(vClass="motorcycle", accel=3.5, decel=6.0, maxSpeed=40)),
+    ("bus", "bus", "bus", (12.0, 2.55, 3.2), 4, dict(vClass="bus", accel=1.2, decel=4.0, maxSpeed=25)),
+    ("truck", "truck", "truck", (9.0, 2.5, 3.6), 4, dict(vClass="truck", accel=1.1, decel=4.0, maxSpeed=25)),
+    ("vuc", "truck", "box", (6.5, 2.2, 3.0), 2, dict(vClass="truck", accel=1.3, decel=4.0, maxSpeed=30)),
+]
+
+
+def sumo_home():
+    try:
+        import sumo  # noqa: PLC0415
+
+        return os.path.dirname(sumo.__file__)
+    except ImportError:
+        home = os.environ.get("SUMO_HOME")
+        if not home:
+            sys.exit("SUMO não encontrado: instale `eclipse-sumo` ou defina SUMO_HOME")
+        return home
+
+
+def binary(home, name):
+    path = os.path.join(home, "bin", name)
+    return path if os.path.exists(path) else shutil.which(name) or sys.exit(f"{name} não encontrado")
+
+
+def run(command):
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f"falhou: {' '.join(command)}\n{result.stdout}\n{result.stderr}")
+
+
+def shape(text):
+    return [tuple(float(v) for v in point.split(",")[:2]) for point in text.split()]
+
+
+def offset_polyline(points, distance):
+    """A polilinha deslocada `distance` metros para a esquerda do sentido dela."""
+    shifted = []
+    for index, (x, y) in enumerate(points):
+        a = points[max(index - 1, 0)]
+        b = points[min(index + 1, len(points) - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        norm = math.hypot(dx, dy) or 1.0
+        shifted.append((x - dy / norm * distance, y + dx / norm * distance))
+    return shifted
+
+
+def read_net(path):
+    root = ET.parse(path).getroot()
+    edges, lanes, junctions = {}, [], []
+    lane_index = {}
+    for edge in root.iter("edge"):
+        if edge.get("function") == "internal":
+            continue
+        edge_lanes = [lane for lane in edge.iter("lane") if "pedestrian" != lane.get("allow")]
+        count = len(edge_lanes)
+        edges[edge.get("id")] = dict(
+            id=edge.get("id"), sources=edge.get("from"), to=edge.get("to"), lanes=[], count=count
+        )
+        for position, lane in enumerate(edge_lanes):
+            record = dict(
+                id=lane.get("id"),
+                edge=edge.get("id"),
+                index=position,
+                count=count,
+                width=float(lane.get("width", 3.2)),
+                shape=shape(lane.get("shape")),
+                length=float(lane.get("length")),
+            )
+            lane_index[record["id"]] = len(lanes)
+            lanes.append(record)
+            edges[edge.get("id")]["lanes"].append(record)
+    for junction in root.iter("junction"):
+        if junction.get("type") == "internal" or not junction.get("shape"):
+            continue
+        junctions.append(
+            dict(
+                id=junction.get("id"),
+                type=junction.get("type"),
+                x=float(junction.get("x")),
+                y=float(junction.get("y")),
+                shape=shape(junction.get("shape")),
+            )
+        )
+    links = defaultdict(list)
+    for connection in root.iter("connection"):
+        tl = connection.get("tl")
+        if not tl or connection.get("from", "").startswith(":"):
+            continue
+        lane = f"{connection.get('from')}_{connection.get('fromLane')}"
+        links[lane].append((tl, int(connection.get("linkIndex")), connection.get("dir")))
+    tls_nodes = {tl.get("id") for tl in root.iter("tlLogic")}
+    return edges, lanes, lane_index, junctions, links, tls_nodes
+
+
+def opposite(edges):
+    pairs = {}
+    by_ends = {(edge["sources"], edge["to"]): name for name, edge in edges.items()}
+    for name, edge in edges.items():
+        pairs[name] = by_ends.get((edge["to"], edge["sources"]))
+    return pairs
+
+
+def write_types(path):
+    with open(path, "w") as out:
+        out.write("<additional>\n  <vTypeDistribution id=\"mix\">\n")
+        for name, _, _, (length, width, height), weight, extra in TYPES:
+            attributes = " ".join(f'{key}="{value}"' for key, value in extra.items())
+            out.write(
+                f'    <vType id="{name}" length="{length}" width="{width}" height="{height}" minGap="2.0" '
+                f'sigma="0.5" speedDev="0.1" probability="{weight}" {attributes}/>\n'
+            )
+        out.write("  </vTypeDistribution>\n</additional>\n")
+
+
+def grid_blocks(junctions):
+    xs = sorted({round(junction["x"], 1) for junction in junctions})
+    ys = sorted({round(junction["y"], 1) for junction in junctions})
+    return xs, ys
+
+
+def city_props(junctions, rng, road_half):
+    """Prédios ao longo das faces de cada quarteirão da grade e postes nas calçadas."""
+    xs, ys = grid_blocks([junction for junction in junctions if junction["type"] != "dead_end"])
+    buildings, poles = [], []
+    setback = road_half + 3.5
+    palette = [
+        [168, 156, 140], [150, 150, 158], [190, 180, 160], [120, 110, 100], [176, 120, 96],
+        [200, 196, 188], [110, 120, 136], [150, 132, 110], [96, 98, 104], [210, 200, 170],
+    ]
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]):
+            bx0, bx1, by0, by1 = x0 + setback, x1 - setback, y0 + setback, y1 - setback
+            if bx1 - bx0 < 20 or by1 - by0 < 20:
+                continue
+            depth = min(18.0, (by1 - by0) / 2 - 1, (bx1 - bx0) / 2 - 1)
+            # Fachadas ao sul e ao norte do quarteirão, em lotes de 12 a 30 m.
+            for face in ("south", "north", "west", "east"):
+                horizontal = face in ("south", "north")
+                start, end = (bx0, bx1) if horizontal else (by0 + depth, by1 - depth)
+                cursor = start
+                while end - cursor > 8:
+                    width = min(rng.uniform(12, 30), end - cursor)
+                    if rng.random() < 0.12:
+                        cursor += width
+                        continue
+                    height = rng.choice([6, 9, 12, 15, 21, 30, 42]) * rng.uniform(0.9, 1.1)
+                    color = rng.choice(palette)
+                    if face == "south":
+                        box = (cursor, by0, cursor + width, by0 + depth)
+                    elif face == "north":
+                        box = (cursor, by1 - depth, cursor + width, by1)
+                    elif face == "west":
+                        box = (bx0, cursor, bx0 + depth, cursor + width)
+                    else:
+                        box = (bx1 - depth, cursor, bx1, cursor + width)
+                    buildings.append(dict(box=[round(v, 2) for v in box], height=round(height, 1), color=color))
+                    cursor += width + rng.uniform(0, 3)
+    # Postes de iluminação dos dois lados de cada rua, a cada ~35 m, fora dos cruzamentos.
+    edge = road_half + 1.0
+    for y in ys:
+        for x0, x1 in zip(xs, xs[1:]):
+            x = x0 + 20
+            while x < x1 - 20:
+                poles.append(dict(x=round(x, 2), y=round(y - edge, 2), kind="light", toward=[0, 1]))
+                poles.append(dict(x=round(x + 17, 2), y=round(y + edge, 2), kind="light", toward=[0, -1]))
+                x += 35
+    for x in xs:
+        for y0, y1 in zip(ys, ys[1:]):
+            y = y0 + 20
+            while y < y1 - 20:
+                poles.append(dict(x=round(x - edge, 2), y=round(y, 2), kind="light", toward=[1, 0]))
+                poles.append(dict(x=round(x + edge, 2), y=round(y + 17, 2), kind="light", toward=[-1, 0]))
+                y += 35
+    # Algumas árvores nas calçadas.
+    trees = []
+    for y in ys:
+        for x0, x1 in zip(xs, xs[1:]):
+            if rng.random() < 0.5:
+                side = rng.choice([-1, 1])
+                trees.append(dict(x=round(rng.uniform(x0 + 25, x1 - 25), 2), y=round(y + side * (road_half + 1.6), 2)))
+    return buildings, poles, trees
+
+
+def pick_views(edges, junctions, tls_nodes, count, rng):
+    """Pontos de câmera: sobre o eixo da rua, 45 m antes de um cruzamento com semáforo, olhando para ele."""
+    centers = {junction["id"]: (junction["x"], junction["y"]) for junction in junctions}
+    candidates = []
+    for edge in edges.values():
+        if edge["to"] not in tls_nodes or not edge["lanes"]:
+            continue
+        lane = edge["lanes"][-1]
+        if lane["length"] < 90:
+            continue
+        axis = offset_polyline(lane["shape"], lane["width"] / 2)
+        (ax, ay), (bx, by) = axis[-2], axis[-1]
+        length = math.hypot(bx - ax, by - ay)
+        if length < 50:
+            continue
+        ux, uy = (bx - ax) / length, (by - ay) / length
+        back = 45.0 + 8.0
+        x, y = bx - ux * back, by - uy * back
+        heading = math.degrees(math.atan2(ux, uy)) % 360
+        candidates.append(dict(junction=edge["to"], edge=edge["id"], x=round(x, 2), y=round(y, 2), heading=round(heading, 2)))
+    rng.shuffle(candidates)
+    chosen, used = [], set()
+    for candidate in candidates:
+        if candidate["junction"] in used:
+            continue
+        chosen.append(candidate)
+        used.add(candidate["junction"])
+        if len(chosen) == count:
+            break
+    for candidate in candidates:
+        if len(chosen) == count:
+            break
+        if candidate not in chosen:
+            chosen.append(candidate)
+    for number, view in enumerate(chosen, 1):
+        view["name"] = f"cam-{number:02d}"
+    return chosen
+
+
+def read_tls(path, begin, end):
+    changes = defaultdict(list)
+    if not os.path.exists(path):
+        return changes
+    for _, element in ET.iterparse(path):
+        if element.tag == "tlsState":
+            time = float(element.get("time"))
+            changes[element.get("id")].append((time, element.get("state")))
+        element.clear()
+    return changes
+
+
+def signal_timelines(lanes, links, tls_changes, begin, end):
+    """Para cada faixa que chega num semáforo: o estado do sinal dela ao longo do tempo (G, y ou r)."""
+    signals = []
+    for lane in lanes:
+        lane_links = links.get(lane["id"])
+        if not lane_links:
+            continue
+        # O sinal que importa é o de seguir em frente; sem ele, o primeiro.
+        tl, index, _ = next((link for link in lane_links if link[2] == "s"), lane_links[0])
+        timeline = []
+        previous = None
+        state_at_begin = "r"
+        for time, state in tls_changes.get(tl, []):
+            char = state[index].lower() if index < len(state) else "r"
+            char = {"g": "G", "y": "y", "u": "y", "o": "G"}.get(char, "r")
+            if time <= begin:
+                state_at_begin = char
+                continue
+            if time >= end:
+                break
+            if char != previous:
+                timeline.append([round(time - begin, 2), char])
+                previous = char
+        if not timeline or timeline[0][0] > 0:
+            timeline.insert(0, [0.0, state_at_begin])
+        (ax, ay), (bx, by) = lane["shape"][-2], lane["shape"][-1]
+        length = math.hypot(bx - ax, by - ay) or 1.0
+        ux, uy = (bx - ax) / length, (by - ay) / length
+        # Grupo focal na calçada à direita, logo depois da linha de retenção.
+        if lane["index"] != 0:
+            continue
+        side = lane["width"] / 2 + 1.2
+        signals.append(
+            dict(
+                lane=lane["id"],
+                x=round(bx + uy * side, 2),
+                y=round(by - ux * side, 2),
+                heading=round(math.degrees(math.atan2(ux, uy)) % 360, 2),
+                changes=timeline,
+            )
+        )
+    return signals
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--saida", required=True, help="arquivo .camrec")
+    parser.add_argument("--rede", help="rede SUMO (.net.xml); sem ela, gera uma grade")
+    parser.add_argument("--grade", type=int, default=5, help="cruzamentos por lado da grade (5)")
+    parser.add_argument("--quarteirao", type=float, default=180.0, help="comprimento do quarteirão em metros (180)")
+    parser.add_argument("--faixas", type=int, default=2, help="faixas por sentido (2)")
+    parser.add_argument("--duracao", type=float, default=1800.0, help="segundos gravados (1800)")
+    parser.add_argument("--aquecimento", type=float, default=300.0, help="segundos antes de gravar (300)")
+    parser.add_argument("--passo", type=float, default=0.5, help="segundos entre posições gravadas (0.5)")
+    parser.add_argument("--chegadas", type=float, default=0.9, help="segundos entre veículos novos (0.9)")
+    parser.add_argument("--cameras", type=int, default=10, help="pontos de câmera (10)")
+    parser.add_argument("--semente", type=int, default=42)
+    parser.add_argument("--manter", help="pasta para guardar os arquivos intermediários do SUMO")
+    args = parser.parse_args()
+
+    home = sumo_home()
+    sys.path.insert(0, os.path.join(home, "tools"))
+    rng = random.Random(args.semente)
+    work = args.manter or tempfile.mkdtemp(prefix="camrec-")
+    os.makedirs(work, exist_ok=True)
+    net = args.rede
+    generated = net is None
+    if generated:
+        net = os.path.join(work, "grade.net.xml")
+        run([
+            binary(home, "netgenerate"), "--grid", f"--grid.number={args.grade}",
+            f"--grid.length={args.quarteirao}", f"--grid.attach-length={args.quarteirao * 0.6}",
+            f"--default.lanenumber={args.faixas}", "--default.lanewidth=3.3", "--default.speed=13.89",
+            "--tls.guess", "--tls.guess.threshold=0", "--no-turnarounds", f"--seed={args.semente}",
+            "--junctions.corner-detail=5", "-o", net,
+        ])
+    types = os.path.join(work, "tipos.add.xml")
+    write_types(types)
+    trips = os.path.join(work, "viagens.rou.xml")
+    end = args.aquecimento + args.duracao
+    run([
+        sys.executable, os.path.join(home, "tools", "randomTrips.py"), "-n", net, "-o", os.path.join(work, "trips.xml"),
+        "-r", trips, "-b", "0", "-e", str(end), "-p", str(args.chegadas), "--fringe-factor", "20",
+        "--min-distance", "300", "--seed", str(args.semente), "--validate",
+        "--trip-attributes", 'type="mix" departLane="best" departSpeed="max"',
+        "--additional-files", types,
+    ])
+    fcd = os.path.join(work, "fcd.xml")
+    tls_out = os.path.join(work, "tls.xml")
+    tls_add = os.path.join(work, "tls.add.xml")
+    edges, lanes, lane_index, junctions, links, tls_nodes = read_net(net)
+    with open(tls_add, "w") as out:
+        out.write("<additional>\n")
+        for node in sorted(tls_nodes):
+            out.write(f'  <timedEvent type="SaveTLSStates" source="{node}" dest="{tls_out}"/>\n')
+        out.write("</additional>\n")
+    run([
+        binary(home, "sumo"), "-n", net, "-r", trips, "-a", tls_add, "-b", "0", "-e", str(end),
+        "--step-length", str(min(args.passo, 0.5)), "--fcd-output", fcd, "--device.fcd.begin", str(args.aquecimento),
+        "--device.fcd.period", str(args.passo), "--no-step-log", "--no-warnings", "--seed", str(args.semente),
+        "--time-to-teleport", "120", "--collision.action", "remove",
+    ])
+
+    # Posições: um quadro a cada `passo`, cada veículo com índice estável na gravação.
+    type_names = [entry[0] for entry in TYPES]
+    vehicle_index, vehicle_types = {}, []
+    frames = []
+    for _, element in ET.iterparse(fcd):
+        if element.tag != "timestep":
+            continue
+        time = float(element.get("time")) - args.aquecimento
+        if time < 0 or time >= args.duracao:
+            element.clear()
+            continue
+        samples = []
+        for vehicle in element.iter("vehicle"):
+            name = vehicle.get("id")
+            if name not in vehicle_index:
+                vehicle_index[name] = len(vehicle_types)
+                vehicle_types.append(type_names.index(vehicle.get("type")))
+            samples.append((
+                vehicle_index[name], float(vehicle.get("x")), float(vehicle.get("y")),
+                float(vehicle.get("angle")), float(vehicle.get("speed")),
+            ))
+        frames.append(samples)
+        element.clear()
+
+    signals = signal_timelines(lanes, links, read_tls(tls_out, args.aquecimento, end), args.aquecimento, end)
+    pairs = opposite(edges)
+    road_half = args.faixas * 3.3
+    buildings, poles, trees = city_props(junctions, rng, road_half) if generated else ([], [], [])
+    views = pick_views(edges, junctions, tls_nodes, args.cameras, rng)
+    header = dict(
+        version=1,
+        step=args.passo,
+        duration=args.duracao,
+        salt=rng.getrandbits(48),
+        types=[
+            dict(name=name, label=label, body=body, length=size[0], width=size[1], height=size[2])
+            for name, label, body, size, _, _ in TYPES
+        ],
+        vehicles=vehicle_types,
+        lanes=[
+            dict(
+                shape=[[round(x, 2), round(y, 2)] for x, y in lane["shape"]], width=lane["width"], index=lane["index"],
+                count=lane["count"], opposite=pairs.get(lane["edge"]) is not None, signal=lane["id"] in links,
+            )
+            for lane in lanes
+        ],
+        junctions=[[[round(x, 2), round(y, 2)] for x, y in junction["shape"]] for junction in junctions],
+        signals=signals,
+        views=views,
+        buildings=buildings,
+        poles=poles,
+        trees=trees,
+    )
+    encoded = json.dumps(header, separators=(",", ":")).encode()
+    with open(args.saida, "wb") as out:
+        out.write(MAGIC)
+        out.write(struct.pack("<I", len(encoded)))
+        out.write(encoded)
+        out.write(struct.pack("<I", len(frames)))
+        for samples in frames:
+            out.write(struct.pack("<I", len(samples)))
+            for index, x, y, angle, speed in samples:
+                out.write(struct.pack("<Iffff", index, x, y, angle, speed))
+    total = sum(len(samples) for samples in frames)
+    print(
+        f"{args.saida}: {len(frames)} quadros de {args.passo} s, {len(vehicle_types)} veículos, "
+        f"{total} posições, {len(views)} câmeras ({', '.join(view['name'] + '@' + view['junction'] for view in views)}), "
+        f"{len(buildings)} prédios, {len(signals)} semáforos, {os.path.getsize(args.saida) / 1e6:.1f} MB"
+    )
+    if not args.manter:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
