@@ -82,8 +82,8 @@ pub struct Recording {
     kinds: Vec<Kind>,
     /// Tipo de cada veículo (índice em `kinds`).
     vehicles: Vec<usize>,
-    /// Posições de cada quadro, ordenadas pelo índice do veículo.
-    frames: Vec<Vec<Sample>>,
+    /// Posições de cada quadro, ordenadas pelo índice do veículo, na precisão do arquivo (metade da memória).
+    frames: Vec<Vec<Stored>>,
     /// Mudanças de cada semáforo: (segundos desde o início, cor), em ordem.
     signals: Vec<Vec<(f64, Light)>>,
     pub views: Vec<View>,
@@ -219,7 +219,7 @@ impl Recording {
                 let index = reader.u32()?;
                 let [x, y, angle, speed] = [reader.f32()?, reader.f32()?, reader.f32()?, reader.f32()?];
                 if (index as usize) < vehicles.len() {
-                    frame.push(Sample {
+                    frame.push(Stored {
                         index,
                         x,
                         y,
@@ -279,12 +279,13 @@ impl Recording {
         let next = self.frames.get(at + 1);
         self.frames[at]
             .iter()
-            .map(|sample| {
+            .map(|stored| {
+                let sample = stored.sample();
                 let later = next.and_then(|frame| {
                     frame
-                        .binary_search_by_key(&sample.index, |other| other.index)
+                        .binary_search_by_key(&stored.index, |other| other.index)
                         .ok()
-                        .map(|found| frame[found])
+                        .map(|found| frame[found].sample())
                 });
                 let position = match later {
                     Some(later) => Sample {
@@ -302,7 +303,7 @@ impl Recording {
                         Sample {
                             x: sample.x + sin * moved,
                             y: sample.y + cos * moved,
-                            ..*sample
+                            ..sample
                         }
                     }
                 };
@@ -347,10 +348,32 @@ impl<'a> Reader<'a> {
         ))
     }
 
-    fn f32(&mut self) -> Result<f64, String> {
-        Ok(f64::from(f32::from_le_bytes(
+    fn f32(&mut self) -> Result<f32, String> {
+        Ok(f32::from_le_bytes(
             self.take(4)?.try_into().map_err(|_| "file cut short")?,
-        )))
+        ))
+    }
+}
+
+/// Uma posição como vem do arquivo: 20 bytes em vez dos 40 de `Sample`.
+#[derive(Debug, Clone, Copy)]
+struct Stored {
+    index: u32,
+    x: f32,
+    y: f32,
+    angle: f32,
+    speed: f32,
+}
+
+impl Stored {
+    fn sample(self) -> Sample {
+        Sample {
+            index: self.index,
+            x: f64::from(self.x),
+            y: f64::from(self.y),
+            angle: f64::from(self.angle),
+            speed: f64::from(self.speed),
+        }
     }
 }
 
