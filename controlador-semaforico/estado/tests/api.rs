@@ -431,26 +431,44 @@ fn given_clock_writes_when_reading_then_utc_local_and_frame_time_follow() {
         "{}",
         String::from_utf8_lossy(&raw)
     );
-    // +1 h pela fonte 1.
+    // +1 h pela fonte 1 (BEHAVIOR.md §3, r3#12412): o relógio principal não muda; 630 e 631; fontes 2–4 com −3600.
+    let last = c.get("/Events/LastEvent").json()["LastEvent"].as_u64().unwrap();
     c.put(
         "/Clock/State/Sources/1",
         json!({"Id": 1, "CurrentUTCEpoch": utc + 3600, "SourceOk": true}),
     );
     let state = c.get("/Clock/State").json();
-    assert_eq!(state["CurrentState"]["UTCEpoch"].as_u64().unwrap(), utc + 3600);
+    assert_eq!(state["CurrentState"]["UTCEpoch"].as_u64().unwrap(), utc);
+    assert_eq!(state["CurrentState"]["SourceOk"], true);
+    assert_eq!(state["Sources"][1]["DeviationFromMain"], -3600);
+    assert_eq!(c.get("/RealTime/1").json()["UTCTimestamp"].as_u64().unwrap(), utc);
+    let events = c.get("/Events/0/2").json();
+    assert_eq!(events[0]["Code"], 631);
+    assert_eq!(events[1]["Code"], 630);
+    assert_eq!(events[1]["Id"].as_u64().unwrap(), last + 1);
+    // A volta não registra nada e as fontes 2–4 mantêm o desvio (r3#13045).
+    c.put(
+        "/Clock/State/Sources/1",
+        json!({"Id": 1, "CurrentUTCEpoch": utc, "SourceOk": true}),
+    );
     assert_eq!(
-        c.get("/RealTime/1").json()["UTCTimestamp"].as_u64().unwrap(),
-        utc + 3600
+        c.get("/Events/LastEvent").json()["LastEvent"].as_u64().unwrap(),
+        last + 2
+    );
+    assert_eq!(c.get("/Clock/State").json()["Sources"][2]["DeviationFromMain"], -3600);
+    // `PUT /Clock/State` é só leitura: 501 (r4#11012).
+    let reply = c.put("/Clock/State", state);
+    assert!(
+        reply
+            .text()
+            .starts_with("{\"message\":\"Não implementado\",\"statusCode\":501}")
     );
     // Fuso novo.
     let mut config = c.get("/Clock/Config").json();
     config["TimezoneOffset"] = json!(-179);
     c.put("/Clock/Config", config);
     let state = c.get("/Clock/State").json();
-    assert_eq!(
-        state["CurrentState"]["LocalEpoch"].as_u64().unwrap(),
-        utc + 3600 - 179 * 60
-    );
+    assert_eq!(state["CurrentState"]["LocalEpoch"].as_u64().unwrap(), utc - 179 * 60);
 }
 
 #[test]

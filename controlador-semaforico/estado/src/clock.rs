@@ -58,17 +58,20 @@ fn civil_from_days(days: i64) -> (i64, u32, u32) {
 
 /// Estado do relógio que difere do padrão. Fica `None` até a primeira escrita: a maioria das instâncias nunca ajusta o
 /// relógio, e assim não paga nada por isso.
+///
+/// O relógio principal é o do host e nenhuma escrita o move (BEHAVIOR.md §3: nem `PUT /Clock/State/Sources/1` nem
+/// `PUT /Clock/State`). Uma escrita de fonte só mexe na contabilidade das fontes.
 #[derive(Debug, Clone, Default)]
 pub struct ClockState {
-    adjusted: Option<Box<Adjusted>>,
+    adjusted: Option<Box<[Source; SOURCES]>>,
 }
 
-#[derive(Debug, Clone)]
-struct Adjusted {
-    /// Somado ao relógio do host para dar o UTC da instância.
-    offset_ms: i64,
-    /// `LastUpdateUTCEpoch` e `SourceOk` por fonte.
-    sources: [(i64, bool); SOURCES],
+/// Contabilidade de uma fonte: `LastUpdateUTCEpoch`, `SourceOk` e `DeviationFromMain` (s).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Source {
+    last: i64,
+    ok: bool,
+    deviation: i64,
 }
 
 /// Valores iniciais das fontes, lidos da linha de base (`/Clock/State`).
@@ -100,12 +103,25 @@ impl SourceDefaults {
         }
         Self { sources, main_source }
     }
+
+    fn initial(&self) -> [Source; SOURCES] {
+        self.sources.map(|(last, ok)| Source { last, ok, deviation: 0 })
+    }
+}
+
+/// Resultado de `PUT /Clock/State/Sources/{id}`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceWrite {
+    /// A fonte não existe (só 1–4; r1 seq 2779 recusou o 0).
+    Refused,
+    /// Aceito; `moved` quando o valor enviado difere do relógio principal (o dispositivo registra 630 e 631).
+    Accepted { moved: bool },
 }
 
 impl ClockState {
-    /// UTC da instância em milissegundos, a partir do relógio do host.
+    /// UTC da instância em milissegundos: o relógio do host.
     pub fn utc_ms(&self, host_ms: i64) -> i64 {
-        host_ms + self.adjusted.as_ref().map_or(0, |a| a.offset_ms)
+        host_ms
     }
 
     /// UTC da instância em segundos (piso).
@@ -113,47 +129,53 @@ impl ClockState {
         self.utc_ms(host_ms).div_euclid(1000)
     }
 
-    /// `PUT /Clock/State/Sources/{id}`: acerta o relógio para `CurrentUTCEpoch` e guarda a fonte. `false` quando o id
-    /// não existe (só 1–4 existem; r1 seq 2779 recusou o 0).
-    pub fn set_source(&mut self, defaults: &SourceDefaults, id: i64, body: &Value, host_ms: i64) -> bool {
+    /// `PUT /Clock/State/Sources/{id}` (r3#12412/13045, r4#10768/11257): a fonte escrita fica com `LastUpdateUTCEpoch`
+    /// = o valor enviado e desvio 0; as outras recebem o desvio `−(enviado − principal)` acumulado e têm
+    /// `LastUpdateUTCEpoch` deslocado do mesmo tanto. O relógio principal não muda.
+    pub fn set_source(&mut self, defaults: &SourceDefaults, id: i64, body: &Value, host_ms: i64) -> SourceWrite {
         let Some(index) = usize::try_from(id)
             .ok()
             .filter(|i| (1..=SOURCES).contains(i))
             .map(|i| i - 1)
         else {
-            return false;
+            return SourceWrite::Refused;
         };
-        let adjusted = self.adjusted.get_or_insert_with(|| {
-            Box::new(Adjusted {
-                offset_ms: 0,
-                sources: defaults.sources,
-            })
-        });
+        let main = self.utc(host_ms);
+        let sources = self.adjusted.get_or_insert_with(|| Box::new(defaults.initial()));
+        let mut moved = false;
         if let Some(epoch) = body.get("CurrentUTCEpoch").and_then(Value::as_i64) {
-            // O segundo novo começa agora: a fração do host não conta.
-            adjusted.offset_ms = epoch * 1000 - host_ms;
-            adjusted.sources[index].0 = epoch;
+            let delta = epoch - main;
+            moved = delta != 0;
+            for (i, source) in sources.iter_mut().enumerate() {
+                if i == index {
+                    source.last = epoch;
+                    source.deviation = 0;
+                } else {
+                    source.last += delta;
+                    source.deviation -= delta;
+                }
+            }
         }
         if let Some(ok) = body.get("SourceOk").and_then(Value::as_bool) {
-            adjusted.sources[index].1 = ok;
+            sources[index].ok = ok;
         }
-        true
+        SourceWrite::Accepted { moved }
     }
 
     /// Corpo de `GET /Clock/State`.
     pub fn state(&self, defaults: &SourceDefaults, host_ms: i64, timezone_min: i64) -> Value {
         let utc = self.utc(host_ms);
-        let sources = self.adjusted.as_ref().map_or(defaults.sources, |a| a.sources);
+        let sources = self.adjusted.as_deref().copied().unwrap_or_else(|| defaults.initial());
         let list: Vec<Value> = sources
             .iter()
             .enumerate()
-            .map(|(i, (last, ok))| {
+            .map(|(i, source)| {
                 json!({
                     "Id": i + 1,
-                    "LastUpdateUTCEpoch": last,
-                    "DeviationFromMain": 0,
-                    "CurrentUTCEpoch": utc,
-                    "SourceOk": ok,
+                    "LastUpdateUTCEpoch": source.last,
+                    "DeviationFromMain": source.deviation,
+                    "CurrentUTCEpoch": utc + source.deviation,
+                    "SourceOk": source.ok,
                 })
             })
             .collect();
@@ -163,7 +185,7 @@ impl ClockState {
                 "UTCEpoch": utc,
                 "LocalEpoch": utc + timezone_min * 60,
                 "ClockSourceId": defaults.main_source,
-                "SourceOk": sources[main].1,
+                "SourceOk": sources[main].ok,
             },
             "Sources": list,
         })
@@ -219,21 +241,36 @@ mod tests {
     }
 
     #[test]
-    fn given_source_put_when_setting_then_clock_moves_and_id_zero_is_refused() {
+    fn given_source_put_when_setting_then_only_source_bookkeeping_changes_and_id_zero_is_refused() {
+        // BEHAVIOR.md §3 (r3#12412, r3#13045): +1 h na fonte 1, depois de volta; o relógio principal não muda.
         let defaults = SourceDefaults::from_state(None);
         let mut clock = ClockState::default();
         let host = 1_000_000_500;
-        assert!(!clock.set_source(&defaults, 0, &json!({"CurrentUTCEpoch": 5}), host));
-        assert!(clock.set_source(
-            &defaults,
-            1,
-            &json!({"Id": 1, "CurrentUTCEpoch": 2_000_000, "SourceOk": true}),
-            host
-        ));
-        assert_eq!(clock.utc(host), 2_000_000);
-        assert_eq!(clock.utc(host + 1500), 2_000_001);
+        let main = host / 1000;
+        assert_eq!(
+            clock.set_source(&defaults, 0, &json!({"CurrentUTCEpoch": 5}), host),
+            SourceWrite::Refused
+        );
+        let ahead = json!({"Id": 1, "CurrentUTCEpoch": main + 3600, "SourceOk": true});
+        assert_eq!(
+            clock.set_source(&defaults, 1, &ahead, host),
+            SourceWrite::Accepted { moved: true }
+        );
+        assert_eq!(clock.utc(host), main);
         let state = clock.state(&defaults, host, 0);
-        assert_eq!(state["Sources"][0]["SourceOk"], true);
-        assert_eq!(state["Sources"][0]["LastUpdateUTCEpoch"], 2_000_000);
+        assert_eq!(state["CurrentState"]["SourceOk"], true);
+        assert_eq!(state["Sources"][0]["LastUpdateUTCEpoch"], main + 3600);
+        assert_eq!(state["Sources"][0]["DeviationFromMain"], 0);
+        assert_eq!(state["Sources"][1]["DeviationFromMain"], -3600);
+        assert_eq!(state["Sources"][1]["CurrentUTCEpoch"], main - 3600);
+        assert_eq!(state["Sources"][2]["LastUpdateUTCEpoch"], 978_307_200 + 3600);
+        let back = json!({"Id": 1, "CurrentUTCEpoch": main, "SourceOk": true});
+        assert_eq!(
+            clock.set_source(&defaults, 1, &back, host),
+            SourceWrite::Accepted { moved: false }
+        );
+        let state = clock.state(&defaults, host, 0);
+        assert_eq!(state["Sources"][0]["LastUpdateUTCEpoch"], main);
+        assert_eq!(state["Sources"][1]["DeviationFromMain"], -3600);
     }
 }

@@ -24,6 +24,8 @@ const PER_BURST: u64 = (LOST.len() + RECOVERED.len()) as u64;
 pub const BOOT: u16 = 100;
 pub const POWER_LOSS: u16 = 102;
 pub const PLAN_ERROR: u16 = 201;
+pub const CLOCK_CHANGE_REQUESTED: u16 = 630;
+pub const CLOCK_CHANGED: u16 = 631;
 pub const NETWORK_UP: u16 = 611;
 pub const NETWORK_RECONFIGURED: u16 = 613;
 pub const CLOCK_SOURCE: u16 = 632;
@@ -40,6 +42,8 @@ pub fn message(code: u16) -> &'static str {
         BOOT => "Controlador inicializado.",
         POWER_LOSS => "Controlador desligado por falta de energia.",
         PLAN_ERROR => "Erro ao executar plano: tabela de conflito vazia",
+        CLOCK_CHANGE_REQUESTED => "Alteracao da data/hora solicitada.",
+        CLOCK_CHANGED => "Nova data/hora registrada.",
         NETWORK_UP => "Conexao de rede restabelecida.",
         612 => "Conexao de rede perdida. Erro: -2",
         NETWORK_RECONFIGURED => "Conexao de rede reconfigurada.",

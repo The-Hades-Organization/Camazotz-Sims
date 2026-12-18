@@ -19,7 +19,10 @@ the device model string; the documents come from `baseline.json`.
 - `src/events.rs`: the 1000-entry event ring. Detector health bursts are computed from time, not stored.
 - `src/clock.rs`: per-instance clock (host clock plus an offset) and local time.
 - `src/dynamic.rs`: detector, module and raw-sample reads, computed on demand.
-- `src/engine.rs`: the signal engine seam. `SafeModeEngine` is the measured safe-mode behaviour.
+- `src/engine/`: the signal engine. `MeasuredEngine` runs the measured behaviour (safe mode, startup, stage intervals,
+  coordination with correction, schedule, forced and emergency plans, manual hold). Nothing runs between requests: each
+  request advances the instance's engine state from its last event to now. `plan.rs` reads traffic plans and the
+  periodic schedule from the store.
 - `src/hooks.rs`: the Camazotz hooks that feed every frame to the model.
 - `tools/make_baseline.py`: regenerates `baseline.json` from the first reads of each resource and the device storage.
 

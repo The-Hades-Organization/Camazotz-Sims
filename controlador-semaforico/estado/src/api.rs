@@ -2,6 +2,7 @@
 
 use serde_json::{Map, Value, json};
 
+use crate::clock::SourceWrite;
 use crate::device::{Cx, DeviceError};
 use crate::dynamic;
 use crate::engine::VIRTUAL_CONTROLLERS;
@@ -42,6 +43,10 @@ const VC_MISMATCH: DeviceError = DeviceError {
 const SAME_SLOT: DeviceError = DeviceError {
     code: 805,
     message: "Já existe outro evento com o mesmo dia/horário",
+};
+const CRITICAL_NEEDS_SAFE: DeviceError = DeviceError {
+    code: 650,
+    message: "Configurações críticas necessitam do modo seguro habilitado",
 };
 const USER_EXISTS: DeviceError = DeviceError {
     code: 832,
@@ -102,6 +107,9 @@ pub fn dispatch(cx: &mut Cx<'_>, req: &Request<'_>) -> Response {
         return Response::NotImplemented;
     };
     let segments: Vec<&str> = url.trim_start_matches('/').split('/').collect();
+    // O motor avança até agora antes de qualquer leitura ou escrita: eventos e escritas veem o estado de agora.
+    let shared = cx.shared;
+    shared.engine.advance(cx);
     let result = match req.method {
         b"000" => get(cx, &segments),
         b"001" => with_body(req.body, |body| post(cx, &segments, body)),
@@ -324,11 +332,12 @@ fn get(cx: &mut Cx<'_>, s: &[&str]) -> Answer {
             let stored = stored_value(cx, &format!("/VirtualControllers/{vc}/PlanForcing"));
             Ok(body(&engine.plan_forcing(cx, vc, &stored)))
         }
-        [
-            "VirtualControllers",
-            vc,
-            part @ ("Config" | "Strategy" | "EmergencyPlan"),
-        ] => {
+        ["VirtualControllers", vc, "EmergencyPlan"] => {
+            let vc = vc_of(vc)?;
+            let stored = stored_value(cx, &format!("/VirtualControllers/{vc}/EmergencyPlan"));
+            Ok(body(&engine.emergency_plan(cx, vc, &stored)))
+        }
+        ["VirtualControllers", vc, part @ ("Config" | "Strategy")] => {
             let vc = vc_of(vc)?;
             stored(cx, &format!("/VirtualControllers/{vc}/{part}"))
         }
@@ -422,9 +431,10 @@ fn virtual_controller(cx: &mut Cx<'_>, vc: usize) -> Value {
         stored_value(cx, &format!("/VirtualControllers/{vc}/Strategy")),
     );
     out.insert("PlanForcing".to_owned(), forcing);
+    let emergency = stored_value(cx, &format!("/VirtualControllers/{vc}/EmergencyPlan"));
     out.insert(
         "EmergencyPlan".to_owned(),
-        stored_value(cx, &format!("/VirtualControllers/{vc}/EmergencyPlan")),
+        shared.engine.emergency_plan(cx, vc, &emergency),
     );
     Value::Object(out)
 }
@@ -479,6 +489,12 @@ fn replace(cx: &mut Cx<'_>, path: &str, template: Option<&str>, body: &Value, us
 fn put(cx: &mut Cx<'_>, s: &[&str], body: &Value) -> Answer {
     let shared = cx.shared;
     let engine = &shared.engine;
+    if let ["CriticalConfig", ..] = s
+        && !engine.in_safe_mode(cx)
+    {
+        // r4#1933–1960: todo o prefixo /CriticalConfig/ recusa com o motor rodando, antes de olhar o corpo.
+        return Err(CRITICAL_NEEDS_SAFE.into());
+    }
     match s {
         // r1 seq 1212–1230: recusados sempre, até com o corpo inalterado.
         ["ControllerHealth", "RetainFault"] | ["CriticalConfig", "DetectorImportanceConfig"] => Err(CANNOT_EDIT.into()),
@@ -538,10 +554,16 @@ fn put(cx: &mut Cx<'_>, s: &[&str], body: &Value) -> Answer {
         }
         ["Clock", "State", "Sources", id] => {
             let id = id.parse::<i64>().unwrap_or(0);
-            if cx.inst.clock.set_source(&shared.clock_defaults, id, body, cx.host_ms) {
-                Ok(Response::Success)
-            } else {
-                Err(CANNOT_EDIT.into())
+            match cx.inst.clock.set_source(&shared.clock_defaults, id, body, cx.host_ms) {
+                SourceWrite::Refused => Err(CANNOT_EDIT.into()),
+                SourceWrite::Accepted { moved } => {
+                    if moved {
+                        // r3 Ids 457–458, r4 Ids 458–459: 630 e 631 no mesmo segundo; a volta não registra nada.
+                        cx.log(events::CLOCK_CHANGE_REQUESTED);
+                        cx.log(events::CLOCK_CHANGED);
+                    }
+                    Ok(Response::Success)
+                }
             }
         }
         ["RealTimeControls"] => {
@@ -554,10 +576,12 @@ fn put(cx: &mut Cx<'_>, s: &[&str], body: &Value) -> Answer {
             part @ ("Config" | "Strategy" | "PlanForcing" | "EmergencyPlan"),
         ] => {
             let vc = vc_of(vc)?;
-            let written = replace(cx, &format!("/VirtualControllers/{vc}/{part}"), None, body, false);
+            let path = format!("/VirtualControllers/{vc}/{part}");
+            let before = stored_value(cx, &path);
+            let written = replace(cx, &path, None, body, false);
             match *part {
                 "PlanForcing" => engine.on_plan_forcing(cx, vc, &written),
-                "Strategy" => engine.on_strategy(cx, vc, &written),
+                "Strategy" => engine.on_strategy(cx, vc, &before, &written),
                 "EmergencyPlan" => engine.on_emergency_plan(cx, vc, &written),
                 _ => {}
             }

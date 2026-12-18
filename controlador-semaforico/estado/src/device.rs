@@ -8,7 +8,7 @@ use serde_json::Value;
 use crate::api;
 use crate::clock::{Civil, ClockState, SourceDefaults};
 use crate::dynamic::mix;
-use crate::engine::{Engine, EngineState, SafeModeEngine};
+use crate::engine::{Engine, EngineState, MeasuredEngine};
 use crate::events::{self, EventLog};
 use crate::frame::{self, BodyFraming, Parse};
 use crate::store::{Baseline, Doc, Overlay};
@@ -165,7 +165,7 @@ pub struct Device {
 impl Device {
     /// `count` instâncias (a partir de 1), com as identidades dadas (as que faltarem usam a última, ou nenhuma).
     pub fn new(base: Baseline, identities: Vec<InstanceIdentity>, count: usize, boot_ms: i64) -> Self {
-        Self::with_engine(base, identities, count, boot_ms, Arc::new(SafeModeEngine))
+        Self::with_engine(base, identities, count, boot_ms, Arc::new(MeasuredEngine))
     }
 
     pub fn with_engine(
