@@ -11,6 +11,8 @@ mod hooks {
     pub mod event_stream;
     pub mod rtsp;
     pub mod onvif;
+    pub mod pmv;
+    pub mod props;
     pub mod ptz;
     pub mod scene;
     pub mod snapshot;

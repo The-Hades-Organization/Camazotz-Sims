@@ -28,8 +28,10 @@ use openh264::OpenH264API;
 use openh264::encoder::{BitRate, Encoder, EncoderConfig, FrameRate, FrameType, IntraFramePeriod, RateControlMode};
 use openh264::formats::YUVSlices;
 
+use crate::hooks::pmv;
+use crate::hooks::props::{Look, Solid};
 use crate::hooks::ptz::Ptz;
-use crate::hooks::scene::{Class, Part, PlateView, Scene, SceneSettings, Vehicle, hash, unit};
+use crate::hooks::scene::{Class, Crossing, Light, Part, Plane, PlateView, Scene, SceneSettings, Vehicle, hash, unit};
 
 /// Marcador de quadro intercalado (RFC 2326, 10.12).
 const INTERLEAVED: u8 = b'$';
@@ -152,12 +154,18 @@ pub fn parameter_sets() -> &'static (Vec<u8>, Vec<u8>) {
     })
 }
 
-/// Quadro I420 (Y, depois U e V em meia resolução).
+/// Quadro I420 (Y, depois U e V em meia resolução). `depth` é a profundidade do que está pintado em cada amostra, na
+/// mesma ordem (luminância, depois crominância em meia resolução); vazia num quadro que ainda não passou pelo teste de
+/// profundidade.
 #[derive(Clone)]
 pub struct Frame {
     pub width: usize,
     pub height: usize,
     pub yuv: Vec<u8>,
+    depth: Vec<f32>,
+    /// Trecho de cada linha (luminância, depois crominância) cuja profundidade o último quadro mudou: só ele volta à
+    /// do fundo no quadro seguinte. Linha intocada: `(usize::MAX, 0)`.
+    dirty: Vec<(usize, usize)>,
 }
 
 /// Cor em Y, U, V (BT.601, faixa limitada: o que o decodificador assume sem VUI).
@@ -183,7 +191,13 @@ impl Frame {
     fn blank(width: usize, height: usize) -> Self {
         let mut yuv = vec![128u8; width * height * 3 / 2];
         yuv[..width * height].fill(16);
-        Self { width, height, yuv }
+        Self {
+            width,
+            height,
+            yuv,
+            depth: Vec::new(),
+            dirty: Vec::new(),
+        }
     }
 
     /// Converte RGB (um pixel por posição) em I420, com a crominância pela média de cada bloco 2x2. Mesma conta de
@@ -214,22 +228,6 @@ impl Frame {
         frame
     }
 
-    /// Pinta um quadrilátero convexo (pixels cujo centro cai dentro) nos três planos.
-    fn fill(&mut self, quad: &[(f64, f64)], rgb: [u8; 3]) {
-        let color = yuv(rgb);
-        let (width, height) = (self.width, self.height);
-        let luma = width * height;
-        fill_plane(&mut self.yuv[..luma], width, height, quad, 1.0, color[0]);
-        let (chroma_width, chroma_height) = (width / 2, height / 2);
-        let (u_plane, v_plane) = self.yuv[luma..].split_at_mut(luma / 4);
-        fill_plane(u_plane, chroma_width, chroma_height, quad, 0.5, color[1]);
-        fill_plane(v_plane, chroma_width, chroma_height, quad, 0.5, color[2]);
-    }
-
-    fn fill_rect(&mut self, x0: f64, y0: f64, x1: f64, y1: f64, rgb: [u8; 3]) {
-        self.fill(&[(x0, y0), (x1, y0), (x1, y1), (x0, y1)], rgb);
-    }
-
     /// Pinta só a luminância de um retângulo (texto do relógio: branco ou preto, sem mexer na cor).
     fn fill_luma(&mut self, x0: usize, y0: usize, x1: usize, y1: usize, value: u8) {
         for y in y0.min(self.height)..y1.min(self.height) {
@@ -239,10 +237,9 @@ impl Frame {
     }
 }
 
-/// Linhas de varredura de um polígono convexo, com as coordenadas escaladas por `scale` (0,5 na crominância).
-fn fill_plane(plane: &mut [u8], width: usize, height: usize, quad: &[(f64, f64)], scale: f64, value: u8) {
-    let points: Vec<(f64, f64)> = quad.iter().map(|(x, y)| (x * scale, y * scale)).collect();
-    let (min_y, max_y) = points
+/// Pixels (coluna, linha) cujo centro cai dentro do polígono convexo, linha a linha.
+fn scan(quad: &[(f64, f64)], width: usize, height: usize, mut visit: impl FnMut(usize, usize)) {
+    let (min_y, max_y) = quad
         .iter()
         .fold((f64::MAX, f64::MIN), |(lo, hi), (_, y)| (lo.min(*y), hi.max(*y)));
     let first = (min_y - 0.5).ceil().max(0.0) as usize;
@@ -253,8 +250,8 @@ fn fill_plane(plane: &mut [u8], width: usize, height: usize, quad: &[(f64, f64)]
     for row in first..=last as usize {
         let center = row as f64 + 0.5;
         let (mut left, mut right) = (f64::MAX, f64::MIN);
-        for index in 0..points.len() {
-            let (a, b) = (points[index], points[(index + 1) % points.len()]);
+        for index in 0..quad.len() {
+            let (a, b) = (quad[index], quad[(index + 1) % quad.len()]);
             if (a.1 <= center) != (b.1 <= center) {
                 let x = a.0 + (center - a.1) * (b.0 - a.0) / (b.1 - a.1);
                 (left, right) = (left.min(x), right.max(x));
@@ -268,7 +265,113 @@ fn fill_plane(plane: &mut [u8], width: usize, height: usize, quad: &[(f64, f64)]
         if to < 0.0 || from as f64 > to {
             continue;
         }
-        plane[row * width + from..=row * width + to as usize].fill(value);
+        for column in from..=to as usize {
+            visit(column, row);
+        }
+    }
+}
+
+/// Linha sem profundidade mudada desde o fundo.
+const CLEAN: (usize, usize) = (usize::MAX, 0);
+
+/// Elevação de um detalhe sobre a face em que está (vidro, lanterna, placa, janela, LED): ganha da própria face no
+/// teste de profundidade sem passar na frente de mais nada.
+const LIFT: f64 = 1e-3;
+
+/// O quadro com teste de profundidade: cada amostra guarda a distância do que já foi pintado nela, e uma face só pinta
+/// onde fica mais perto. A ordem de pintura não importa (fora o detalhe, que vem depois da face). A luminância e a
+/// crominância têm cada uma o seu teste: a crominância é amostrada no centro do bloco 2x2, como no quadro sem
+/// profundidade, para a cor de um pixel de borda não tingir o bloco inteiro.
+struct Canvas<'a> {
+    scene: &'a Scene,
+    out: &'a mut Frame,
+}
+
+impl<'a> Canvas<'a> {
+    /// Começa do que `out` já tem: a profundidade do fundo (objetos fixos), ou nada pintado se o quadro não tem.
+    fn new(scene: &'a Scene, out: &'a mut Frame) -> Self {
+        let samples = out.width * out.height + (out.width / 2) * (out.height / 2);
+        if out.depth.len() != samples {
+            out.depth = vec![f32::INFINITY; samples];
+        }
+        let rows = out.height + out.height / 2;
+        if out.dirty.len() != rows {
+            out.dirty = vec![CLEAN; rows];
+        }
+        Self { scene, out }
+    }
+
+    /// Grava a amostra `at` se o ponto do plano em (`x`, `y`) fica mais perto que o que já está nela; (`row`,
+    /// `column`) é a posição dela em `Frame::dirty`.
+    fn closer(
+        &mut self,
+        at: usize,
+        (row, column): (usize, usize),
+        plane: Plane,
+        (x, y): (f64, f64),
+        lift: f64,
+    ) -> bool {
+        // f32 basta: a 1 km a resolução é de 0,06 mm, bem abaixo de `LIFT`.
+        let d = (self.scene.depth_at(plane, x, y) - lift) as f32;
+        if d >= self.out.depth[at] {
+            return false;
+        }
+        self.out.depth[at] = d;
+        let span = &mut self.out.dirty[row];
+        *span = (span.0.min(column), span.1.max(column));
+        true
+    }
+
+    fn luma(&mut self, column: usize, row: usize, plane: Plane, lift: f64, y: u8) {
+        let at = row * self.out.width + column;
+        if self.closer(at, (row, column), plane, (column as f64 + 0.5, row as f64 + 0.5), lift) {
+            self.out.yuv[at] = y;
+        }
+    }
+
+    /// Amostra de crominância (`cx`, `cy`), no centro do bloco 2x2 da luminância.
+    fn chroma(&mut self, cx: usize, cy: usize, plane: Plane, lift: f64, [_, u, v]: [u8; 3]) {
+        let luma = self.out.width * self.out.height;
+        let at = cy * (self.out.width / 2) + cx;
+        let (x, y) = (2.0 * cx as f64 + 1.0, 2.0 * cy as f64 + 1.0);
+        if self.closer(luma + at, (self.out.height + cy, cx), plane, (x, y), lift) {
+            self.out.yuv[luma + at] = u;
+            self.out.yuv[luma + luma / 4 + at] = v;
+        }
+    }
+
+    /// Pinta o pixel (`column`, `row`); a crominância do bloco sai do pixel de baixo à direita, o mais perto do centro.
+    fn pixel(&mut self, column: usize, row: usize, plane: Plane, lift: f64, rgb: [u8; 3]) {
+        let (width, height) = (self.out.width, self.out.height);
+        if column >= width || row >= height {
+            return;
+        }
+        let color = yuv(rgb);
+        self.luma(column, row, plane, lift, color[0]);
+        if column % 2 == 1 && row % 2 == 1 {
+            self.chroma(column / 2, row / 2, plane, lift, color);
+        }
+    }
+
+    fn face(&mut self, quad: &[(f64, f64)], plane: Plane, lift: f64, rgb: [u8; 3]) {
+        let (width, height) = (self.out.width, self.out.height);
+        let color = yuv(rgb);
+        scan(quad, width, height, |column, row| {
+            self.luma(column, row, plane, lift, color[0])
+        });
+        let mut half = [(0.0, 0.0); 8];
+        for (slot, (x, y)) in half.iter_mut().zip(quad) {
+            *slot = (x / 2.0, y / 2.0);
+        }
+        let half = &half[..quad.len().min(half.len())];
+        scan(half, width / 2, height / 2, |cx, cy| {
+            self.chroma(cx, cy, plane, lift, color)
+        });
+    }
+
+    /// Retângulo do canto de cima à esquerda (`x0`, `y0`) ao de baixo à direita (`x1`, `y1`).
+    fn rect(&mut self, (x0, y0): (f64, f64), (x1, y1): (f64, f64), plane: Plane, lift: f64, rgb: [u8; 3]) {
+        self.face(&[(x0, y0), (x1, y0), (x1, y1), (x0, y1)], plane, lift, rgb);
     }
 }
 
@@ -284,6 +387,7 @@ pub fn background(scene: &Scene) -> Frame {
     let white = [228.0, 228.0, 228.0];
     let yellow = [222.0, 180.0, 40.0];
     let trees = [52.0, 74.0, 50.0];
+    let sidewalk = [168.0, 164.0, 156.0];
     // Copas e ruído presos à cena, não ao pixel do quadro: contados a partir do centro e do horizonte e na escala do
     // foco, então num PTZ (`ptz.rs`) ou num recorte (`Scene::window`) a textura anda e cresce junto com a via. Na
     // origem, a faixa das copas e a largura de cada copa ficam como antes (2,5% e 3 pixels de 360).
@@ -292,6 +396,7 @@ pub fn background(scene: &Scene) -> Frame {
     let anchor_x = scene.center_x.floor() as i64;
     let anchor_y = scene.horizon.floor() as i64;
     let (asphalt_left, asphalt_right) = (scene.asphalt_left(), scene.asphalt_right());
+    let band = scene.cross_band();
     for y in 0..height {
         let row_center = y as f64 + 0.5;
         let cell_y = (y as i64 - anchor_y) as u64;
@@ -313,20 +418,33 @@ pub fn background(scene: &Scene) -> Frame {
             }
             continue;
         }
-        // Distância, tamanho do pixel e neblina dependem só da linha.
+        // Distância, tamanho do pixel, neblina e a transversal dependem só da linha.
         let d = scene.focal * scene.camera_height() / (row_center - scene.horizon);
         let pixel_m = d / scene.focal;
         let fog = 1.0 - (-d / 450.0).exp();
+        let cross = band.filter(|(near, far)| d >= *near && d <= *far);
+        let on_divider = cross.is_some_and(|(near, far)| {
+            let row_m = d * d / (scene.focal * scene.camera_height());
+            (d - (near + far) / 2.0).abs() < 0.12 + row_m / 2.0
+        });
         for (x, pixel) in row.iter_mut().enumerate() {
             let noise = (unit(hash(&[(x as i64 - anchor_x) as u64, cell_y, 77])) - 0.5) * 10.0;
             let u = (x as f64 + 0.5 - scene.center_x) * pixel_m;
-            let base = if u >= asphalt_left && u <= asphalt_right {
+            let on_main = u >= asphalt_left && u <= asphalt_right;
+            let base = if cross.is_some() {
+                // A transversal: asfalto de ponta a ponta, com a divisa amarela fora do cruzamento.
+                let color = if on_divider && !on_main { yellow } else { asphalt };
+                color.map(|c| c + noise * 0.6)
+            } else if on_main {
                 let surface = if u < scene.lanes_left || u > scene.lanes_right {
                     shoulder
                 } else {
                     asphalt
                 };
-                paint(scene, u, d, pixel_m, surface, white, yellow).map(|c| c + noise * 0.6)
+                let painted = paint(scene, u, d, pixel_m, surface, white, yellow);
+                crossing_paint(scene, u, d, painted, white).map(|c| c + noise * 0.6)
+            } else if band.is_some() && u >= asphalt_left - SIDEWALK_M && u <= asphalt_right + SIDEWALK_M {
+                sidewalk.map(|c| c + noise * 0.8)
             } else {
                 grass.map(|c| c + noise * 1.5)
             };
@@ -334,7 +452,41 @@ pub fn background(scene: &Scene) -> Frame {
             *pixel = blend(base, haze, fog);
         }
     }
-    Frame::from_rgb(width, height, &rgb)
+    let mut frame = Frame::from_rgb(width, height, &rgb);
+    let mut canvas = Canvas::new(scene, &mut frame);
+    for prop in scene.props() {
+        for solid in &prop.solids {
+            draw_solid(&mut canvas, solid);
+        }
+    }
+    frame
+}
+
+/// Largura da calçada de cada lado da via, quando há transversal (cena urbana), em metros.
+const SIDEWALK_M: f64 = 3.5;
+
+/// Faixa de pedestres e linha de retenção da via principal antes e depois da transversal.
+fn crossing_paint(scene: &Scene, u: f64, d: f64, color: [f64; 3], white: [f64; 3]) -> [f64; 3] {
+    let Some((near, far)) = scene.cross_band() else {
+        return color;
+    };
+    let on_lanes = u >= scene.lanes_left && u <= scene.lanes_right;
+    if !on_lanes {
+        return color;
+    }
+    // Zebrado de 0,5 m a cada 1 m, de 3 m de largura, a 1 m da transversal.
+    let zebra = (d >= near - 4.0 && d <= near - 1.0) || (d >= far + 1.0 && d <= far + 4.0);
+    if zebra && (u - scene.lanes_left).rem_euclid(1.0) < 0.5 {
+        return white;
+    }
+    // Retenção: quem se afasta para antes da transversal (do lado de cá); quem vem, do lado de lá.
+    let outbound = scene.median.is_none_or(|median| u >= median);
+    let stop = if outbound {
+        d >= near - 5.0 && d <= near - 4.6
+    } else {
+        d >= far + 4.6 && d <= far + 5.0
+    };
+    if stop { white } else { color }
 }
 
 /// Mistura as faixas pintadas no asfalto, pela fração do pixel (em metros) que cada linha cobre.
@@ -368,14 +520,37 @@ fn paint(
     color
 }
 
-/// Pinta os veículos do instante `t` sobre o fundo, do mais longe para o mais perto, e o relógio no canto.
+/// Pinta os objetos fixos e os veículos do instante `t` sobre o fundo, com teste de profundidade, e o relógio no
+/// canto.
 pub fn render(scene: &Scene, background: &Frame, t: f64, out: &mut Frame) {
     out.yuv.clone_from(&background.yuv);
-    for vehicle in scene.vehicles_at(t) {
-        draw_vehicle(scene, &vehicle, out);
-    }
+    restore_depth(background, out);
+    paint_scene(scene, t, out);
     if VideoSettings::get().osd {
         draw_clock(out, t);
+    }
+}
+
+/// Volta a profundidade de `out` à do fundo: inteira na primeira vez, depois só os trechos que o quadro anterior mudou.
+fn restore_depth(background: &Frame, out: &mut Frame) {
+    if out.depth.len() != background.depth.len() || out.dirty.len() != background.dirty.len() {
+        out.depth.clone_from(&background.depth);
+        out.dirty = vec![CLEAN; background.dirty.len()];
+        return;
+    }
+    let (width, height) = (out.width, out.height);
+    for (row, span) in out.dirty.iter_mut().enumerate() {
+        if span.0 > span.1 {
+            continue;
+        }
+        let start = if row < height {
+            row * width
+        } else {
+            width * height + (row - height) * (width / 2)
+        };
+        let range = start + span.0..start + span.1 + 1;
+        out.depth[range.clone()].copy_from_slice(&background.depth[range]);
+        *span = CLEAN;
     }
 }
 
@@ -383,9 +558,7 @@ pub fn render(scene: &Scene, background: &Frame, t: f64, out: &mut Frame) {
 /// ser a janela de uma cena em resolução maior (`Scene::window`).
 pub fn render_still(scene: &Scene, t: f64) -> Frame {
     let mut out = background(scene);
-    for vehicle in scene.vehicles_at(t) {
-        draw_vehicle(scene, &vehicle, &mut out);
-    }
+    paint_scene(scene, t, &mut out);
     out
 }
 
@@ -398,33 +571,195 @@ pub fn render_view(scene: &Scene, t: f64) -> Frame {
     out
 }
 
+/// O que muda com `t` sobre o fundo (que já traz os objetos fixos e a profundidade deles): LEDs dos PMVs, lâmpadas
+/// dos semáforos e os veículos.
+fn paint_scene(scene: &Scene, t: f64, out: &mut Frame) {
+    let mut canvas = Canvas::new(scene, out);
+    for prop in scene.props() {
+        for solid in &prop.solids {
+            draw_live(&mut canvas, solid, t);
+        }
+    }
+    for vehicle in scene.vehicles_at(t) {
+        paint_vehicle(&mut canvas, &vehicle);
+    }
+}
+
+#[cfg(test)]
 fn draw_vehicle(scene: &Scene, vehicle: &Vehicle, out: &mut Frame) {
-    for face in scene.faces(vehicle) {
+    paint_vehicle(&mut Canvas::new(scene, out), vehicle);
+}
+
+fn paint_vehicle(canvas: &mut Canvas<'_>, vehicle: &Vehicle) {
+    for face in canvas.scene.faces(vehicle) {
         let color = if face.shade == 0.0 {
             [38, 38, 40]
         } else {
             shade(vehicle.color, face.shade)
         };
-        out.fill(&face.quad, color);
+        canvas.face(&face.quad, face.plane, 0.0, color);
         if let Some(part) = face.part {
-            draw_details(vehicle, part, &face.quad, out);
+            draw_details(vehicle, part, &face.quad, face.plane, canvas);
         }
     }
-    if let Some(plate) = scene.plate(vehicle) {
-        draw_plate(&plate, out);
+    if let Some(plate) = canvas.scene.plate(vehicle) {
+        draw_plate(&plate, Plane::Depth(vehicle.near), canvas);
+    }
+}
+
+/// A parte fixa de um sólido da cena, pintada uma vez no fundo: as faces com a cor sombreada e as janelas.
+fn draw_solid(canvas: &mut Canvas<'_>, solid: &Solid) {
+    let scene = canvas.scene;
+    for face in scene.solid_faces(solid) {
+        let color = match solid.look {
+            Look::Lamp => solid.color,
+            _ => shade(solid.color, face.shade),
+        };
+        canvas.face(&face.quad, face.plane, 0.0, color);
+    }
+    if let Look::Facade = solid.look {
+        draw_windows(canvas, solid);
+    }
+}
+
+/// A parte de um sólido que muda a cada quadro: os LEDs do PMV e as lâmpadas do semáforo.
+fn draw_live(canvas: &mut Canvas<'_>, solid: &Solid, t: f64) {
+    let scene = canvas.scene;
+    let front = solid.near >= scene.clip_distance();
+    match &solid.look {
+        Look::PmvBoard(id) if front => draw_board(canvas, solid, pmv::board(id).as_deref()),
+        Look::SignalHead if front => {
+            let light = scene.lights_at(t).map_or(Light::Green, |(main, _)| main);
+            draw_signal(canvas, solid, light);
+        }
+        _ => {}
+    }
+}
+
+/// Janelas da fachada: térreo com vitrine e um andar a cada 3 m, na face da frente e na lateral virada para a via.
+fn draw_windows(canvas: &mut Canvas<'_>, solid: &Solid) {
+    let scene = canvas.scene;
+    let key = |n: u64| unit(hash(&[solid.near.to_bits(), solid.left.to_bits(), 70, n]));
+    let glass = |n: u64| {
+        let tone = 0.75 + 0.5 * key(n);
+        [52.0 * tone, 64.0 * tone, 80.0 * tone].map(|c: f64| c.min(255.0) as u8)
+    };
+    let mut floors = vec![(0.4, 2.6)];
+    let mut z = 3.0;
+    while z + 2.2 <= solid.top {
+        floors.push((z + 0.8, z + 2.2));
+        z += 3.0;
+    }
+    if solid.near >= scene.clip_distance() {
+        let plane = Plane::Depth(solid.near);
+        let mut u = solid.left + 0.8;
+        let mut n = 0u64;
+        while u + 1.2 <= solid.right - 0.6 {
+            for (floor, (z0, z1)) in floors.iter().enumerate() {
+                let (x0, y0) = scene.project(u, solid.near, *z1);
+                let (x1, y1) = scene.project(u + 1.2, solid.near, *z0);
+                canvas.rect((x0, y0), (x1, y1), plane, LIFT, glass(n * 64 + floor as u64));
+            }
+            u += 2.4;
+            n += 1;
+        }
+    }
+    let side = if solid.left > 0.0 {
+        Some(solid.left)
+    } else if solid.right < 0.0 {
+        Some(solid.right)
+    } else {
+        None
+    };
+    if let Some(at) = side {
+        let plane = Plane::Lateral(at);
+        let mut d = solid.near.max(scene.clip_distance()) + 0.8;
+        let mut n = 1000u64;
+        while d + 1.6 <= solid.far - 0.6 {
+            for (floor, (z0, z1)) in floors.iter().enumerate() {
+                let quad = [
+                    scene.project(at, d, *z0),
+                    scene.project(at, d + 1.6, *z0),
+                    scene.project(at, d + 1.6, *z1),
+                    scene.project(at, d, *z1),
+                ];
+                canvas.face(&quad, plane, LIFT, glass(n * 64 + floor as u64));
+            }
+            d += 3.0;
+            n += 1;
+        }
+    }
+}
+
+/// O painel do PMV: a matriz de LEDs do simulador de PMVs reduzida aos pixels que o painel ocupa no quadro, cada
+/// pixel com o brilho médio dos LEDs que cobre. Sem conteúdo (sem `CAMERA_SCENE_PMV_URL` ou antes da primeira
+/// leitura), fica a face escura.
+fn draw_board(canvas: &mut Canvas<'_>, solid: &Solid, board: Option<&pmv::Board>) {
+    let Some(board) = board else { return };
+    let scene = canvas.scene;
+    let (margin_u, margin_z) = ((solid.right - solid.left) * 0.04, (solid.top - solid.bottom) * 0.06);
+    let (x0, y0) = scene.project(solid.left + margin_u, solid.near, solid.top - margin_z);
+    let (x1, y1) = scene.project(solid.right - margin_u, solid.near, solid.bottom + margin_z);
+    if x1 - x0 < 1.0 || y1 - y0 < 1.0 {
+        return;
+    }
+    let dark = [16.0, 16.0, 16.0];
+    let lit = board.lit.map(f64::from);
+    let plane = Plane::Depth(solid.near);
+    let (first_x, last_x) = (x0.floor().max(0.0) as usize, x1.ceil().max(0.0) as usize);
+    let (first_y, last_y) = (y0.floor().max(0.0) as usize, y1.ceil().max(0.0) as usize);
+    for row in first_y..last_y {
+        for column in first_x..last_x {
+            let (px0, px1) = (column as f64, column as f64 + 1.0);
+            let (py0, py1) = (row as f64, row as f64 + 1.0);
+            let (fx0, fx1) = (((px0.max(x0)) - x0) / (x1 - x0), ((px1.min(x1)) - x0) / (x1 - x0));
+            let (fy0, fy1) = (((py0.max(y0)) - y0) / (y1 - y0), ((py1.min(y1)) - y0) / (y1 - y0));
+            if fx1 <= fx0 || fy1 <= fy0 {
+                continue;
+            }
+            let level = board.coverage(fx0, fy0, fx1, fy1);
+            let color = blend(dark, lit, level.clamp(0.0, 1.0)).map(|c| c.round().clamp(0.0, 255.0) as u8);
+            canvas.pixel(column, row, plane, LIFT, color);
+        }
+    }
+}
+
+/// Grupo focal: vermelho, amarelo e verde de cima para baixo, aceso o da cor de agora.
+fn draw_signal(canvas: &mut Canvas<'_>, solid: &Solid, light: Light) {
+    let scene = canvas.scene;
+    let plane = Plane::Depth(solid.near);
+    let height = solid.top - solid.bottom;
+    let size = ((solid.right - solid.left) * 0.7).min(height / 3.0 * 0.8);
+    let center_u = (solid.left + solid.right) / 2.0;
+    let lamps = [
+        (Light::Red, [255, 40, 30], [70, 22, 20]),
+        (Light::Yellow, [255, 190, 20], [72, 58, 16]),
+        (Light::Green, [40, 230, 90], [16, 60, 30]),
+    ];
+    for (index, (color, on, off)) in lamps.iter().enumerate() {
+        let center_z = solid.top - height * (index as f64 * 2.0 + 1.0) / 6.0;
+        let (x0, y0) = scene.project(center_u - size / 2.0, solid.near, center_z + size / 2.0);
+        let (x1, y1) = scene.project(center_u + size / 2.0, solid.near, center_z - size / 2.0);
+        canvas.rect(
+            (x0, y0),
+            (x1, y1),
+            plane,
+            LIFT,
+            if *color == light { *on } else { *off },
+        );
     }
 }
 
 /// Placa no padrão Mercosul: fundo branco, faixa azul em cima e o texto em preto com a fonte do relógio. Pequena
 /// demais para caber um glifo legível, sai só o retângulo.
-fn draw_plate(plate: &PlateView, out: &mut Frame) {
+fn draw_plate(plate: &PlateView, plane: Plane, canvas: &mut Canvas<'_>) {
     let [x0, y0, x1, y1] = plate.rect;
     if x1 - x0 < 1.0 || y1 - y0 < 1.0 {
         return;
     }
-    out.fill_rect(x0, y0, x1, y1, [236, 236, 232]);
+    canvas.rect((x0, y0), (x1, y1), plane, 2.0 * LIFT, [236, 236, 232]);
     let band = y0 + (y1 - y0) * plate.band;
-    out.fill_rect(x0, y0, x1, band, [20, 60, 150]);
+    canvas.rect((x0, y0), (x1, band), plane, 3.0 * LIFT, [20, 60, 150]);
     // Abaixo de 5 pixels por caractere o glifo vira borrão: o vídeo em resolução normal não chega lá.
     if plate.char_height < 5.0 {
         return;
@@ -442,7 +777,7 @@ fn draw_plate(plate: &PlateView, out: &mut Frame) {
                     if bits & (0x10 >> column) != 0 {
                         let x = left + (index as f64 * 6.0 + column as f64) * cell;
                         let y = top + glyph_row as f64 * cell;
-                        out.fill_rect(x, y, x + cell, y + cell, [16, 16, 18]);
+                        canvas.rect((x, y), (x + cell, y + cell), plane, 3.0 * LIFT, [16, 16, 18]);
                     }
                 }
             }
@@ -451,7 +786,7 @@ fn draw_plate(plate: &PlateView, out: &mut Frame) {
 }
 
 /// Vidro, faróis ou lanternas na face mais próxima de cada bloco.
-fn draw_details(vehicle: &Vehicle, part: Part, face: &[(f64, f64); 4], out: &mut Frame) {
+fn draw_details(vehicle: &Vehicle, part: Part, face: &[(f64, f64); 4], plane: Plane, out: &mut Canvas<'_>) {
     let (x0, x1) = (face[0].0, face[1].0);
     let (bottom, top) = (face[0].1, face[2].1);
     let (w, h) = (x1 - x0, bottom - top);
@@ -459,15 +794,26 @@ fn draw_details(vehicle: &Vehicle, part: Part, face: &[(f64, f64); 4], out: &mut
         return;
     }
     let at = |fx: f64, fy: f64| (x0 + w * fx, bottom - h * fy);
-    let rect = |out: &mut Frame, a: (f64, f64), b: (f64, f64), rgb| out.fill_rect(a.0, a.1, b.0, b.1, rgb);
+    let rect = |out: &mut Canvas<'_>, a: (f64, f64), b: (f64, f64), rgb| out.rect(a, b, plane, LIFT, rgb);
     let glass = [44, 52, 62];
     let lamp = if vehicle.facing { [250, 245, 200] } else { [210, 30, 30] };
-    let lamps = |out: &mut Frame, height: f64| {
+    let lamps = |out: &mut Canvas<'_>, height: f64| {
         let (lw, lh) = ((w * 0.14).max(1.0), (h * 0.12).max(1.0));
         let (l, r) = (at(0.04, height), at(0.96, height));
-        out.fill_rect(l.0, l.1 - lh, l.0 + lw, l.1, lamp);
-        out.fill_rect(r.0 - lw, r.1 - lh, r.0, r.1, lamp);
+        out.rect((l.0, l.1 - lh), (l.0 + lw, l.1), plane, 2.0 * LIFT, lamp);
+        out.rect((r.0 - lw, r.1 - lh), (r.0, r.1), plane, 2.0 * LIFT, lamp);
     };
+    if vehicle.crossing != Crossing::No {
+        // De lado: só as janelas laterais (e o piloto da moto).
+        match (vehicle.class, part) {
+            (Class::Car, Part::Cabin) => rect(out, at(0.06, 0.85), at(0.94, 0.12), glass),
+            (Class::Bus, _) => rect(out, at(0.04, 0.9), at(0.96, 0.55), glass),
+            (Class::Truck, Part::Cab) => rect(out, at(0.15, 0.92), at(0.85, 0.58), glass),
+            (Class::Motorcycle, _) => rect(out, at(0.35, 1.0), at(0.65, 0.5), [30, 30, 34]),
+            _ => {}
+        }
+        return;
+    }
     match (vehicle.class, part) {
         (Class::Car, Part::Cabin) => rect(out, at(0.08, 0.85), at(0.92, 0.1), glass),
         (Class::Car, _) => lamps(out, 0.6),
@@ -493,7 +839,13 @@ fn draw_details(vehicle: &Vehicle, part: Part, face: &[(f64, f64); 4], out: &mut
             rect(out, at(0.2, 1.0), at(0.8, 0.5), [30, 30, 34]);
             let (lw, lh) = ((w * 0.3).max(1.0), (h * 0.08).max(1.0));
             let c = at(0.5, 0.3);
-            out.fill_rect(c.0 - lw / 2.0, c.1 - lh, c.0 + lw / 2.0, c.1, lamp);
+            out.rect(
+                (c.0 - lw / 2.0, c.1 - lh),
+                (c.0 + lw / 2.0, c.1),
+                plane,
+                2.0 * LIFT,
+                lamp,
+            );
         }
     }
 }
@@ -1008,6 +1360,31 @@ mod tests {
         );
         assert_eq!(u32::from_be_bytes([packet[16], packet[17], packet[18], packet[19]]), 99);
         assert_eq!(packet.len() % 4, 0);
+    }
+
+    #[test]
+    fn a_frame_drawn_after_others_matches_one_drawn_from_scratch() {
+        // A profundidade volta à do fundo só onde o quadro anterior pintou: um veículo que saiu não pode deixar
+        // profundidade para trás e esconder o que vem depois.
+        let settings = SceneSettings {
+            preset_intersection: true,
+            cross_at: Some(50.0),
+            ..SceneSettings::default()
+        };
+        let scene = Scene::new(&settings, 3);
+        let base = background(&scene);
+        let mut reused = base.clone();
+        for k in 0..120 {
+            let t = 1_797_000_000.0 + f64::from(k) * 0.5;
+            render(&scene, &base, t, &mut reused);
+            let mut fresh = base.clone();
+            fresh.dirty.clear();
+            render(&scene, &base, t, &mut fresh);
+            assert!(
+                reused.yuv == fresh.yuv,
+                "frame {k} differs from the one drawn from scratch"
+            );
+        }
     }
 
     #[test]

@@ -23,8 +23,28 @@
 //! | `CAMERA_SCENE_STOPPED_EVERY_S` | A cada N s um carro para no acostamento por `CAMERA_SCENE_STOPPED_HOLD_S` (padrão 120; `0` desliga) |
 //! | `CAMERA_SCENE_STOPPED_HOLD_S` | Quanto tempo o carro fica parado no acostamento (padrão 30) |
 //! | `CAMERA_SCENE_WRONG_WAY_EVERY_S` | A cada N s um carro na contramão numa faixa que se afasta (padrão 0: desligado) |
+//! | `CAMERA_SCENE_PRESET` | `intersection`: esquina pronta, com a transversal, prédios nas quatro esquinas, postes, galho, árvore, semáforo e o PMV de `CAMERA_SCENE_PMV_ID` (ver `props.rs`) |
+//! | `CAMERA_SCENE_CROSS_AT` | Distância do meio da rua transversal, em metros (padrão: sem transversal; 50 com o preset) |
+//! | `CAMERA_SCENE_CROSS_LANES` | Faixas da transversal (padrão 2, uma por sentido; de 1 a 4) |
+//! | `CAMERA_SCENE_CROSS_SPEED_KMH` | Velocidade média na transversal (padrão 40) |
+//! | `CAMERA_SCENE_CROSS_DENSITY` | Como `CAMERA_SCENE_DENSITY`, para a transversal (padrão: a mesma da via) |
+//! | `CAMERA_SCENE_SIGNAL_S` | Verde da via e verde da transversal, em segundos, `via,transversal` (padrão `35,25`); cada troca tem 3 s de amarelo |
+//! | `CAMERA_SCENE_PROPS` | Objetos fixos em JSON (prédios, postes, galhos, árvores, PMVs, semáforos), somados aos do preset (ver `props.rs`) |
+//! | `CAMERA_SCENE_PMV_ID` | Id, no simulador de PMVs, do PMV que o preset põe na margem direita (sem ela, o preset fica sem PMV) |
+//!
+//! Com a transversal, os veículos não param no vermelho: um veículo que cruzaria a interseção fora do verde da sua
+//! rua simplesmente não entra na cena. O fluxo chega em pelotões, nunca há dois veículos no cruzamento ao mesmo
+//! tempo e a cena continua sendo uma conta fechada sobre o relógio.
+//!
+//! Oclusão: o que fica na frente de um veículo (prédio, poste, galho, PMV) corta a caixa dele. A caixa publicada é a
+//! da parte visível; abaixo de `MIN_VISIBLE` do veículo à vista, ele não é detectado. A placa coberta em mais de
+//! `1 − MIN_PLATE_VISIBLE` não é lida (`plate_visibility`).
 
-use std::sync::OnceLock;
+use std::collections::HashMap;
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use crate::hooks::props::{self, Prop, Road, Solid};
 
 /// Altura da câmera, em metros.
 const CAMERA_HEIGHT: f64 = 10.0;
@@ -50,6 +70,18 @@ const STOPPER_SPEED: f64 = 40.0 / 3.6;
 const STOPPER_BRAKE: f64 = 2.0;
 const STOPPER_ACCEL: f64 = 1.5;
 const WRONG_WAY_SPEED: f64 = 50.0 / 3.6;
+/// Primeiro código de faixa da transversal nos ids (as da via usam de 0 a 5).
+const CROSS_CODE: usize = 6;
+/// Amarelo de cada troca do semáforo, em segundos.
+const CLEARANCE_S: f64 = 3.0;
+/// Folga em volta da área de conflito do cruzamento, em metros.
+const CONFLICT_MARGIN: f64 = 1.0;
+/// Fração mínima do veículo à vista para o analítico detectá-lo.
+pub const MIN_VISIBLE: f64 = 0.4;
+/// Fração mínima da placa à vista para o leitor tentar ler.
+pub const MIN_PLATE_VISIBLE: f64 = 0.95;
+/// Teto de amostras por eixo no teste de oclusão da caixa.
+const OCCLUSION_GRID: usize = 96;
 
 /// Configuração da cena lida do ambiente uma vez.
 #[derive(Debug, Clone)]
@@ -64,6 +96,15 @@ pub struct SceneSettings {
     pub stopped_every: Option<f64>,
     pub stopped_hold: f64,
     pub wrong_way_every: Option<f64>,
+    pub preset_intersection: bool,
+    pub cross_at: Option<f64>,
+    pub cross_lanes: usize,
+    pub cross_speed_kmh: f64,
+    pub cross_density: Option<f64>,
+    /// Verde da via e da transversal, em segundos.
+    pub signal_green: (f64, f64),
+    pub props_json: Option<String>,
+    pub pmv_id: Option<String>,
 }
 
 impl Default for SceneSettings {
@@ -79,6 +120,14 @@ impl Default for SceneSettings {
             stopped_every: Some(120.0),
             stopped_hold: 30.0,
             wrong_way_every: None,
+            preset_intersection: false,
+            cross_at: None,
+            cross_lanes: 2,
+            cross_speed_kmh: 40.0,
+            cross_density: None,
+            signal_green: (35.0, 25.0),
+            props_json: None,
+            pmv_id: None,
         }
     }
 }
@@ -101,6 +150,14 @@ impl SceneSettings {
             // O I420 pede dimensões pares; o codificador não passa de 1920x1080 aqui.
             .map(|(w, h)| (w.clamp(64, 1920) & !1, h.clamp(64, 1080) & !1))
             .unwrap_or((defaults.width, defaults.height));
+        let preset_intersection = match var("CAMERA_SCENE_PRESET").map(|preset| preset.trim().to_ascii_lowercase()) {
+            Some(preset) if preset == "intersection" => true,
+            Some(other) => {
+                eprintln!("scene: CAMERA_SCENE_PRESET={other} ignored (known: intersection)");
+                false
+            }
+            None => false,
+        };
         let every = |name: &str, fallback: Option<f64>| match number(name) {
             Some(seconds) if seconds > 0.0 => Some(seconds.max(10.0)),
             Some(_) => None,
@@ -118,6 +175,27 @@ impl SceneSettings {
             stopped_hold: number("CAMERA_SCENE_STOPPED_HOLD_S")
                 .map_or(defaults.stopped_hold, |hold| hold.clamp(1.0, 600.0)),
             wrong_way_every: every("CAMERA_SCENE_WRONG_WAY_EVERY_S", defaults.wrong_way_every),
+            preset_intersection,
+            cross_at: match number("CAMERA_SCENE_CROSS_AT") {
+                Some(at) if at > 0.0 => Some(at.clamp(25.0, 150.0)),
+                Some(_) => None,
+                None => preset_intersection.then_some(50.0),
+            },
+            cross_lanes: number("CAMERA_SCENE_CROSS_LANES")
+                .map_or(defaults.cross_lanes, |lanes| lanes.clamp(1.0, 4.0) as usize),
+            cross_speed_kmh: number("CAMERA_SCENE_CROSS_SPEED_KMH")
+                .map_or(defaults.cross_speed_kmh, |speed| speed.clamp(10.0, 80.0)),
+            cross_density: number("CAMERA_SCENE_CROSS_DENSITY").map(|density| density.clamp(0.0, 1.0)),
+            signal_green: var("CAMERA_SCENE_SIGNAL_S")
+                .and_then(|text| {
+                    let (main, cross) = text.trim().split_once(',')?;
+                    Some((main.trim().parse::<f64>().ok()?, cross.trim().parse::<f64>().ok()?))
+                })
+                .map_or(defaults.signal_green, |(main, cross)| {
+                    (main.clamp(5.0, 300.0), cross.clamp(5.0, 300.0))
+                }),
+            props_json: var("CAMERA_SCENE_PROPS"),
+            pmv_id: var("CAMERA_SCENE_PMV_ID").map(|id| id.trim().to_owned()),
         }
     }
 
@@ -195,13 +273,122 @@ pub struct Vehicle {
     pub wrong_way: bool,
     /// Vem na direção da câmera (mostra a frente).
     pub facing: bool,
+    /// Atravessa o quadro pela rua transversal, de lado para a câmera.
+    pub crossing: Crossing,
     /// Centro lateral, em metros a partir do eixo da câmera.
     pub u: f64,
-    /// Distância da ponta mais próxima da câmera, em metros.
+    /// Distância da face mais próxima da câmera, em metros (a ponta, na via; a lateral, na transversal).
     pub near: f64,
     pub width: f64,
     pub length: f64,
     pub height: f64,
+}
+
+/// Sentido de quem anda na transversal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Crossing {
+    /// Anda na via, ao longo do eixo da câmera.
+    No,
+    /// Atravessa para a direita do quadro.
+    Rightward,
+    /// Atravessa para a esquerda do quadro.
+    Leftward,
+}
+
+/// Cor de um grupo focal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Light {
+    Green,
+    Yellow,
+    Red,
+}
+
+/// Rua de quem pede passagem no cruzamento.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Street {
+    Main,
+    Cross,
+}
+
+/// Ciclo do semáforo: verde da via, amarelo, verde da transversal, amarelo. `offset` desloca o ciclo por câmera.
+#[derive(Debug, Clone)]
+struct Signal {
+    main: f64,
+    cross: f64,
+    offset: f64,
+}
+
+impl Signal {
+    fn period(&self) -> f64 {
+        self.main + self.cross + 2.0 * CLEARANCE_S
+    }
+
+    fn phase(&self, t: f64) -> f64 {
+        (t + self.offset).rem_euclid(self.period())
+    }
+
+    /// Cor da via e da transversal no instante `t`.
+    fn lights(&self, t: f64) -> (Light, Light) {
+        let p = self.phase(t);
+        if p < self.main {
+            (Light::Green, Light::Red)
+        } else if p < self.main + CLEARANCE_S {
+            (Light::Yellow, Light::Red)
+        } else if p < self.main + CLEARANCE_S + self.cross {
+            (Light::Red, Light::Green)
+        } else {
+            (Light::Red, Light::Yellow)
+        }
+    }
+
+    /// Se ocupar o cruzamento de `from` a `to` pela rua `street` cai fora do verde e do amarelo dela. As janelas das
+    /// duas ruas não se cruzam, então quem passa nunca encontra o outro sentido no cruzamento.
+    fn forbids(&self, street: Street, from: f64, to: f64) -> bool {
+        let period = self.period();
+        if to - from >= period {
+            return true;
+        }
+        let (start, end) = match street {
+            Street::Main => (self.main + CLEARANCE_S, period),
+            Street::Cross => (0.0, self.main + CLEARANCE_S),
+        };
+        let begin = self.phase(from);
+        let finish = begin + (to - from);
+        (0..2).any(|k| {
+            let shift = f64::from(k) * period;
+            begin < end + shift && finish > start + shift
+        })
+    }
+}
+
+/// Faixa da transversal: o meio dela, o sentido (+1 para a direita), a velocidade constante e a chance de pesado.
+#[derive(Debug, Clone)]
+struct CrossLane {
+    code: usize,
+    d: f64,
+    direction: f64,
+    speed: f64,
+    heavy: f64,
+}
+
+impl CrossLane {
+    /// Fatia de tempo da transversal: no máximo um veículo por fatia mantém `MIN_SPACING` na faixa mais lenta.
+    fn slot_for(slowest: f64) -> f64 {
+        SLOT_S.max(MIN_SPACING / (slowest * (1.0 - SLOT_JITTER)))
+    }
+}
+
+/// A rua transversal: faixa de distâncias que ela ocupa, faixas, fatia de tempo, densidade, até onde os veículos vão
+/// para os lados (fora do quadro) e o semáforo.
+#[derive(Debug, Clone)]
+struct Cross {
+    near: f64,
+    far: f64,
+    lanes: Vec<CrossLane>,
+    slot: f64,
+    density: f64,
+    reach: f64,
+    signal: Signal,
 }
 
 /// Faixa: posição lateral, sentido e a velocidade que varia devagar com o tempo.
@@ -266,6 +453,72 @@ pub struct Scene {
     stopped_every: Option<f64>,
     stopped_hold: f64,
     wrong_way_every: Option<f64>,
+    cross: Option<Cross>,
+    props: Arc<Vec<Prop>>,
+    /// Faces dos objetos já projetadas e cortadas ao quadro, montadas na primeira consulta de oclusão.
+    shades: Arc<OnceLock<Vec<Shade>>>,
+}
+
+/// Face de um objeto pronta para o teste de oclusão: o polígono no quadro, o plano, a distância de onde o sólido
+/// começa e o retângulo que a envolve.
+#[derive(Debug, Clone)]
+struct Shade {
+    shape: Vec<(f64, f64)>,
+    plane: Plane,
+    near: f64,
+    bounds: [f64; 4],
+}
+
+/// Objetos fixos de uma câmera, montados uma vez por configuração (o aviso de item inválido sai uma vez só).
+/// Objetos de cada (instância, configuração).
+type PropCache = Mutex<HashMap<(usize, u64), Arc<Vec<Prop>>>>;
+
+fn props_for(
+    settings: &SceneSettings,
+    instance: usize,
+    seed: u64,
+    road: Road,
+    band: Option<(f64, f64)>,
+) -> Arc<Vec<Prop>> {
+    static CACHE: OnceLock<PropCache> = OnceLock::new();
+    let mut hasher = DefaultHasher::new();
+    (
+        &settings.props_json,
+        &settings.pmv_id,
+        settings.preset_intersection,
+        band.map(|(a, b)| (a.to_bits(), b.to_bits())),
+        road.asphalt_left.to_bits(),
+        road.asphalt_right.to_bits(),
+    )
+        .hash(&mut hasher);
+    let key = (instance, hasher.finish());
+    let mut cache = CACHE
+        .get_or_init(Mutex::default)
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    cache
+        .entry(key)
+        .or_insert_with(|| {
+            let mut list = Vec::new();
+            if settings.preset_intersection {
+                let (near, far) = band.unwrap_or((46.5, 53.5));
+                list.extend(props::preset(road, near, far, settings.pmv_id.as_deref(), seed));
+            }
+            if let Some(text) = &settings.props_json {
+                match props::parse(text, road, seed) {
+                    Ok(parsed) => list.extend(parsed),
+                    Err(failure) => {
+                        // A mesma configuração falha igual em todas as instâncias: avisa uma vez.
+                        static WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+                        if !WARNED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+                            eprintln!("scene: CAMERA_SCENE_PROPS ignored: {failure}");
+                        }
+                    }
+                }
+            }
+            Arc::new(list)
+        })
+        .clone()
 }
 
 impl Scene {
@@ -307,6 +560,53 @@ impl Scene {
         // resolução, então o corte é o mesmo em qualquer escala.
         let clip = focal * CAMERA_HEIGHT / (height - horizon) * 0.5;
         let median = (inbound_count > 0).then_some(lanes_left + LANE_WIDTH * inbound_count as f64);
+        let lanes_right = lanes_left + LANE_WIDTH * count as f64;
+        let road = Road {
+            asphalt_left: lanes_left - SHOULDER_WIDTH,
+            asphalt_right: lanes_right + SHOULDER_WIDTH,
+        };
+        let cross = settings.cross_at.map(|at| {
+            let count = settings.cross_lanes.clamp(1, 4);
+            let near = at - LANE_WIDTH * count as f64 / 2.0;
+            let base = settings.cross_speed_kmh / 3.6;
+            let lanes: Vec<CrossLane> = (0..count)
+                .map(|index| {
+                    let lane_seed = hash(&[seed, 15, index as u64]);
+                    CrossLane {
+                        code: CROSS_CODE + index,
+                        d: near + LANE_WIDTH * (index as f64 + 0.5),
+                        // Mão pela direita: quem vai para a direita do quadro anda nas faixas mais perto da câmera.
+                        direction: if index < count.div_ceil(2) { 1.0 } else { -1.0 },
+                        speed: base * (0.9 + 0.2 * unit(hash(&[lane_seed, 1]))),
+                        heavy: if index == 0 || index == count - 1 { 0.12 } else { 0.04 },
+                    }
+                })
+                .collect();
+            let slowest = lanes.iter().map(|lane| lane.speed).fold(f64::MAX, f64::min);
+            let far = near + LANE_WIDTH * count as f64;
+            Cross {
+                near,
+                far,
+                slot: CrossLane::slot_for(slowest),
+                density: settings.cross_density.unwrap_or(settings.density),
+                // Meia largura do quadro na borda de lá da transversal (a razão largura/foco não depende da escala),
+                // mais folga para o veículo entrar e sair inteiro fora do quadro.
+                reach: width / 2.0 / focal * far + 20.0,
+                lanes,
+                signal: Signal {
+                    main: settings.signal_green.0,
+                    cross: settings.signal_green.1,
+                    offset: 600.0 * unit(hash(&[seed, 16])),
+                },
+            }
+        });
+        let props = props_for(
+            settings,
+            instance,
+            seed,
+            road,
+            cross.as_ref().map(|cross| (cross.near, cross.far)),
+        );
         Self {
             seed,
             width,
@@ -315,7 +615,7 @@ impl Scene {
             focal,
             center_x: width / 2.0,
             lanes_left,
-            lanes_right: lanes_left + LANE_WIDTH * count as f64,
+            lanes_right,
             median,
             dividers,
             clip,
@@ -325,7 +625,25 @@ impl Scene {
             stopped_every: settings.stopped_every,
             stopped_hold: settings.stopped_hold,
             wrong_way_every: settings.wrong_way_every,
+            cross,
+            props,
+            shades: Arc::default(),
         }
+    }
+
+    /// Objetos fixos da cena (prédios, postes, galhos, PMVs, semáforos).
+    pub fn props(&self) -> &[Prop] {
+        &self.props
+    }
+
+    /// Distâncias de início e fim da rua transversal, quando há.
+    pub fn cross_band(&self) -> Option<(f64, f64)> {
+        self.cross.as_ref().map(|cross| (cross.near, cross.far))
+    }
+
+    /// Cor do semáforo da via e da transversal no instante `t`, quando há transversal.
+    pub fn lights_at(&self, t: f64) -> Option<(Light, Light)> {
+        self.cross.as_ref().map(|cross| cross.signal.lights(t))
     }
 
     pub fn asphalt_left(&self) -> f64 {
@@ -349,6 +667,7 @@ impl Scene {
             horizon: self.horizon - y,
             width,
             height,
+            shades: Arc::default(),
             ..self.clone()
         }
     }
@@ -362,6 +681,7 @@ impl Scene {
             horizon: self.horizon * factor,
             focal: self.focal * factor,
             center_x: self.center_x * factor,
+            shades: Arc::default(),
             ..self.clone()
         }
     }
@@ -374,7 +694,8 @@ impl Scene {
     /// A placa na face mais próxima do veículo (traseira de quem se afasta, frente de quem vem), em pixels; `None`
     /// quando a face não está inteira à frente do corte ou quando o veículo não tem placa desse lado (moto vindo).
     pub fn plate(&self, vehicle: &Vehicle) -> Option<PlateView> {
-        if vehicle.near < self.clip {
+        // Na transversal o veículo passa de lado: sem placa à vista.
+        if vehicle.near < self.clip || vehicle.crossing != Crossing::No {
             return None;
         }
         // Largura, altura e altura do centro em metros; a moto tem a placa menor, em duas linhas, só atrás.
@@ -436,6 +757,11 @@ impl Scene {
         {
             found.push(vehicle);
         }
+        if let Some(cross) = &self.cross {
+            for lane in &cross.lanes {
+                self.cross_vehicles(cross, lane, t, &mut found);
+            }
+        }
         found.retain(|vehicle| vehicle.near + vehicle.length > self.clip_distance() && vehicle.near < FAR);
         found.sort_by(|a, b| b.near.total_cmp(&a.near));
         found
@@ -481,6 +807,9 @@ impl Scene {
                 }
             };
             let (width, length, height) = class.size();
+            if self.main_blocked(lane, entry, length) {
+                continue;
+            }
             let moved = lane.travelled(entry, t);
             let near = if lane.inbound {
                 FAR - moved
@@ -497,8 +826,103 @@ impl Scene {
                 stopped_s: 0.0,
                 wrong_way: false,
                 facing: lane.inbound,
+                crossing: Crossing::No,
                 u: lane.u + drift,
                 near,
+                width,
+                length,
+                height,
+            });
+        }
+    }
+
+    /// Se o veículo da faixa que entra em `entry` cruzaria a transversal fora do verde da via (aí ele não existe).
+    fn main_blocked(&self, lane: &Lane, entry: f64, length: f64) -> bool {
+        let Some(cross) = &self.cross else {
+            return false;
+        };
+        let (zone_near, zone_far) = (cross.near - CONFLICT_MARGIN, cross.far + CONFLICT_MARGIN);
+        // Metros andados até a frente entrar na área de conflito e até a traseira sair dela.
+        let (enter, leave) = if lane.inbound {
+            (FAR - zone_far, FAR - zone_near + length)
+        } else {
+            let start = self.clip_distance() - length;
+            (zone_near - start - length, zone_far - start)
+        };
+        let horizon = (FAR + length) / lane.slowest() + 1.0;
+        let moved = |at: f64| lane.travelled(entry, entry + at);
+        let (from, to) = (
+            entry + first_reaching(moved, enter.max(0.0), 0.0, horizon),
+            entry + first_reaching(moved, leave.max(0.0), 0.0, horizon),
+        );
+        cross.signal.forbids(Street::Main, from, to)
+    }
+
+    /// Os veículos de uma faixa da transversal no instante `t`, de lado para a câmera, a velocidade constante.
+    fn cross_vehicles(&self, cross: &Cross, lane: &CrossLane, t: f64, found: &mut Vec<Vehicle>) {
+        let span = (2.0 * cross.reach + 15.0) / lane.speed;
+        let last = (t / cross.slot).floor() as i64;
+        let first = ((t - span) / cross.slot).floor() as i64;
+        let epoch = (ID_EPOCH_S / cross.slot).floor() as i64;
+        let (band_left, band_right) = (
+            self.asphalt_left() - CONFLICT_MARGIN,
+            self.asphalt_right() + CONFLICT_MARGIN,
+        );
+        for slot in first..=last {
+            let slot_hash = hash(&[self.seed, 25, lane.code as u64, slot as u64]);
+            if unit(slot_hash) >= cross.density {
+                continue;
+            }
+            let entry = (slot as f64 + SLOT_JITTER * unit(hash(&[slot_hash, 1]))) * cross.slot;
+            if entry > t {
+                continue;
+            }
+            let pick = unit(hash(&[slot_hash, 2]));
+            let class = if pick < lane.heavy {
+                if pick < lane.heavy * 0.45 {
+                    Class::Bus
+                } else {
+                    Class::Truck
+                }
+            } else if pick < lane.heavy + 0.08 {
+                Class::Motorcycle
+            } else {
+                Class::Car
+            };
+            let (width, length, height) = class.size();
+            // Centro a partir da entrada pela borda de cá (`-reach` para quem vai à direita).
+            let start = -cross.reach - length / 2.0;
+            let travelled = lane.speed * (t - entry);
+            let u = lane.direction * (start + travelled);
+            if travelled > 2.0 * cross.reach + length {
+                continue;
+            }
+            // Tempo até a frente chegar à via principal e até a traseira sair dela (no referencial de quem anda).
+            let (near_edge, far_edge) = if lane.direction > 0.0 {
+                (band_left, band_right)
+            } else {
+                (-band_right, -band_left)
+            };
+            let enter = entry + (near_edge - length / 2.0 - start) / lane.speed;
+            let leave = entry + (far_edge + length / 2.0 - start) / lane.speed;
+            if cross.signal.forbids(Street::Cross, enter, leave) {
+                continue;
+            }
+            found.push(Vehicle {
+                id: ((slot - epoch).max(0) as u64) * 16 + lane.code as u64,
+                class,
+                color: class.color(unit(hash(&[slot_hash, 4]))),
+                speed_kmh: lane.speed * 3.6,
+                stopped_s: 0.0,
+                wrong_way: false,
+                facing: false,
+                crossing: if lane.direction > 0.0 {
+                    Crossing::Rightward
+                } else {
+                    Crossing::Leftward
+                },
+                u,
+                near: lane.d - width / 2.0,
                 width,
                 length,
                 height,
@@ -528,8 +952,18 @@ impl Scene {
                 (FAR - stop_at - accel).max(0.0) / STOPPER_SPEED,
             ];
             let tau = t - begin;
-            if tau < 0.0 || tau > phases.iter().sum::<f64>() {
+            let total = phases.iter().sum::<f64>();
+            if tau < 0.0 || tau > total {
                 continue;
+            }
+            if let Some(cross) = &self.cross {
+                let moved_at = |at: f64| stopper_motion(at, &phases, (cruise, brake, deceleration), accel).0;
+                let (zone_near, zone_far) = (cross.near - CONFLICT_MARGIN, cross.far + CONFLICT_MARGIN);
+                let enter = first_reaching(moved_at, zone_near - start_at - length, 0.0, total);
+                let leave = first_reaching(moved_at, zone_far - start_at, 0.0, total);
+                if cross.signal.forbids(Street::Main, begin + enter, begin + leave) {
+                    continue;
+                }
             }
             let (moved, speed, stopped) = stopper_motion(tau, &phases, (cruise, brake, deceleration), accel);
             let color = Class::Car.color(unit(hash(&[event_hash, 3])));
@@ -541,6 +975,7 @@ impl Scene {
                 stopped_s: stopped,
                 wrong_way: false,
                 facing: false,
+                crossing: Crossing::No,
                 u: self.lanes_right + SHOULDER_WIDTH / 2.0,
                 near: start_at + moved,
                 width,
@@ -559,6 +994,14 @@ impl Scene {
         for event in [(t / every).floor() as i64, (t / every).floor() as i64 - 1] {
             let begin = (event as f64 + 0.3 * unit(hash(&[self.seed, 40, event as u64]))) * every;
             if t >= begin && t <= begin + duration {
+                if let Some(cross) = &self.cross {
+                    let length = Class::Car.size().1;
+                    let enter = begin + (FAR - cross.far - CONFLICT_MARGIN) / WRONG_WAY_SPEED;
+                    let leave = begin + (FAR - cross.near + CONFLICT_MARGIN + length) / WRONG_WAY_SPEED;
+                    if cross.signal.forbids(Street::Main, enter, leave) {
+                        return None;
+                    }
+                }
                 return Some((lane, begin, begin + duration));
             }
         }
@@ -576,6 +1019,7 @@ impl Scene {
             stopped_s: 0.0,
             wrong_way: true,
             facing: true,
+            crossing: Crossing::No,
             u: self.lanes[lane].u,
             near: FAR - WRONG_WAY_SPEED * (t - begin),
             width,
@@ -605,15 +1049,192 @@ impl Scene {
     }
 
     /// Caixa do veículo em pixels `[x, y, largura, altura]`: a que envolve as faces desenhadas, cada uma cortada ao
-    /// quadro antes (um canto fora do quadro não alarga a caixa); `None` se ficou fora ou menor que um pixel.
+    /// quadro antes (um canto fora do quadro não alarga a caixa), reduzida à parte que os objetos da frente deixam à
+    /// vista; `None` se ficou fora, menor que um pixel ou com menos de `MIN_VISIBLE` à vista.
     pub fn pixel_box(&self, vehicle: &Vehicle) -> Option<[f64; 4]> {
+        let clipped: Vec<(Vec<(f64, f64)>, Plane)> = self
+            .faces(vehicle)
+            .iter()
+            .map(|face| (clip_to_frame(&face.quad, self.width, self.height), face.plane))
+            .collect();
+        let full = bounds(clipped.iter().flat_map(|(shape, _)| shape))?;
+        if full[2] - full[0] < 1.0 || full[3] - full[1] < 1.0 {
+            return None;
+        }
+        let whole = Some([full[0], full[1], full[2] - full[0], full[3] - full[1]]);
+        let (_, _, _, far) = vehicle.footprint();
+        let covers = self.occluders(far, full);
+        if covers.is_empty() {
+            return whole;
+        }
+        let shapes: Vec<&(Vec<(f64, f64)>, Plane)> = clipped.iter().filter(|(shape, _)| shape.len() >= 3).collect();
+        let (columns, rows) = (
+            ((full[2] - full[0]).ceil() as usize).clamp(1, OCCLUSION_GRID),
+            ((full[3] - full[1]).ceil() as usize).clamp(1, OCCLUSION_GRID),
+        );
+        let (step_x, step_y) = ((full[2] - full[0]) / columns as f64, (full[3] - full[1]) / rows as f64);
+        let (mut total, mut seen) = (0usize, 0usize);
         let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
-        for face in self.faces(vehicle) {
-            for (x, y) in clip_to_frame(&face.quad, self.width, self.height) {
-                (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y));
+        for row in 0..rows {
+            for column in 0..columns {
+                let (cx, cy) = (
+                    full[0] + (column as f64 + 0.5) * step_x,
+                    full[1] + (row as f64 + 0.5) * step_y,
+                );
+                // A distância do veículo no pixel: a da face dele mais perto que cobre o ponto.
+                let depth = shapes
+                    .iter()
+                    .filter(|(shape, _)| inside(shape, cx, cy))
+                    .map(|(_, plane)| self.depth_at(*plane, cx, cy))
+                    .fold(f64::MAX, f64::min);
+                if depth == f64::MAX {
+                    continue;
+                }
+                total += 1;
+                if self.covered(&covers, cx, cy, depth) {
+                    continue;
+                }
+                seen += 1;
+                (x0, y0) = (x0.min(cx - step_x / 2.0), y0.min(cy - step_y / 2.0));
+                (x1, y1) = (x1.max(cx + step_x / 2.0), y1.max(cy + step_y / 2.0));
             }
         }
+        if total == 0 {
+            return whole;
+        }
+        if (seen as f64) < MIN_VISIBLE * total as f64 {
+            return None;
+        }
+        let (x0, y0) = (x0.max(full[0]), y0.max(full[1]));
+        let (x1, y1) = (x1.min(full[2]), y1.min(full[3]));
         (x1 - x0 >= 1.0 && y1 - y0 >= 1.0).then_some([x0, y0, x1 - x0, y1 - y0])
+    }
+
+    /// Fração da placa do veículo que os objetos da frente deixam à vista (1 sem placa à vista ou sem nada na frente).
+    pub fn plate_visibility(&self, vehicle: &Vehicle) -> f64 {
+        let Some(PlateView { rect, .. }) = self.plate(vehicle) else {
+            return 1.0;
+        };
+        let covers = self.occluders(vehicle.near, rect);
+        if covers.is_empty() {
+            return 1.0;
+        }
+        let (columns, rows) = (16u32, 6u32);
+        let mut seen = 0u32;
+        for row in 0..rows {
+            for column in 0..columns {
+                let x = rect[0] + (rect[2] - rect[0]) * (f64::from(column) + 0.5) / f64::from(columns);
+                let y = rect[1] + (rect[3] - rect[1]) * (f64::from(row) + 0.5) / f64::from(rows);
+                if !self.covered(&covers, x, y, vehicle.near) {
+                    seen += 1;
+                }
+            }
+        }
+        f64::from(seen) / f64::from(columns * rows)
+    }
+
+    /// Se alguma face de objeto cobre o pixel mais perto que `depth`.
+    fn covered(&self, covers: &[(Vec<(f64, f64)>, Plane)], x: f64, y: f64, depth: f64) -> bool {
+        covers
+            .iter()
+            .any(|(shape, plane)| inside(shape, x, y) && self.depth_at(*plane, x, y) < depth - 1e-6)
+    }
+
+    /// As faces (cortadas ao quadro) dos sólidos que começam antes de `before` e tocam o retângulo
+    /// `[x0, y0, x1, y1]`: as que podem ficar na frente de algo ali.
+    fn occluders(&self, before: f64, area: [f64; 4]) -> Vec<(Vec<(f64, f64)>, Plane)> {
+        let shades = self.shades.get_or_init(|| {
+            let mut shades = Vec::new();
+            for solid in self.props.iter().flat_map(|prop| &prop.solids) {
+                for face in self.solid_faces(solid) {
+                    let shape = clip_to_frame(&face.quad, self.width, self.height);
+                    if let Some(bounds) = bounds(shape.iter()).filter(|_| shape.len() >= 3) {
+                        shades.push(Shade {
+                            shape,
+                            plane: face.plane,
+                            near: solid.near,
+                            bounds,
+                        });
+                    }
+                }
+            }
+            shades
+        });
+        shades
+            .iter()
+            .filter(|shade| {
+                let b = shade.bounds;
+                shade.near < before && b[0] < area[2] && b[2] > area[0] && b[1] < area[3] && b[3] > area[1]
+            })
+            .map(|shade| (shade.shape.clone(), shade.plane))
+            .collect()
+    }
+
+    /// Faces visíveis de um sólido da cena, como as de um bloco de veículo (sem a parte).
+    pub fn solid_faces(&self, solid: &Solid) -> Vec<Face> {
+        let block = Block {
+            part: Part::Body,
+            left: solid.left,
+            right: solid.right,
+            near: solid.near,
+            far: solid.far,
+            bottom: solid.bottom,
+            top: solid.top,
+        };
+        let mut faces = Vec::new();
+        self.box_faces(&block, false, &mut faces);
+        faces
+    }
+
+    /// Lateral visível, teto (quando abaixo da câmera) e face mais próxima de um bloco, nessa ordem.
+    fn box_faces(&self, block: &Block, detail: bool, faces: &mut Vec<Face>) {
+        let Some(c) = self.corners(block) else { return };
+        // A lateral do lado do eixo da câmera aparece quando o bloco inteiro está para o outro lado.
+        let side = if block.left > 0.0 {
+            Some([c[0], c[2], c[6], c[4]])
+        } else if block.right < 0.0 {
+            Some([c[1], c[3], c[7], c[5]])
+        } else {
+            None
+        };
+        if let Some(quad) = side {
+            faces.push(Face {
+                quad,
+                shade: 0.7,
+                part: None,
+                plane: Plane::Lateral(if block.left > 0.0 { block.left } else { block.right }),
+            });
+        }
+        // Acima da câmera, o teto não aparece (só um prédio passa dela).
+        if block.top < CAMERA_HEIGHT {
+            faces.push(Face {
+                quad: [c[2], c[3], c[7], c[6]],
+                shade: 1.15,
+                part: None,
+                plane: Plane::Height(block.top),
+            });
+        }
+        faces.push(Face {
+            quad: [c[0], c[1], c[3], c[2]],
+            shade: 0.9,
+            part: (detail && block.near >= self.clip_distance()).then_some(block.part),
+            plane: Plane::Depth(block.near.max(self.clip_distance())),
+        });
+    }
+
+    /// Distância (metros à frente) do ponto do plano que cai no pixel (`x`, `y`); infinita se o plano não passa por
+    /// ali à frente da câmera.
+    pub fn depth_at(&self, plane: Plane, x: f64, y: f64) -> f64 {
+        let depth = match plane {
+            Plane::Depth(d) => d,
+            Plane::Lateral(u) => self.focal * u / (x - self.center_x),
+            Plane::Height(z) => self.focal * (CAMERA_HEIGHT - z) / (y - self.horizon),
+        };
+        if depth.is_finite() && depth > 0.0 {
+            depth
+        } else {
+            f64::MAX
+        }
     }
 
     /// A mesma caixa em percentual do quadro (0..100), como o analítico publica.
@@ -629,12 +1250,13 @@ impl Scene {
         let mut blocks = vehicle.blocks();
         blocks.sort_by(|a, b| a.bottom.total_cmp(&b.bottom).then(b.near.total_cmp(&a.near)));
         let mut faces = Vec::new();
+        let (left, right, near, far) = vehicle.footprint();
         let footprint = Block {
             part: Part::Body,
-            left: vehicle.u - vehicle.width / 2.0,
-            right: vehicle.u + vehicle.width / 2.0,
-            near: vehicle.near,
-            far: vehicle.near + vehicle.length,
+            left,
+            right,
+            near,
+            far,
             bottom: 0.0,
             top: 0.0,
         };
@@ -643,35 +1265,11 @@ impl Scene {
                 quad: [c[0], c[1], c[5], c[4]],
                 shade: 0.0,
                 part: None,
+                plane: Plane::Height(0.0),
             });
         }
         for block in &blocks {
-            let Some(c) = self.corners(block) else { continue };
-            // A lateral do lado do eixo da câmera aparece quando o bloco inteiro está para o outro lado.
-            let side = if block.left > 0.0 {
-                Some([c[0], c[2], c[6], c[4]])
-            } else if block.right < 0.0 {
-                Some([c[1], c[3], c[7], c[5]])
-            } else {
-                None
-            };
-            if let Some(quad) = side {
-                faces.push(Face {
-                    quad,
-                    shade: 0.7,
-                    part: None,
-                });
-            }
-            faces.push(Face {
-                quad: [c[2], c[3], c[7], c[6]],
-                shade: 1.15,
-                part: None,
-            });
-            faces.push(Face {
-                quad: [c[0], c[1], c[3], c[2]],
-                shade: 0.9,
-                part: (block.near >= self.clip_distance()).then_some(block.part),
-            });
+            self.box_faces(block, true, &mut faces);
         }
         faces
     }
@@ -744,22 +1342,72 @@ pub struct Face {
     pub quad: [(f64, f64); 4],
     pub shade: f64,
     pub part: Option<Part>,
+    pub plane: Plane,
+}
+
+/// O plano em que uma face está, para saber a distância de cada pixel dela (o teste de profundidade do vídeo e da
+/// oclusão): voltado para a câmera (`Depth`, distância fixa), lateral (`Lateral`, `u` fixo) ou horizontal
+/// (`Height`, altura fixa; o chão é `Height(0)`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Plane {
+    Depth(f64),
+    Lateral(f64),
+    Height(f64),
 }
 
 impl Vehicle {
+    /// Pegada no chão: lateral esquerda e direita, distância de perto e de longe.
+    pub fn footprint(&self) -> (f64, f64, f64, f64) {
+        match self.crossing {
+            Crossing::No => (
+                self.u - self.width / 2.0,
+                self.u + self.width / 2.0,
+                self.near,
+                self.near + self.length,
+            ),
+            _ => (
+                self.u - self.length / 2.0,
+                self.u + self.length / 2.0,
+                self.near,
+                self.near + self.width,
+            ),
+        }
+    }
+
     /// Os blocos do veículo. As frações do comprimento contam a partir da ponta perto da câmera: a frente de quem vem
-    /// para a câmera, a traseira de quem se afasta.
+    /// para a câmera, a traseira de quem se afasta. Na transversal contam a partir da frente, no sentido em que anda.
     pub fn blocks(&self) -> Vec<Block> {
-        let block = |part, width: f64, from: f64, to: f64, bottom: f64, top: f64| Block {
-            part,
-            left: self.u - self.width * width / 2.0,
-            right: self.u + self.width * width / 2.0,
-            near: self.near + self.length * from,
-            far: self.near + self.length * to,
-            bottom: self.height * bottom,
-            top: self.height * top,
+        let crossing = self.crossing;
+        let front = match crossing {
+            Crossing::Rightward => self.u + self.length / 2.0,
+            _ => self.u - self.length / 2.0,
         };
-        match (self.class, self.facing) {
+        let back = if crossing == Crossing::Rightward { -1.0 } else { 1.0 };
+        let block = |part, width: f64, from: f64, to: f64, bottom: f64, top: f64| match crossing {
+            Crossing::No => Block {
+                part,
+                left: self.u - self.width * width / 2.0,
+                right: self.u + self.width * width / 2.0,
+                near: self.near + self.length * from,
+                far: self.near + self.length * to,
+                bottom: self.height * bottom,
+                top: self.height * top,
+            },
+            _ => {
+                let (a, b) = (front + back * self.length * from, front + back * self.length * to);
+                Block {
+                    part,
+                    left: a.min(b),
+                    right: a.max(b),
+                    near: self.near + self.width * (1.0 - width) / 2.0,
+                    far: self.near + self.width * (1.0 + width) / 2.0,
+                    bottom: self.height * bottom,
+                    top: self.height * top,
+                }
+            }
+        };
+        let facing = self.facing || crossing != Crossing::No;
+        match (self.class, facing) {
             (Class::Car, facing) => {
                 let (from, to) = if facing { (0.32, 0.82) } else { (0.2, 0.68) };
                 vec![
@@ -778,6 +1426,33 @@ impl Vehicle {
             _ => vec![block(Part::Body, 1.0, 0.0, 1.0, 0.0, 1.0)],
         }
     }
+}
+
+/// Retângulo `[x0, y0, x1, y1]` que envolve os pontos; `None` sem pontos.
+fn bounds<'a>(points: impl IntoIterator<Item = &'a (f64, f64)>) -> Option<[f64; 4]> {
+    let mut found = None::<[f64; 4]>;
+    for &(x, y) in points {
+        found = Some(match found {
+            None => [x, y, x, y],
+            Some([x0, y0, x1, y1]) => [x0.min(x), y0.min(y), x1.max(x), y1.max(y)],
+        });
+    }
+    found
+}
+
+/// Se o ponto está dentro do polígono convexo (de qualquer orientação), borda incluída.
+fn inside(polygon: &[(f64, f64)], x: f64, y: f64) -> bool {
+    let (mut positive, mut negative) = (false, false);
+    for index in 0..polygon.len() {
+        let (a, b) = (polygon[index], polygon[(index + 1) % polygon.len()]);
+        let cross = (b.0 - a.0) * (y - a.1) - (b.1 - a.1) * (x - a.0);
+        positive |= cross > 1e-12;
+        negative |= cross < -1e-12;
+        if positive && negative {
+            return false;
+        }
+    }
+    true
 }
 
 /// Corta um polígono convexo ao retângulo do quadro (Sutherland-Hodgman, uma borda por vez).
@@ -840,6 +1515,27 @@ fn stopper_motion(tau: f64, phases: &[f64; 5], braking: (f64, f64, f64), accel: 
     }
     at -= phases[3];
     (stopped + accel + v * at, v, 0.0)
+}
+
+/// O primeiro instante em [`from`, `to`] em que `moved` (não decrescente) chega a `target`, por bissecção; `to` se
+/// não chega.
+fn first_reaching(moved: impl Fn(f64) -> f64, target: f64, from: f64, to: f64) -> f64 {
+    if moved(from) >= target {
+        return from;
+    }
+    if moved(to) < target {
+        return to;
+    }
+    let (mut lo, mut hi) = (from, to);
+    for _ in 0..48 {
+        let mid = (lo + hi) / 2.0;
+        if moved(mid) >= target {
+            hi = mid;
+        } else {
+            lo = mid;
+        }
+    }
+    hi
 }
 
 /// splitmix64: espalha os bits de uma chave.
@@ -938,6 +1634,165 @@ mod tests {
                 .windows(2)
                 .all(|pair| pair[0].id != pair[1].id || pair[0].near == pair[1].near)
         );
+    }
+
+    fn crossing() -> Scene {
+        let settings = SceneSettings {
+            preset_intersection: true,
+            cross_at: Some(50.0),
+            ..SceneSettings::default()
+        };
+        Scene::new(&settings, 5)
+    }
+
+    #[test]
+    fn the_crossing_never_holds_both_streets_at_once() {
+        let scene = crossing();
+        let (near, far) = scene.cross_band().unwrap();
+        let (mut main_seen, mut cross_seen) = (0, 0);
+        for step in 0..4000 {
+            let t = 1_797_000_000.0 + f64::from(step) * 0.25;
+            let vehicles = scene.vehicles_at(t);
+            let in_box = |vehicle: &&Vehicle| {
+                let (left, right, a, b) = vehicle.footprint();
+                a < far && b > near && right > scene.asphalt_left() && left < scene.asphalt_right()
+            };
+            let main = vehicles
+                .iter()
+                .filter(in_box)
+                .filter(|v| v.crossing == Crossing::No)
+                .count();
+            let cross = vehicles
+                .iter()
+                .filter(in_box)
+                .filter(|v| v.crossing != Crossing::No)
+                .count();
+            assert!(
+                main == 0 || cross == 0,
+                "conflict at {t}: {main} main, {cross} crossing"
+            );
+            main_seen += main;
+            cross_seen += cross;
+        }
+        assert!(main_seen > 0 && cross_seen > 0, "both streets must flow");
+    }
+
+    #[test]
+    fn crossing_vehicles_move_sideways_and_keep_their_lane_apart() {
+        let scene = crossing();
+        let t = 1_797_000_300.0;
+        let mut checked = 0;
+        for step in 0..200 {
+            let now = t + f64::from(step) * 0.7;
+            let crossing: Vec<Vehicle> = scene
+                .vehicles_at(now)
+                .into_iter()
+                .filter(|v| v.crossing != Crossing::No)
+                .collect();
+            for vehicle in &crossing {
+                assert!(scene.plate(vehicle).is_none());
+                if let Some(later) = scene.vehicles_at(now + 0.1).into_iter().find(|v| v.id == vehicle.id) {
+                    let step = later.u - vehicle.u;
+                    let sign = if vehicle.crossing == Crossing::Rightward {
+                        1.0
+                    } else {
+                        -1.0
+                    };
+                    assert!((step * sign - vehicle.speed_kmh / 3.6 * 0.1).abs() < 1e-3);
+                    assert_eq!(later.near, vehicle.near);
+                    checked += 1;
+                }
+                for other in &crossing {
+                    if other.id != vehicle.id && other.id % 16 == vehicle.id % 16 {
+                        let apart = (other.u - vehicle.u).abs() >= (other.length + vehicle.length) / 2.0;
+                        assert!(apart, "{vehicle:?} overlaps {other:?}");
+                    }
+                }
+            }
+        }
+        assert!(checked > 0);
+    }
+
+    #[test]
+    fn the_preset_objects_get_in_the_way_of_some_detections_and_plates() {
+        let scene = crossing();
+        let bare = Scene::new(
+            &SceneSettings {
+                cross_at: Some(50.0),
+                ..SceneSettings::default()
+            },
+            5,
+        );
+        let (mut compared, mut cut, mut lost, mut hidden_plates) = (0, 0, 0, 0);
+        for step in 0..1500 {
+            let t = 1_797_000_000.0 + f64::from(step) * 0.4;
+            let vehicles = scene.vehicles_at(t);
+            // Os objetos não mudam o tráfego, só o que se vê dele.
+            assert_eq!(vehicles, bare.vehicles_at(t));
+            for vehicle in &vehicles {
+                let Some(full) = bare.pixel_box(vehicle) else { continue };
+                compared += 1;
+                match scene.pixel_box(vehicle) {
+                    None => lost += 1,
+                    Some(seen) if seen != full => cut += 1,
+                    Some(_) => {}
+                }
+                if bare.plate(vehicle).is_some() && scene.plate_visibility(vehicle) < MIN_PLATE_VISIBLE {
+                    hidden_plates += 1;
+                }
+            }
+        }
+        assert!(compared > 500, "{compared}");
+        assert!(
+            cut > 0 && lost > 0 && hidden_plates > 0,
+            "cut {cut}, lost {lost}, plates {hidden_plates}"
+        );
+        // A maioria continua inteira: os objetos atrapalham, não apagam a cena.
+        assert!(cut + lost < compared / 2, "cut {cut}, lost {lost} of {compared}");
+    }
+
+    #[test]
+    fn a_post_in_front_cuts_the_box_and_hides_the_plate() {
+        let settings = SceneSettings {
+            props_json: Some(
+                r#"[{"type": "pmv", "pmv": "x", "u": 0.6, "d": 25, "z": 0.1, "width": 3, "height": 8}]"#.into(),
+            ),
+            ..SceneSettings::default()
+        };
+        let scene = Scene::new(&settings, 3);
+        let plain = Scene::new(&SceneSettings::default(), 3);
+        let car = Vehicle {
+            id: 1,
+            class: Class::Car,
+            color: [200, 200, 200],
+            speed_kmh: 0.0,
+            stopped_s: 0.0,
+            wrong_way: false,
+            facing: false,
+            crossing: Crossing::No,
+            u: 0.0,
+            near: 40.0,
+            width: 1.8,
+            length: 4.5,
+            height: 1.5,
+        };
+        // Um painel de 3 m x 8 m a 25 m bem na frente do carro: some a caixa e a placa.
+        assert!(plain.pixel_box(&car).is_some());
+        assert_eq!(plain.plate_visibility(&car), 1.0);
+        assert!(scene.pixel_box(&car).is_none());
+        assert_eq!(scene.plate_visibility(&car), 0.0);
+        // Mais perto que o painel, nada muda.
+        let close = Vehicle {
+            near: 15.0,
+            ..car.clone()
+        };
+        assert_eq!(scene.pixel_box(&close), plain.pixel_box(&close));
+        // Meio coberto: a caixa encolhe para a parte à vista.
+        let half = Vehicle { u: -3.9, ..car };
+        let [_, _, cut_w, _] = scene.pixel_box(&half).unwrap();
+        let [_, _, full_w, _] = plain.pixel_box(&half).unwrap();
+        assert!(cut_w < full_w * 0.9, "{cut_w} vs {full_w}");
+        assert!(scene.plate_visibility(&half) < MIN_PLATE_VISIBLE);
     }
 
     #[test]

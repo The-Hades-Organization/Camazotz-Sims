@@ -219,6 +219,65 @@ diferente da do vídeo corta as bordas, como num sensor. A senha do Digest é a 
 | `CAMERA_SNAPSHOT_SIZE` | Tamanho da foto sem `resolution` | o do vídeo, `CAMERA_VIDEO_SIZE` |
 | `CAMERA_SNAPSHOT_COMPRESSION` | Compressão sem `compression` | 30 (qualidade 70) |
 
+### Cruzamento, prédios, postes, galhos e PMVs
+
+A cena pode ganhar uma rua cruzando a via, com semáforo, e objetos fixos: prédios, postes, luminárias, galhos, árvores,
+grupos focais e painéis de PMV. Os objetos não mudam o tráfego, só o que a câmera vê dele, e o vídeo, o app analítico
+e o leitor de placas usam a mesma conta:
+
+- **Caixa:** sai só a parte do veículo que nenhum objeto mais perto da câmera tapa. Com menos de 40% à vista, a
+  detecção some naquele quadro.
+- **Placa:** com menos de 95% da placa à vista, o leitor não usa aquele quadro; se o melhor quadro da passagem tem a
+  placa tapada, a leitura sai como `NOT_DETECTED`.
+
+No cruzamento os veículos nunca param: o semáforo alterna verde da via, 3 s de amarelo, verde da transversal e 3 s de
+amarelo, e um veículo que ocuparia o cruzamento fora do verde da rua dele simplesmente não entra na cena. As duas ruas
+nunca ocupam o cruzamento ao mesmo tempo. Quem cruza aparece de lado e não tem placa à vista.
+
+| Variável | Efeito | Padrão |
+|---|---|---|
+| `CAMERA_SCENE_PRESET` | `intersection`: esquina pronta, com transversal a 50 m, quatro prédios nas esquinas, duas luminárias, um poste, uma copa de árvore sobre as faixas que vêm para a câmera, uma árvore, o semáforo e, com `CAMERA_SCENE_PMV_ID`, um PMV na margem direita a 30 m | sem preset |
+| `CAMERA_SCENE_CROSS_AT` | Distância da transversal até a câmera, de 25 a 150 m (`0` tira a transversal) | 50 com o preset; sem transversal |
+| `CAMERA_SCENE_CROSS_LANES` | Faixas da transversal; a metade mais perto da câmera vai para a direita | 2 |
+| `CAMERA_SCENE_CROSS_SPEED_KMH` | Velocidade na transversal | 40 |
+| `CAMERA_SCENE_CROSS_DENSITY` | Chance de entrada por fatia de tempo na transversal, de 0 a 1 | a de `CAMERA_SCENE_DENSITY` |
+| `CAMERA_SCENE_SIGNAL_S` | Verdes da via e da transversal, em segundos, `VIA,TRANSVERSAL` | `35,25` |
+| `CAMERA_SCENE_PROPS` | Objetos em JSON (abaixo); somam-se aos do preset | nenhum |
+| `CAMERA_SCENE_PMV_ID` | Id do painel no simulador de PMVs para o PMV do preset | sem PMV |
+| `CAMERA_SCENE_PMV_URL` | Endereço do simulador de PMVs, só `http://`, por exemplo `http://pmv-simulator:3700` | sem PMV ligado |
+| `CAMERA_SCENE_PMV_POLL_S` | Intervalo de leitura de cada painel, de 0,2 a 60 s | 1 |
+
+**PMV ligado ao simulador de PMVs.** Cada painel da cena lê `GET <CAMERA_SCENE_PMV_URL>/api/pmvs/<id>` a cada
+`CAMERA_SCENE_PMV_POLL_S` e desenha a matriz de LEDs (`widthPixels`, `heightPixels`, `leds`) na cor do texto do painel
+(`currentForegroundRGB` ou `defaultForegroundRGB`). Trocar a mensagem do PMV no Attlas muda o vídeo em um ou dois
+segundos. Painel desligado (`online: false`) fica escuro; sem resposta, fica a última leitura, e a falha vai ao log uma
+vez por sequência de erros. Sem `CAMERA_SCENE_PMV_URL`, o painel aparece apagado.
+
+**`CAMERA_SCENE_PROPS`.** Uma lista JSON; item inválido é ignorado com aviso no log. Posição: `d` é a distância à
+câmera em metros; o lado é `u` (metros do eixo da câmera, negativo à esquerda) ou `side` (`left`/`right`) mais
+`offset` (metros além da borda do asfalto; negativo entra na via). Cor no formato `"#rrggbb"`.
+
+| `type` | Campos (padrões entre parênteses) |
+|---|---|
+| `building` | `side` (obrigatório), `offset` (3,5: distância da fachada ao asfalto), `from`, `to` (distâncias), `height` (12), `depth` (14), `color` (`"#rrggbb"`) |
+| `pole` | `u`/`side`+`offset`, `d`, `height` (8) |
+| `light` | luminária: poste com braço sobre a via, `u`/`side`+`offset`, `d`, `height` (9), `arm` (2,5) |
+| `branch` | galho com copa: `u`/`side`+`offset`, `d`, `width` (5), `z` (altura da base, 5), `height` (3), `depth` (1,5), `density` (0 a 1, 0,6) |
+| `tree` | árvore inteira: `u`/`side`+`offset`, `d`, `height` (7), `crown` (4: largura da copa) |
+| `pmv` | `pmv` (id no simulador), `u`/`side`+`offset`, `d`, `z` (altura da base, 5), `width` (3), `height` (1,5) |
+| `signal` | grupo focal num poste com braço: `u`/`side`+`offset`, `d`, `height` (5,5), `arm` (3) |
+
+Exemplo: PMV na margem direita a 35 m, poste na frente das faixas que vêm e um galho baixo sobre a faixa da esquerda.
+
+```sh
+CAMERA_SCENE_PRESET=intersection
+CAMERA_SCENE_PMV_URL=http://pmv-simulator:3700
+CAMERA_SCENE_PMV_ID=fleet-001
+CAMERA_SCENE_PROPS='[{"type":"pmv","pmv":"fleet-002","side":"right","offset":1.5,"d":35},
+  {"type":"pole","side":"left","offset":-0.3,"d":22},
+  {"type":"branch","side":"left","offset":-2,"d":28,"z":3.2,"width":5}]'
+```
+
 ## App analítico embarcado
 
 `src/src/hooks/analytic.rs` responde, na porta HTTP da câmera, à API do app analítico em `/local/<app>/api/` (com
