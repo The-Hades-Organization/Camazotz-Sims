@@ -1,0 +1,26 @@
+[package]
+name = "controlador-semaforico"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Mantém o simulador fora de qualquer workspace acima dele.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "controlador-semaforico"
+path = "src/main.rs"
+
+[dependencies]
+camazotz-sim = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "5c0112e", features = ["cli", "tls"] }
+camazotz-spec = { git = "https://github.com/The-Hades-Organization/Camazotz", rev = "5c0112e" }
+clap = { version = "4", features = ["derive"] }
+# Ordem das chaves preservada: o dispositivo serializa na ordem do registro, e o fio tem de repetir isso.
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "macros", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "macros", "time", "io-util"] }
